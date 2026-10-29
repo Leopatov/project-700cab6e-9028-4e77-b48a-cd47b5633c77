@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { moistureBand, stageIndex, isGrowing, type GameState } from "@/game/logic";
 import type { Fx } from "@/game/store";
-import { Plant, Radish } from "./Plant";
+import { Plant, Radish as RadishIcon, Carrot } from "./Plant";
 
 // Isometric projection (~35° view). Bed spans x:0..L, y:0..W in world units.
 const S = 64;
@@ -36,7 +36,8 @@ const SOIL = {
 };
 
 export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) {
-  const band = moistureBand(state.moisture);
+  const Radish = state.crop === "carrot" ? Carrot : RadishIcon;
+  const band = moistureBand(state.moisture, state.crop);
   const idx = stageIndex(state.stage);
   const growing = isGrowing(state.stage);
   const prepared = idx >= stageIndex("loosened");
@@ -71,7 +72,7 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
   const fxKey = fx?.key;
 
   return (
-    <svg viewBox="0 30 800 500" className="h-auto w-full" role="img" aria-label={`Деревянная грядка с редисом. Стадия: ${state.stage}`}>
+    <svg viewBox="0 30 800 500" className="h-auto w-full" role="img" aria-label={`Деревянная грядка с культурой «${state.crop === "carrot" ? "морковь" : "редис"}». Стадия: ${state.stage}`}>
       <defs>
         <radialGradient id="ground" cx="45%" cy="45%" r="65%">
           <stop offset="0%" stopColor="#A9C278" />
@@ -236,7 +237,7 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
           const sc = 0.9 + (p.x + p.y) * 0.025;
           return (
             <g key={`${state.stage}-${i}`} transform={`translate(${x} ${y}) scale(${sc})`} className="rise-in">
-              <Plant stage={state.stage} band={band} health={state.health} />
+              <Plant crop={state.crop} stage={state.stage} band={band} health={state.health} />
             </g>
           );
         })}

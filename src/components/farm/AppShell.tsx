@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="hidden items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 shadow-soft sm:flex">
             <WIcon className="size-4 text-honey" aria-hidden /> День {state.day} · {WEATHER[w].label} {WEATHER[w].temp}°
           </span>
-          <span className="rounded-full bg-terracotta-soft px-3 py-1.5 font-medium text-terracotta" aria-label={`Урожай: ${state.harvested} редисок`}>
+          <span className="rounded-full bg-terracotta-soft px-3 py-1.5 font-medium text-terracotta" aria-label={`Урожай: ${state.harvested} шт`}>
             {state.harvested} шт · {state.compost} компост
           </span>
           <button onClick={() => setEncyclopedia(true)} className="rounded-full p-2 hover:bg-muted" aria-label="Открыть энциклопедию">
@@ -84,15 +84,26 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
 }
 
 function Encyclopedia() {
-  const { encyclopediaOpen, setEncyclopedia } = useGame();
+  const { encyclopediaOpen, setEncyclopedia, state } = useGame();
+  const carrot = state.crop === "carrot";
   return (
-    <Modal open={encyclopediaOpen} onClose={() => setEncyclopedia(false)} title="Энциклопедия: редис">
+    <Modal open={encyclopediaOpen} onClose={() => setEncyclopedia(false)} title={`Энциклопедия: ${carrot ? "морковь" : "редис"}`}>
+      {carrot ? (
+      <ul className="space-y-2 text-sm">
+        <li>Любит солнце и глубокую рыхлую почву без камней — иначе корень ветвится.</li>
+        <li>Всходы медленные и тонкие, поэтому сорняки для них особенно опасны.</li>
+        <li>Переносит лёгкое подсыхание, но от перелива корнеплоды трескаются и гниют.</li>
+        <li>Реально до сбора обычно ~2–4 месяца, в зависимости от сорта.</li>
+        <li>В игре цикл ~15 игровых дней. Влажность: &lt;18% сухо, 32–68% комфорт, &gt;80% перелив. Сорняки отнимают 9 здоровья в день.</li>
+      </ul>
+      ) : (
       <ul className="space-y-2 text-sm">
         <li>Любит прохладу (примерно 15–20°), солнце и рыхлую, умеренно влажную почву.</li>
         <li>Пересыхание делает корнеплод жёстким, перелив — водянистым.</li>
         <li>Реально от всходов до сбора обычно ~3–5 недель, в зависимости от сорта и погоды.</li>
         <li>В игре цикл занимает ~11 игровых дней. Влажность: &lt;25% сухо, 40–75% комфорт, &gt;88% перелив.</li>
       </ul>
+      )}
       <p className="mt-4 rounded-xl bg-honey-soft p-3 text-sm">Игровые значения условны; реальные сроки зависят от сорта и погоды.</p>
       <button onClick={() => setEncyclopedia(false)} className="mt-4 w-full rounded-xl bg-primary py-2.5 font-semibold text-primary-foreground">Понятно</button>
     </Modal>

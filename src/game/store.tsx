@@ -4,6 +4,8 @@ import {
   createInitialState,
   nextDay as nextDayRule,
   restore,
+  setCrop,
+  type CropId,
   type ActionId,
   type GameState,
   type Tone,
@@ -29,6 +31,7 @@ interface Ctx {
   daySummary: { day: number; lines: string[] } | null;
   encyclopediaOpen: boolean;
   act: (a: ActionId) => void;
+  chooseCrop: (c: CropId) => void;
   advanceDay: () => void;
   closeSummary: () => void;
   reset: () => void;
@@ -89,6 +92,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
     [notify],
   );
 
+  const chooseCrop = useCallback(
+    (c: CropId) => {
+      const r = setCrop(stateRef.current, c);
+      notify(r.message, r.tone);
+      if (r.state !== stateRef.current) setState(r.state);
+    },
+    [notify],
+  );
+
   const advanceDay = useCallback(() => {
     const r = nextDayRule(stateRef.current);
     setState(r.state);
@@ -112,6 +124,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         daySummary,
         encyclopediaOpen,
         act,
+        chooseCrop,
         advanceDay,
         closeSummary: () => setDaySummary(null),
         reset,
