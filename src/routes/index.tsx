@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Shovel, Leaf, Recycle, Sprout, Droplets, Basket, Sunrise, RotateCcw, Info } from "lucide-react";
+import { Shovel, Leaf, Recycle, Sprout, Droplets, ShoppingBasket, Sunrise, RotateCcw, Info } from "lucide-react";
 import { AppShell, Modal } from "@/components/farm/AppShell";
 import { GardenScene } from "@/components/farm/GardenScene";
 import { useGame } from "@/game/store";
@@ -24,7 +24,7 @@ const TOOLS: { id: ActionId; label: string; icon: typeof Leaf; tip: string }[] =
   { id: "compost", label: "Компост", icon: Recycle, tip: "Питательный слой, расходует 1 мешок" },
   { id: "sow", label: "Посеять", icon: Sprout, tip: "Сеет редис в три ряда" },
   { id: "water", label: "Полить", icon: Droplets, tip: `+28% влажности` },
-  { id: "harvest", label: "Урожай", icon: Basket, tip: "Доступно для зрелого редиса" },
+  { id: "harvest", label: "Урожай", icon: ShoppingBasket, tip: "Доступно для зрелого редиса" },
 ];
 
 function Meter({ label, value, tone, hint }: { label: string; value: number; tone: string; hint: string }) {
