@@ -1,0 +1,317 @@
+// Pure game rules for "Ферма на ладони". No React, no DOM.
+// All moisture/health values are conventional game units, not agronomy.
+
+export type Stage =
+  | "overgrown"
+  | "cleared"
+  | "loosened"
+  | "composted"
+  | "sown"
+  | "sprout"
+  | "leaves"
+  | "root"
+  | "mature"
+  | "harvested";
+
+export type ActionId = "weed" | "loosen" | "compost" | "sow" | "water" | "harvest";
+export type Tone = "success" | "warning" | "error" | "info";
+export type LogKind = "action" | "stage" | "harvest" | "warning" | "tip" | "day";
+
+export interface LogEntry {
+  id: number;
+  day: number;
+  kind: LogKind;
+  text: string;
+}
+
+export interface GameState {
+  version: 1;
+  day: number;
+  stage: Stage;
+  weeds: boolean;
+  moisture: number;
+  health: number;
+  daysInStage: number;
+  compost: number;
+  harvested: number;
+  harvests: number;
+  wateredToday: number;
+  testMode: boolean;
+  lastYield: number;
+  log: LogEntry[];
+  nextId: number;
+}
+
+export const STAGES: { id: Stage; label: string; hint: string }[] = [
+  { id: "overgrown", label: "Заросшая грядка", hint: "Сорняки забирают воду и свет." },
+  { id: "cleared", label: "Очищена", hint: "Сорняков нет, земля плотная." },
+  { id: "loosened", label: "Разрыхлена", hint: "Рыхлая почва дышит, видны борозды." },
+  { id: "composted", label: "Удобрена", hint: "Компост внесён, можно сеять." },
+  { id: "sown", label: "Посеяна", hint: "Семена в бороздах, ждём всходов." },
+  { id: "sprout", label: "Росток", hint: "Появились семядольные листочки." },
+  { id: "leaves", label: "Листья", hint: "Растут настоящие листья." },
+  { id: "root", label: "Корнеплод", hint: "Под землёй наливается редис." },
+  { id: "mature", label: "Зрелый редис", hint: "Можно собирать урожай." },
+  { id: "harvested", label: "Урожай собран", hint: "Грядку можно подготовить заново." },
+];
+
+export const GROWING: Stage[] = ["sown", "sprout", "leaves", "root", "mature"];
+/** Game days a plant needs to spend in a stage before moving on. */
+export const STAGE_DAYS: Partial<Record<Stage, number>> = { sown: 2, sprout: 3, leaves: 3, root: 3 };
+export const WATER_AMOUNT = 28;
+
+export const WEATHER = {
+  sun: { label: "Солнечно", temp: 21, dry: 20 },
+  cloud: { label: "Облачно", temp: 16, dry: 12 },
+  rain: { label: "Дождь", temp: 13, dry: -14 },
+} as const;
+export type WeatherId = keyof typeof WEATHER;
+const WEATHER_CYCLE: WeatherId[] = ["sun", "sun", "cloud", "sun", "rain", "cloud", "sun"];
+export const weatherFor = (day: number): WeatherId => WEATHER_CYCLE[(day - 1) % WEATHER_CYCLE.length];
+
+export type MoistureBand = "dry" | "low" | "good" | "wet" | "over";
+export function moistureBand(m: number): MoistureBand {
+  if (m < 25) return "dry";
+  if (m < 40) return "low";
+  if (m <= 75) return "good";
+  if (m <= 88) return "wet";
+  return "over";
+}
+export const MOISTURE_TEXT: Record<MoistureBand, string> = {
+  dry: "Пересохла — листья никнут",
+  low: "Суховато — скоро полив",
+  good: "Комфортно для редиса",
+  wet: "Влажно — полив не нужен",
+  over: "Перелив — корни задыхаются",
+};
+
+export const isGrowing = (s: Stage) => GROWING.includes(s);
+export const stageIndex = (s: Stage) => STAGES.findIndex((x) => x.id === s);
+export const stageLabel = (s: Stage) => STAGES[stageIndex(s)].label;
+
+export function createInitialState(): GameState {
+  return {
+    version: 1,
+    day: 1,
+    stage: "overgrown",
+    weeds: true,
+    moisture: 46,
+    health: 100,
+    daysInStage: 0,
+    compost: 2,
+    harvested: 0,
+    harvests: 0,
+    wateredToday: 0,
+    testMode: false,
+    lastYield: 0,
+    log: [{ id: 1, day: 1, kind: "tip", text: "Новая грядка заросла. Первая задача — убрать сорняки." }],
+    nextId: 2,
+  };
+}
+
+const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, Math.round(v)));
+
+function addLog(s: GameState, kind: LogKind, text: string): GameState {
+  const entry = { id: s.nextId, day: s.day, kind, text };
+  return { ...s, nextId: s.nextId + 1, log: [entry, ...s.log].slice(0, 80) };
+}
+
+export interface Availability {
+  ok: boolean;
+  reason: string;
+}
+
+export function canDo(s: GameState, a: ActionId): Availability {
+  const ok = { ok: true, reason: "" };
+  const growing = isGrowing(s.stage);
+  switch (a) {
+    case "weed":
+      return s.weeds ? ok : { ok: false, reason: "Сорняков нет — грядка чистая." };
+    case "loosen":
+      if (s.weeds) return { ok: false, reason: "Сначала уберите сорняки." };
+      if (s.stage === "cleared" || s.stage === "harvested") return ok;
+      if (growing) return { ok: false, reason: "Рядом с посевами рыхлить рано — повредим корни." };
+      return { ok: false, reason: "Земля уже рыхлая." };
+    case "compost":
+      if (s.stage === "overgrown" || s.stage === "cleared" || s.stage === "harvested")
+        return { ok: false, reason: "Сначала очистите и разрыхлите грядку." };
+      if (s.stage !== "loosened") return { ok: false, reason: "Компост уже внесён в этом цикле." };
+      if (s.compost <= 0) return { ok: false, reason: "Компост закончился — он пополнится после урожая." };
+      return ok;
+    case "sow":
+      if (growing) return { ok: false, reason: "Грядка уже засеяна." };
+      if (s.stage !== "composted") {
+        const need = s.stage === "loosened" ? "внесите компост" : "очистите, разрыхлите и удобрите грядку";
+        return { ok: false, reason: `Сеять пока рано: ${need}.` };
+      }
+      if (s.weeds) return { ok: false, reason: "Сначала уберите сорняки." };
+      return ok;
+    case "water":
+      if (!growing) return { ok: false, reason: "Поливать нечего: сначала посейте семена." };
+      if (s.moisture >= 95) return { ok: false, reason: "Почва и так залита — дайте ей подсохнуть до завтра." };
+      return ok;
+    case "harvest":
+      if (s.stage === "mature") return ok;
+      if (growing) return { ok: false, reason: "Редис ещё не созрел — дождитесь зрелой стадии." };
+      return { ok: false, reason: "Собирать пока нечего." };
+  }
+}
+
+export function recommended(s: GameState): ActionId | null {
+  if (s.weeds) return "weed";
+  if (s.stage === "cleared" || s.stage === "harvested") return "loosen";
+  if (s.stage === "loosened") return s.compost > 0 ? "compost" : null;
+  if (s.stage === "composted") return "sow";
+  if (s.stage === "mature") return "harvest";
+  if (isGrowing(s.stage) && s.moisture < 40) return "water";
+  return null;
+}
+
+export interface ActionResult {
+  state: GameState;
+  message: string;
+  tone: Tone;
+}
+
+export function applyAction(s: GameState, a: ActionId): ActionResult {
+  const av = canDo(s, a);
+  if (!av.ok) return { state: s, message: av.reason, tone: "info" };
+  let n: GameState = { ...s };
+  let message = "";
+  let tone: Tone = "success";
+  switch (a) {
+    case "weed":
+      n.weeds = false;
+      if (n.stage === "overgrown") n.stage = "cleared";
+      message = isGrowing(s.stage) ? "Сорняки прополоты — редису снова хватает света." : "Грядка очищена от сорняков.";
+      break;
+    case "loosen":
+      n.stage = "loosened";
+      message = "Земля разрыхлена: появились ровные борозды.";
+      break;
+    case "compost":
+      n.stage = "composted";
+      n.compost -= 1;
+      message = "Компост внесён — почва стала темнее и питательнее.";
+      break;
+    case "sow":
+      n = { ...n, stage: "sown", daysInStage: 0, health: 100 };
+      message = "Семена редиса посеяны в три ряда. Не забудьте полить.";
+      break;
+    case "water": {
+      n.moisture = clamp(n.moisture + WATER_AMOUNT);
+      n.wateredToday += 1;
+      const band = moistureBand(n.moisture);
+      if (band === "over") {
+        tone = "warning";
+        message = "Осторожно, перелив! Завтра здоровье может снизиться — пропустите полив.";
+      } else if (band === "wet") {
+        tone = "warning";
+        message = "Почва влажная — этого достаточно, больше не поливайте сегодня.";
+      } else message = "Полито. Влажность почвы в норме.";
+      break;
+    }
+    case "harvest": {
+      const y = 6 + Math.round((s.health / 100) * 6);
+      n = { ...n, stage: "harvested", harvested: n.harvested + y, harvests: n.harvests + 1, lastYield: y, compost: n.compost + 1, daysInStage: 0 };
+      message = `Собрано ${y} редисок! Ботва ушла в компост (+1 мешок).`;
+      n = addLog(n, "harvest", message);
+      return { state: n, message, tone };
+    }
+  }
+  n = addLog(n, tone === "warning" ? "warning" : "action", message);
+  return { state: n, message, tone };
+}
+
+export function daysLeft(s: GameState): number | null {
+  if (!isGrowing(s.stage)) return null;
+  if (s.stage === "mature") return 0;
+  let total = 0;
+  const from = GROWING.indexOf(s.stage);
+  for (let i = from; i < GROWING.length - 1; i++) {
+    const need = s.testMode ? 1 : STAGE_DAYS[GROWING[i]]!;
+    total += i === from ? Math.max(1, need - s.daysInStage) : need;
+  }
+  return total;
+}
+
+export function growthProgress(s: GameState): number {
+  if (!isGrowing(s.stage)) return s.stage === "harvested" ? 1 : 0;
+  const all = GROWING.slice(0, -1).reduce((t, st) => t + (s.testMode ? 1 : STAGE_DAYS[st]!), 0);
+  const left = daysLeft(s) ?? 0;
+  return Math.min(1, (all - left) / all);
+}
+
+const HEALTH_DELTA: Record<MoistureBand, number> = { dry: -12, low: -4, good: 6, wet: -2, over: -10 };
+const HEALTH_WHY: Record<MoistureBand, string> = {
+  dry: "почва пересохла",
+  low: "воды было маловато",
+  good: "влажность была комфортной",
+  wet: "почва была слишком влажной",
+  over: "корни страдали от перелива",
+};
+
+export interface DayResult {
+  state: GameState;
+  summary: string[];
+}
+
+export function nextDay(s: GameState): DayResult {
+  const summary: string[] = [];
+  const band = moistureBand(s.moisture);
+  let n: GameState = { ...s, day: s.day + 1, wateredToday: 0 };
+  const w = WEATHER[weatherFor(n.day)];
+
+  if (isGrowing(s.stage)) {
+    let delta = HEALTH_DELTA[band];
+    let why = HEALTH_WHY[band];
+    if (s.weeds) {
+      delta -= 5;
+      why += ", сорняки отнимали силы";
+    }
+    const before = n.health;
+    n.health = clamp(n.health + delta);
+    const diff = n.health - before;
+    summary.push(diff === 0 ? `Здоровье без изменений: ${why}.` : `Здоровье ${diff > 0 ? "+" : ""}${diff}: ${why}.`);
+
+    if (s.stage !== "mature") {
+      const grows = band !== "dry" && band !== "over" && n.health >= 35;
+      if (grows) {
+        n.daysInStage += 1;
+        const need = n.testMode ? 1 : STAGE_DAYS[s.stage]!;
+        if (n.daysInStage >= need) {
+          const next = GROWING[GROWING.indexOf(s.stage) + 1];
+          n.stage = next;
+          n.daysInStage = 0;
+          const t = `Новая стадия: «${stageLabel(next)}».`;
+          summary.push(t);
+          n = addLog(n, "stage", t);
+        } else summary.push("Редис спокойно растёт.");
+      } else {
+        summary.push(n.health < 35 ? "Рост приостановлен: растение ослаблено, нужен уход." : "Рост приостановлен из-за неподходящей влажности.");
+      }
+    } else {
+      n.daysInStage += 1;
+      if (n.daysInStage >= 3) summary.push("Редис ждёт сбора — не передержите его на грядке.");
+    }
+
+    if (!n.weeds && n.day % 4 === 0 && n.stage !== "mature") {
+      n.weeds = true;
+      summary.push("Пробились новые сорняки — прополите грядку.");
+      n = addLog(n, "warning", "Пробились новые сорняки.");
+    }
+  }
+
+  n.moisture = clamp(n.moisture - w.dry);
+  summary.unshift(`${w.label}, ${w.temp}°. Влажность почвы: ${s.moisture}% → ${n.moisture}%.`);
+  if (isGrowing(n.stage) && n.moisture < 40) summary.push("Почва подсыхает — утром стоит полить.");
+  n = addLog(n, "day", `Наступил день ${n.day}. ${w.label}, ${w.temp}°.`);
+  return { state: n, summary };
+}
+
+export function restore(raw: unknown): GameState | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Partial<GameState>;
+  if (r.version !== 1 || typeof r.day !== "number" || !STAGES.some((x) => x.id === r.stage)) return null;
+  return { ...createInitialState(), ...r } as GameState;
+}
