@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/farm/AppShell";
 
 export const Route = createFileRoute("/crops")({
-  head: () => ({ meta: [{ title: "Культуры — Ферма на ладони" }, { name: "description", content: "Каталог культур игры." }, { property: "og:title", content: "Культуры — Ферма на ладони" }, { property: "og:description", content: "Редис доступен, другие культуры в планах." }] }),
+  head: () => ({ meta: [{ title: "Культуры — Ферма на ладони" }, { name: "description", content: "Каталог культур игры." }, { property: "og:title", content: "Культуры — Ферма на ладони" }, { property: "og:description", content: "Редис и морковь доступны, другие культуры в планах." }] }),
   component: Crops,
 });
 
@@ -12,8 +12,9 @@ const CROPS = [
   { name: "Зелёный лук", real: "~3–6 недель на перо", color: "#5E9B3A", status: "Скоро в игре" },
   { name: "Огурец", real: "~6–10 недель до плодов", color: "#3F7A34", status: "В планах" },
   { name: "Томат", real: "~2,5–4 месяца", color: "#E05A3A", status: "В планах" },
-  { name: "Морковь", real: "~2–4 месяца", color: "#EB8A2F", status: "В планах" },
+  { name: "Морковь", real: "~2–4 месяца", color: "#EB8A2F", status: "Доступно" },
 ];
+const AVAILABLE = ["Редис", "Морковь"];
 
 function Crops() {
   return (
@@ -31,8 +32,8 @@ function Crops() {
             <div className="min-w-0">
               <h2 className="text-lg font-bold">{c.name}</h2>
               <p className="text-sm text-muted-foreground">Реально: {c.real}</p>
-              <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${i === 0 ? "bg-leaf-soft text-primary" : "bg-honey-soft"}`}>{c.status}</span>
-              {i === 0 && <Link to="/" className="ml-2 text-sm font-semibold text-primary underline">К грядке</Link>}
+              <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${AVAILABLE.includes(c.name) ? "bg-leaf-soft text-primary" : "bg-honey-soft"}`}>{c.status}</span>
+              {AVAILABLE.includes(c.name) && <Link to="/" className="ml-2 text-sm font-semibold text-primary underline">К грядке</Link>}
             </div>
           </article>
         ))}
