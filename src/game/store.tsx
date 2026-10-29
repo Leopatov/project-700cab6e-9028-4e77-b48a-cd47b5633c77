@@ -1,0 +1,132 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  applyAction,
+  createInitialState,
+  nextDay as nextDayRule,
+  restore,
+  type ActionId,
+  type GameState,
+  type Tone,
+} from "./logic";
+
+const KEY = "ferma-na-ladoni:v1";
+
+export interface Feedback {
+  key: number;
+  message: string;
+  tone: Tone;
+}
+export interface Fx {
+  type: ActionId | "loosenDust";
+  key: number;
+}
+
+interface Ctx {
+  state: GameState;
+  hydrated: boolean;
+  feedback: Feedback | null;
+  fx: Fx | null;
+  daySummary: { day: number; lines: string[] } | null;
+  encyclopediaOpen: boolean;
+  act: (a: ActionId) => void;
+  advanceDay: () => void;
+  closeSummary: () => void;
+  reset: () => void;
+  setTestMode: (v: boolean) => void;
+  setEncyclopedia: (v: boolean) => void;
+  notify: (message: string, tone: Tone) => void;
+}
+
+const GameCtx = createContext<Ctx | null>(null);
+
+export function GameProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<GameState>(createInitialState);
+  const [hydrated, setHydrated] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [fx, setFx] = useState<Fx | null>(null);
+  const [daySummary, setDaySummary] = useState<Ctx["daySummary"]>(null);
+  const [encyclopediaOpen, setEncyclopedia] = useState(false);
+  const counter = useRef(0);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(KEY);
+      const r = raw ? restore(JSON.parse(raw)) : null;
+      if (r) setState(r);
+    } catch {
+      /* corrupted save: start fresh */
+    }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (hydrated) localStorage.setItem(KEY, JSON.stringify(state));
+  }, [state, hydrated]);
+
+  useEffect(() => {
+    if (!fx) return;
+    const t = setTimeout(() => setFx(null), 1600);
+    return () => clearTimeout(t);
+  }, [fx]);
+
+  const notify = useCallback((message: string, tone: Tone) => {
+    counter.current += 1;
+    setFeedback({ key: counter.current, message, tone });
+  }, []);
+
+  const act = useCallback(
+    (a: ActionId) => {
+      const r = applyAction(stateRef.current, a);
+      notify(r.message, r.tone);
+      if (r.state !== stateRef.current) {
+        setState(r.state);
+        counter.current += 1;
+        setFx({ type: a, key: counter.current });
+      }
+    },
+    [notify],
+  );
+
+  const advanceDay = useCallback(() => {
+    const r = nextDayRule(stateRef.current);
+    setState(r.state);
+    setDaySummary({ day: r.state.day, lines: r.summary });
+  }, []);
+
+  const reset = useCallback(() => {
+    setState(createInitialState());
+    notify("Новый участок готов. Начните с прополки сорняков.", "info");
+  }, [notify]);
+
+  const setTestMode = useCallback((v: boolean) => setState((s) => ({ ...s, testMode: v })), []);
+
+  return (
+    <GameCtx.Provider
+      value={{
+        state,
+        hydrated,
+        feedback,
+        fx,
+        daySummary,
+        encyclopediaOpen,
+        act,
+        advanceDay,
+        closeSummary: () => setDaySummary(null),
+        reset,
+        setTestMode,
+        setEncyclopedia,
+        notify,
+      }}
+    >
+      {children}
+    </GameCtx.Provider>
+  );
+}
+
+export function useGame() {
+  const c = useContext(GameCtx);
+  if (!c) throw new Error("useGame outside GameProvider");
+  return c;
+}
