@@ -236,8 +236,10 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
           const [x, y] = iso(p.x, p.y, HS + 4);
           const sc = 0.9 + (p.x + p.y) * 0.025;
           return (
-            <g key={`${state.stage}-${i}`} transform={`translate(${x} ${y}) scale(${sc})`} className="rise-in">
-              <Plant crop={state.crop} stage={state.stage} band={band} health={state.health} />
+            <g key={`${state.stage}-${i}`} transform={`translate(${x} ${y}) scale(${sc})`}>
+              <g className="rise-in">
+                <Plant crop={state.crop} stage={state.stage} band={band} health={state.health} />
+              </g>
             </g>
           );
         })}
