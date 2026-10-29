@@ -64,7 +64,7 @@ function CarrotPlant({ stage, band, health, sway }: { stage: Stage; band: Moistu
       </g>
     );
   }
-  const cfg = stage === "leaves" ? { n: 5, len: 24, top: 0 } : stage === "root" ? { n: 7, len: 32, top: 5 } : { n: 9, len: 40, top: 8 };
+  const cfg = stage === "leaves" ? { n: 5, len: 24, top: 0 } : stage === "root" ? { n: 7, len: 32, top: 7 } : { n: 9, len: 40, top: 11 };
   return (
     <g>
       <ellipse cx={0} cy={1} rx={cfg.len * 0.4 + 4} ry={(cfg.len * 0.4 + 4) * 0.4} fill="#1E120A" opacity={0.28} />
