@@ -1,24 +1,124 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Shovel, Leaf, Recycle, Sprout, Droplets, Basket, Sunrise, RotateCcw, Info } from "lucide-react";
+import { AppShell, Modal } from "@/components/farm/AppShell";
+import { GardenScene } from "@/components/farm/GardenScene";
+import { useGame } from "@/game/store";
+import { canDo, daysLeft, growthProgress, moistureBand, MOISTURE_TEXT, recommended, STAGES, stageIndex, type ActionId } from "@/game/logic";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Моя ферма — Ферма на ладони" },
+      { name: "description", content: "Уютная браузерная игра: вырастите редис от заросшей грядки до урожая." },
+      { property: "og:title", content: "Ферма на ладони" },
+      { property: "og:description", content: "Уютная ферма в браузере: прополка, полив и урожай редиса." },
+    ],
+  }),
+  component: Farm,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const TOOLS: { id: ActionId; label: string; icon: typeof Leaf; tip: string }[] = [
+  { id: "weed", label: "Убрать сорняки", icon: Leaf, tip: "Удаляет сорняки, отнимающие воду" },
+  { id: "loosen", label: "Разрыхлить", icon: Shovel, tip: "Делает борозды и даёт почве дышать" },
+  { id: "compost", label: "Компост", icon: Recycle, tip: "Питательный слой, расходует 1 мешок" },
+  { id: "sow", label: "Посеять", icon: Sprout, tip: "Сеет редис в три ряда" },
+  { id: "water", label: "Полить", icon: Droplets, tip: `+28% влажности` },
+  { id: "harvest", label: "Урожай", icon: Basket, tip: "Доступно для зрелого редиса" },
+];
+
+function Meter({ label, value, tone, hint }: { label: string; value: number; tone: string; hint: string }) {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div>
+      <div className="flex justify-between text-sm"><span className="font-medium">{label}</span><span className="tabular-nums">{value}%</span></div>
+      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-muted" role="meter" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
+        <div className={`h-full rounded-full transition-all duration-700 ${tone}`} style={{ width: `${value}%` }} />
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
     </div>
+  );
+}
+
+function Farm() {
+  const g = useGame();
+  const { state } = g;
+  const [confirm, setConfirm] = useState(false);
+  const rec = recommended(state);
+  const band = moistureBand(state.moisture);
+  const left = daysLeft(state);
+  const idx = stageIndex(state.stage);
+  const toneCls = { success: "bg-leaf-soft text-primary", warning: "bg-honey-soft", error: "bg-terracotta-soft text-terracotta", info: "bg-sky-soft" };
+
+  return (
+    <AppShell>
+      <div className="mb-4">
+        <h1 className="text-3xl font-bold text-primary sm:text-4xl">Доброе утро, садовод!</h1>
+        <p className="text-muted-foreground">{rec ? `Задача: ${TOOLS.find((t) => t.id === rec)!.label.toLowerCase()}.` : "Уход выполнен — переходите к следующему утру."}</p>
+      </div>
+      <div className="grid gap-5 xl:grid-cols-[1fr_340px]">
+        <div className="min-w-0 space-y-4">
+          <section className="overflow-hidden rounded-3xl bg-scene shadow-lift" aria-label="Грядка">
+            <GardenScene state={state} fx={g.fx} />
+          </section>
+          <div aria-live="polite" className="min-h-12">
+            {g.feedback && <p key={g.feedback.key} className={`rise-in rounded-xl px-4 py-3 text-sm ${toneCls[g.feedback.tone]}`}>{g.feedback.message}</p>}
+          </div>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            {TOOLS.map((t) => {
+              const av = canDo(state, t.id);
+              const I = t.icon;
+              return (
+                <button key={t.id} onClick={() => g.act(t.id)} aria-disabled={!av.ok} title={av.ok ? t.tip : av.reason}
+                  className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border p-2 text-center text-xs font-semibold transition active:scale-95 active:shadow-press ${rec === t.id ? "glow-ring border-leaf bg-primary text-primary-foreground" : av.ok ? "bg-paper hover:-translate-y-0.5 hover:shadow-lift" : "bg-muted text-muted-foreground opacity-70"}`}>
+                  <I className="size-6" aria-hidden />{t.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <aside className="space-y-4">
+          <section className="panel space-y-4 p-5">
+            <div>
+              <h2 className="text-xl font-bold">Редис • грядка №1</h2>
+              <p className="text-sm text-muted-foreground">{STAGES[idx].label} — {STAGES[idx].hint}</p>
+            </div>
+            <Meter label="Рост" value={Math.round(growthProgress(state) * 100)} tone="bg-leaf" hint={left === null ? "Рост начнётся после посева." : left === 0 ? "Готов к сбору!" : `Осталось ~${left} игровых дн.`} />
+            <Meter label="Здоровье" value={state.health} tone={state.health < 45 ? "bg-terracotta" : "bg-success"} hint={state.health < 45 ? "Растение ослаблено — наладьте полив." : "Растение бодрое."} />
+            <Meter label="Влажность почвы" value={state.moisture} tone={band === "good" ? "bg-sky" : "bg-warning"} hint={MOISTURE_TEXT[band]} />
+            <ol className="flex flex-wrap gap-1" aria-label="Стадии">
+              {STAGES.slice(0, 9).map((s, i) => (
+                <li key={s.id} title={s.label} className={`h-1.5 flex-1 rounded-full ${i <= idx ? "bg-primary" : "bg-muted"}`} />
+              ))}
+            </ol>
+          </section>
+          <section className="panel p-5">
+            <button onClick={g.advanceDay} className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-grad py-3 font-semibold text-primary-foreground hover:opacity-95"><Sunrise className="size-5" />Следующее утро</button>
+            <label className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+              <input type="checkbox" checked={state.testMode} onChange={(e) => g.setTestMode(e.target.checked)} className="accent-[var(--primary)]" />
+              Тестовый режим: каждая стадия за 1 день
+            </label>
+            <p className="mt-2 flex gap-1.5 text-xs text-muted-foreground"><Info className="size-4 shrink-0" />1 игровой день — условность; в реальности редис растёт ~3–5 недель.</p>
+            <button onClick={() => setConfirm(true)} className="mt-3 flex items-center gap-1.5 text-xs font-medium text-terracotta hover:underline"><RotateCcw className="size-3.5" />Начать заново</button>
+          </section>
+          <section className="panel p-5">
+            <h2 className="mb-2 text-lg font-bold">Недавние действия</h2>
+            <ul className="space-y-1.5 text-sm">
+              {state.log.slice(0, 5).map((l) => <li key={l.id}><span className="text-muted-foreground">Д{l.day} · </span>{l.text}</li>)}
+            </ul>
+          </section>
+        </aside>
+      </div>
+      <Modal open={!!g.daySummary} onClose={g.closeSummary} title={`Утро дня ${g.daySummary?.day ?? ""}`}>
+        <ul className="list-disc space-y-1 pl-5 text-sm">{g.daySummary?.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+        <button onClick={g.closeSummary} className="mt-4 w-full rounded-xl bg-primary py-2.5 font-semibold text-primary-foreground">К грядке</button>
+      </Modal>
+      <Modal open={confirm} onClose={() => setConfirm(false)} title="Начать заново?">
+        <p className="text-sm">Весь прогресс, урожай и дневник будут сброшены.</p>
+        <div className="mt-4 flex gap-2">
+          <button onClick={() => setConfirm(false)} className="flex-1 rounded-xl border py-2.5">Отмена</button>
+          <button onClick={() => { g.reset(); setConfirm(false); }} className="flex-1 rounded-xl bg-destructive py-2.5 font-semibold text-destructive-foreground">Сбросить</button>
+        </div>
+      </Modal>
+    </AppShell>
   );
 }
