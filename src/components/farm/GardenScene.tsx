@@ -214,7 +214,7 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
         {band === "dry" && growing && (
           <g stroke="#B88B5F" strokeWidth={1.2} fill="none" opacity={0.8}>
             {[[1.2, 1.1], [3.1, 1.9], [5, 0.9], [2.3, 2.5]].map(([x, y], i) => {
-              const [px, py] = iso(x, y, HS);
+              const [px, py] = iso(x!, y!, HS);
               return <path key={i} d={`M${px} ${py} l12 3 l6 -4 M${px + 12} ${py + 3} l2 7`} />;
             })}
           </g>
@@ -292,7 +292,7 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
           {(fx.type === "compost" || fx.type === "sow") &&
             deco.specks.slice(0, fx.type === "sow" ? 18 : 40).map((c, i) => {
               const p = fx.type === "sow" ? plants[i % plants.length] : { x: c.p[0], y: c.p[1] };
-              const [x, y] = iso(p.x, p.y, HS + 4);
+              const [x, y] = iso(p!.x, p!.y, HS + 4);
               return <circle key={i} className="fx-fall" style={{ animationDelay: `${(i % 9) * 0.06}s` }} cx={x} cy={y} r={fx.type === "sow" ? 2.4 : c.s + 0.8} fill={fx.type === "sow" ? "#D9B47E" : "#2A1A0E"} />;
             })}
           {(fx.type === "loosen" || fx.type === "weed") &&
