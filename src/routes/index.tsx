@@ -80,7 +80,7 @@ function Farm() {
           <section className="panel space-y-4 p-5">
             <div>
               <h2 className="text-xl font-bold">Редис • грядка №1</h2>
-              <p className="text-sm text-muted-foreground">{STAGES[idx].label} — {STAGES[idx].hint}</p>
+              <p className="text-sm text-muted-foreground">{STAGES[idx]!.label} — {STAGES[idx]!.hint}</p>
             </div>
             <Meter label="Рост" value={Math.round(growthProgress(state) * 100)} tone="bg-leaf" hint={left === null ? "Рост начнётся после посева." : left === 0 ? "Готов к сбору!" : `Осталось ~${left} игровых дн.`} />
             <Meter label="Здоровье" value={state.health} tone={state.health < 45 ? "bg-terracotta" : "bg-success"} hint={state.health < 45 ? "Растение ослаблено — наладьте полив." : "Растение бодрое."} />

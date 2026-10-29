@@ -67,7 +67,7 @@ export const WEATHER = {
 } as const;
 export type WeatherId = keyof typeof WEATHER;
 const WEATHER_CYCLE: WeatherId[] = ["sun", "sun", "cloud", "sun", "rain", "cloud", "sun"];
-export const weatherFor = (day: number): WeatherId => WEATHER_CYCLE[(day - 1) % WEATHER_CYCLE.length];
+export const weatherFor = (day: number): WeatherId => WEATHER_CYCLE[(day - 1) % WEATHER_CYCLE.length]!;
 
 export type MoistureBand = "dry" | "low" | "good" | "wet" | "over";
 export function moistureBand(m: number): MoistureBand {
@@ -87,7 +87,7 @@ export const MOISTURE_TEXT: Record<MoistureBand, string> = {
 
 export const isGrowing = (s: Stage) => GROWING.includes(s);
 export const stageIndex = (s: Stage) => STAGES.findIndex((x) => x.id === s);
-export const stageLabel = (s: Stage) => STAGES[stageIndex(s)].label;
+export const stageLabel = (s: Stage) => STAGES[stageIndex(s)]!.label;
 
 export function createInitialState(): GameState {
   return {
@@ -229,7 +229,7 @@ export function daysLeft(s: GameState): number | null {
   let total = 0;
   const from = GROWING.indexOf(s.stage);
   for (let i = from; i < GROWING.length - 1; i++) {
-    const need = s.testMode ? 1 : STAGE_DAYS[GROWING[i]]!;
+    const need = s.testMode ? 1 : STAGE_DAYS[GROWING[i]!]!;
     total += i === from ? Math.max(1, need - s.daysInStage) : need;
   }
   return total;
@@ -280,7 +280,7 @@ export function nextDay(s: GameState): DayResult {
         n.daysInStage += 1;
         const need = n.testMode ? 1 : STAGE_DAYS[s.stage]!;
         if (n.daysInStage >= need) {
-          const next = GROWING[GROWING.indexOf(s.stage) + 1];
+          const next = GROWING[GROWING.indexOf(s.stage) + 1]!;
           n.stage = next;
           n.daysInStage = 0;
           const t = `Новая стадия: «${stageLabel(next)}».`;
