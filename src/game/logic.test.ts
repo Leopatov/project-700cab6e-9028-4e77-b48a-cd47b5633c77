@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyAction, canDo, createInitialState, moistureBand, nextDay } from "./logic";
+import { applyAction, canDo, createInitialState, moistureBand, nextDay, setCrop, daysLeft } from "./logic";
 
 const run = (...acts: Parameters<typeof applyAction>[1][]) =>
   acts.reduce((s, a) => applyAction(s, a).state, createInitialState());
@@ -43,5 +43,32 @@ describe("radish cycle rules", () => {
     expect(moistureBand(s.moisture)).toBe("over");
     s = nextDay(s).state;
     expect(s.health).toBeLessThan(100);
+  });
+});
+
+describe("carrot rules", () => {
+  const prep = () => setCrop(run("weed", "loosen", "compost"), "carrot").state;
+
+  it("can switch crop before sowing but not while growing", () => {
+    expect(prep().crop).toBe("carrot");
+    const growing = applyAction(run("weed", "loosen", "compost"), "sow").state;
+    expect(setCrop(growing, "carrot").state.crop).toBe("radish");
+  });
+
+  it("grows longer than radish: 15 days vs 11", () => {
+    expect(daysLeft(applyAction(prep(), "sow").state)).toBe(15);
+    expect(daysLeft(applyAction(run("weed", "loosen", "compost"), "sow").state)).toBe(11);
+  });
+
+  it("uses its own moisture bands", () => {
+    expect(moistureBand(20, "carrot")).toBe("low");
+    expect(moistureBand(70, "carrot")).toBe("wet");
+    expect(moistureBand(82, "carrot")).toBe("over");
+  });
+
+  it("weeds hurt carrot harder than radish", () => {
+    const c = { ...applyAction(prep(), "sow").state, weeds: true, moisture: 50 };
+    const r = { ...c, crop: "radish" as const };
+    expect(nextDay(c).state.health).toBeLessThan(nextDay(r).state.health);
   });
 });

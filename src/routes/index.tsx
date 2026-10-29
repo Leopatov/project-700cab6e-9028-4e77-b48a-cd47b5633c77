@@ -4,7 +4,7 @@ import { Shovel, Leaf, Recycle, Sprout, Droplets, ShoppingBasket, Sunrise, Rotat
 import { AppShell, Modal } from "@/components/farm/AppShell";
 import { GardenScene } from "@/components/farm/GardenScene";
 import { useGame } from "@/game/store";
-import { canDo, daysLeft, growthProgress, moistureBand, MOISTURE_TEXT, recommended, STAGES, stageIndex, type ActionId } from "@/game/logic";
+import { canDo, daysLeft, growthProgress, moistureBand, MOISTURE_TEXT, recommended, STAGES, stageIndex, stageInfo, isGrowing, CROPS, type ActionId, type CropId } from "@/game/logic";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -22,9 +22,9 @@ const TOOLS: { id: ActionId; label: string; icon: typeof Leaf; tip: string }[] =
   { id: "weed", label: "Убрать сорняки", icon: Leaf, tip: "Удаляет сорняки, отнимающие воду" },
   { id: "loosen", label: "Разрыхлить", icon: Shovel, tip: "Делает борозды и даёт почве дышать" },
   { id: "compost", label: "Компост", icon: Recycle, tip: "Питательный слой, расходует 1 мешок" },
-  { id: "sow", label: "Посеять", icon: Sprout, tip: "Сеет редис в три ряда" },
+  { id: "sow", label: "Посеять", icon: Sprout, tip: "Сеет выбранную культуру" },
   { id: "water", label: "Полить", icon: Droplets, tip: `+28% влажности` },
-  { id: "harvest", label: "Урожай", icon: ShoppingBasket, tip: "Доступно для зрелого редиса" },
+  { id: "harvest", label: "Урожай", icon: ShoppingBasket, tip: "Доступно для зрелых растений" },
 ];
 
 function Meter({ label, value, tone, hint }: { label: string; value: number; tone: string; hint: string }) {
@@ -44,7 +44,7 @@ function Farm() {
   const { state } = g;
   const [confirm, setConfirm] = useState(false);
   const rec = recommended(state);
-  const band = moistureBand(state.moisture);
+  const band = moistureBand(state.moisture, state.crop);
   const left = daysLeft(state);
   const idx = stageIndex(state.stage);
   const toneCls = { success: "bg-leaf-soft text-primary", warning: "bg-honey-soft", error: "bg-terracotta-soft text-terracotta", info: "bg-sky-soft" };
@@ -79,8 +79,20 @@ function Farm() {
         <aside className="space-y-4">
           <section className="panel space-y-4 p-5">
             <div>
-              <h2 className="text-xl font-bold">Редис • грядка №1</h2>
-              <p className="text-sm text-muted-foreground">{STAGES[idx]!.label} — {STAGES[idx]!.hint}</p>
+              <h2 className="text-xl font-bold">{CROPS[state.crop].name} • грядка №1</h2>
+              <p className="text-sm text-muted-foreground">{stageInfo(state.stage, state.crop).label} — {stageInfo(state.stage, state.crop).hint}</p>
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Культура для посева</p>
+              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Культура для посева">
+                {(Object.keys(CROPS) as CropId[]).map((c) => (
+                  <button key={c} role="radio" aria-checked={state.crop === c} aria-disabled={isGrowing(state.stage) && state.crop !== c} onClick={() => g.chooseCrop(c)}
+                    className={`rounded-xl border px-3 py-2 text-sm font-semibold transition ${state.crop === c ? "border-leaf bg-leaf-soft text-primary" : "bg-paper hover:shadow-lift"} ${isGrowing(state.stage) && state.crop !== c ? "opacity-50" : ""}`}>
+                    {CROPS[c].name}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1.5 text-xs text-muted-foreground">{CROPS[state.crop].care}</p>
             </div>
             <Meter label="Рост" value={Math.round(growthProgress(state) * 100)} tone="bg-leaf" hint={left === null ? "Рост начнётся после посева." : left === 0 ? "Готов к сбору!" : `Осталось ~${left} игровых дн.`} />
             <Meter label="Здоровье" value={state.health} tone={state.health < 45 ? "bg-terracotta" : "bg-success"} hint={state.health < 45 ? "Растение ослаблено — наладьте полив." : "Растение бодрое."} />

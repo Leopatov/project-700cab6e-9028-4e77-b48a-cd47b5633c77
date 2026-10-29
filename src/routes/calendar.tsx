@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/farm/AppShell";
 import { useGame } from "@/game/store";
-import { daysLeft, isGrowing, recommended, WEATHER, weatherFor } from "@/game/logic";
+import { daysLeft, isGrowing, moistureBand, recommended, WEATHER, weatherFor } from "@/game/logic";
 
 export const Route = createFileRoute("/calendar")({
   head: () => ({ meta: [{ title: "Календарь ухода — Ферма на ладони" }, { name: "description", content: "План ухода за грядкой." }, { property: "og:title", content: "Календарь ухода" }, { property: "og:description", content: "Ближайшие игровые задачи." }] }),
@@ -18,7 +18,7 @@ function Calendar() {
   const forecast = [1, 2, 3].map((d) => {
     const w = WEATHER[weatherFor(state.day + d)];
     m = Math.max(0, Math.min(100, m - w.dry));
-    return { day: state.day + d, w, needWater: isGrowing(state.stage) && m < 40 };
+    return { day: state.day + d, w, needWater: isGrowing(state.stage) && ["dry", "low"].includes(moistureBand(m, state.crop)) };
   });
   return (
     <AppShell>

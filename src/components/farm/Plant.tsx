@@ -1,7 +1,8 @@
-import type { MoistureBand, Stage } from "@/game/logic";
+import type { CropId, MoistureBand, Stage } from "@/game/logic";
 
 // Illustration palette (art colors, not UI tokens).
 const LEAF = { fresh: "#6E9E3F", deep: "#4C7A2E", vein: "#C9DE8E", dry: "#A7A24E", dryDeep: "#857F35", wet: "#3F6B31" };
+const CARROT = { body: "#EB8A2F", light: "#F8B163", shade: "#C2611B", frond: "#5E9B3A", frondDry: "#9C9A48" };
 const RADISH = { body: "#D9474A", light: "#F07C72", shade: "#A92E36" };
 
 function leafPath(len: number, w: number) {
@@ -24,7 +25,82 @@ function Leaf({ len, w, angle, fill, dark, spots }: { len: number; w: number; an
   );
 }
 
-export function Plant({ stage, band, health, sway = true }: { stage: Stage; band: MoistureBand; health: number; sway?: boolean }) {
+function Frond({ len, angle, color, droop }: { len: number; angle: number; color: string; droop: number }) {
+  // Feathery, finely divided carrot leaf: a stem with paired leaflets.
+  const n = Math.max(2, Math.round(len / 6));
+  const bend = 4 * droop * Math.sign(angle || 1);
+  return (
+    <g transform={`rotate(${angle})`}>
+      <path d={`M0 0 Q ${bend} ${-len * 0.5} ${bend * 1.6} ${-len}`} stroke={color} strokeWidth={1.1} fill="none" />
+      {Array.from({ length: n }, (_, i) => {
+        const t = (i + 1) / (n + 1);
+        const y = -len * t;
+        const x = bend * 1.6 * t * t;
+        const l = 5 * (1 - t * 0.5);
+        return (
+          <g key={i} transform={`translate(${x} ${y})`}>
+            <path d={`M0 0 l ${-l} ${-l * 0.5 * droop} M0 0 l ${l} ${-l * 0.5 * droop}`} stroke={color} strokeWidth={1.4} strokeLinecap="round" />
+            <circle cx={-l} cy={-l * 0.5 * droop} r={1.2} fill={color} />
+            <circle cx={l} cy={-l * 0.5 * droop} r={1.2} fill={color} />
+          </g>
+        );
+      })}
+      <circle cx={bend * 1.6} cy={-len} r={1.8} fill={color} />
+    </g>
+  );
+}
+
+function CarrotPlant({ stage, band, health, sway }: { stage: Stage; band: MoistureBand; health: number; sway: boolean }) {
+  const dry = band === "dry" || health < 45;
+  const wet = band === "over";
+  const color = dry ? CARROT.frondDry : wet ? "#3F6B31" : CARROT.frond;
+  const droop = band === "dry" ? 1.6 : health < 45 ? 1.3 : 1;
+  if (stage === "sprout") {
+    return (
+      <g className={sway ? "plant-sway" : undefined}>
+        {[-14, 0, 14].map((a) => (
+          <path key={a} d={`M0 0 Q ${a * 0.2 * droop} -6 ${a * 0.35 * droop} -12`} transform={`rotate(${a})`} stroke={color} strokeWidth={1.3} strokeLinecap="round" fill="none" />
+        ))}
+      </g>
+    );
+  }
+  const cfg = stage === "leaves" ? { n: 5, len: 24, top: 0 } : stage === "root" ? { n: 7, len: 32, top: 7 } : { n: 9, len: 40, top: 11 };
+  return (
+    <g>
+      <ellipse cx={0} cy={1} rx={cfg.len * 0.4 + 4} ry={(cfg.len * 0.4 + 4) * 0.4} fill="#1E120A" opacity={0.28} />
+      {cfg.top > 0 && (
+        <g>
+          <path d={`M${-cfg.top * 0.8} 2 Q ${-cfg.top} ${-cfg.top * 0.7} 0 ${-cfg.top * 0.85} Q ${cfg.top} ${-cfg.top * 0.7} ${cfg.top * 0.8} 2 Z`} fill={CARROT.body} />
+          <path d={`M${-cfg.top * 0.5} ${-cfg.top * 0.3} h ${cfg.top * 0.5} M${cfg.top * 0.1} ${-cfg.top * 0.05} h ${cfg.top * 0.45}`} stroke={CARROT.shade} strokeWidth={0.8} opacity={0.7} />
+          <ellipse cx={-cfg.top * 0.35} cy={-cfg.top * 0.55} rx={cfg.top * 0.25} ry={cfg.top * 0.12} fill={CARROT.light} />
+          <path d={`M${-cfg.top} 2 Q 0 ${cfg.top * 0.45} ${cfg.top} 2`} fill="#5A3520" opacity={0.6} />
+        </g>
+      )}
+      <g className={sway ? "plant-sway" : undefined} transform={`translate(0 ${-cfg.top * 0.7})`}>
+        {Array.from({ length: cfg.n }, (_, i) => {
+          const a = (i - (cfg.n - 1) / 2) * 13 * droop;
+          return <Frond key={i} len={cfg.len * (1 - Math.abs(a) / 160)} angle={a} color={i % 2 ? color : dry ? CARROT.frondDry : "#76AE48"} droop={droop} />;
+        })}
+      </g>
+    </g>
+  );
+}
+
+export function Carrot({ size = 12 }: { size?: number }) {
+  return (
+    <g>
+      {[-30, -8, 14].map((a, i) => (
+        <path key={a} d={`M0 ${-size * 0.5} q ${a * 0.1} ${-size * 0.8} ${a * 0.25} ${-size * 1.5}`} stroke={i % 2 ? CARROT.frond : LEAF.deep} strokeWidth={1.8} fill="none" strokeLinecap="round" />
+      ))}
+      <path d={`M${-size * 0.45} ${-size * 0.5} Q 0 ${-size * 0.75} ${size * 0.45} ${-size * 0.5} L ${size * 0.06} ${size * 1.6} Q 0 ${size * 1.7} ${-size * 0.06} ${size * 1.6} Z`} fill={CARROT.body} />
+      <path d={`M${-size * 0.3} 0 h ${size * 0.25} M${0} ${size * 0.5} h ${size * 0.2} M${-size * 0.15} ${size * 0.95} h ${size * 0.15}`} stroke={CARROT.shade} strokeWidth={0.9} />
+      <path d={`M${-size * 0.25} ${-size * 0.35} L ${-size * 0.05} ${size * 0.9}`} stroke={CARROT.light} strokeWidth={1.4} opacity={0.8} strokeLinecap="round" />
+    </g>
+  );
+}
+
+export function Plant({ crop = "radish", stage, band, health, sway = true }: { crop?: CropId; stage: Stage; band: MoistureBand; health: number; sway?: boolean }) {
+  if (crop === "carrot" && stage !== "sown") return <CarrotPlant stage={stage} band={band} health={health} sway={sway} />;
   const dry = band === "dry";
   const wet = band === "over";
   const weak = health < 45;
