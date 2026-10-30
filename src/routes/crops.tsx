@@ -2,7 +2,19 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/farm/AppShell";
 
 export const Route = createFileRoute("/crops")({
-  head: () => ({ meta: [{ title: "Культуры — Ферма на ладони" }, { name: "description", content: "Каталог культур игры." }, { property: "og:title", content: "Культуры — Ферма на ладони" }, { property: "og:description", content: "Редис и морковь доступны, другие культуры в планах." }] }),
+  head: () => ({
+    meta: [
+      { title: "Культуры — Ферма на ладони" },
+      { name: "description", content: "Каталог культур игры." },
+      { property: "og:title", content: "Культуры — Ферма на ладони" },
+      {
+        property: "og:description",
+        content: "Редис и морковь доступны, другие культуры в планах.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Crops,
 });
 
@@ -20,7 +32,9 @@ function Crops() {
   return (
     <AppShell>
       <h1 className="mb-1 text-3xl font-bold text-primary">Культуры</h1>
-      <p className="mb-5 text-sm text-muted-foreground">Реальные сроки примерные и зависят от сорта и условий.</p>
+      <p className="mb-5 text-sm text-muted-foreground">
+        Реальные сроки примерные и зависят от сорта и условий.
+      </p>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {CROPS.map((c, i) => (
           <article key={c.name} className="panel flex gap-4 p-5">
@@ -32,8 +46,16 @@ function Crops() {
             <div className="min-w-0">
               <h2 className="text-lg font-bold">{c.name}</h2>
               <p className="text-sm text-muted-foreground">Реально: {c.real}</p>
-              <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${AVAILABLE.includes(c.name) ? "bg-leaf-soft text-primary" : "bg-honey-soft"}`}>{c.status}</span>
-              {AVAILABLE.includes(c.name) && <Link to="/" className="ml-2 text-sm font-semibold text-primary underline">К грядке</Link>}
+              <span
+                className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${AVAILABLE.includes(c.name) ? "bg-leaf-soft text-primary" : "bg-honey-soft"}`}
+              >
+                {c.status}
+              </span>
+              {AVAILABLE.includes(c.name) && (
+                <Link to="/" className="ml-2 text-sm font-semibold text-primary underline">
+                  К грядке
+                </Link>
+              )}
             </div>
           </article>
         ))}

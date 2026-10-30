@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { applyAction, canDo, createInitialState, moistureBand, nextDay, setCrop, daysLeft } from "./logic";
+import {
+  applyAction,
+  canDo,
+  createInitialState,
+  moistureBand,
+  nextDay,
+  setCrop,
+  daysLeft,
+} from "./logic";
 
 const run = (...acts: Parameters<typeof applyAction>[1][]) =>
   acts.reduce((s, a) => applyAction(s, a).state, createInitialState());

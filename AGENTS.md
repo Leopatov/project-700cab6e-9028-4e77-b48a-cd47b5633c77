@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep decorative farm surroundings in a separate browser-safe SVG component with background/foreground layers; GardenScene owns the existing dynamic bed and action effects so scenery cannot alter game rules.

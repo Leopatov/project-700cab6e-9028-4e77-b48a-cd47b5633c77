@@ -1,0 +1,425 @@
+/** Decorative SVG only: deliberately has no access to game state or actions. */
+const c = {
+  grass: "var(--farm-grass)",
+  grassLight: "var(--farm-grass-light)",
+  leaf: "var(--farm-leaf)",
+  leafLight: "var(--farm-leaf-light)",
+  leafDark: "var(--farm-leaf-dark)",
+  wood: "var(--farm-wood)",
+  woodLight: "var(--farm-wood-light)",
+  woodDark: "var(--farm-wood-dark)",
+  wall: "var(--farm-wall)",
+  wallShade: "var(--farm-wall-shade)",
+  roof: "var(--farm-roof)",
+  roofShade: "var(--farm-roof-shade)",
+  path: "var(--farm-path)",
+  stone: "var(--farm-stone)",
+  soil: "var(--farm-soil)",
+  water: "var(--farm-water)",
+  waterLight: "var(--farm-water-light)",
+  waterShade: "var(--farm-water-shade)",
+  cream: "var(--farm-cream)",
+  ink: "var(--farm-ink)",
+  fruit: "var(--farm-fruit)",
+  shadow: "var(--farm-shadow)",
+};
+
+function Tree({
+  x,
+  y,
+  scale = 1,
+  fruit = false,
+}: {
+  x: number;
+  y: number;
+  scale?: number;
+  fruit?: boolean;
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <ellipse cy={10} rx={48} ry={15} fill={c.shadow} opacity={0.18} />
+      <path d="M-7 5 L-5 -58 L8 -60 L7 5 Z" fill={c.woodDark} />
+      <path d="M0 -28 L-20 -48 M2 -38 L22 -64" stroke={c.wood} strokeWidth={7} fill="none" />
+      <path
+        d="M-43 -45 C-64 -65 -44 -94 -27 -95 C-25 -124 18 -127 31 -103 C63 -100 65 -60 39 -48 C24 -29 -25 -28 -43 -45Z"
+        fill={c.leafDark}
+      />
+      <ellipse cx={-15} cy={-84} rx={33} ry={30} fill={c.leaf} />
+      <ellipse cx={22} cy={-78} rx={28} ry={26} fill={c.leaf} />
+      <path
+        d="M-36 -86 C-39 -107 -5 -115 9 -99"
+        fill="none"
+        stroke={c.leafLight}
+        strokeWidth={12}
+        strokeLinecap="round"
+      />
+      {fruit &&
+        (
+          [
+            [-26, -69],
+            [7, -91],
+            [31, -67],
+            [-2, -49],
+          ] as [number, number][]
+        ).map(([fx, fy], i) => (
+          <g key={i}>
+            <circle cx={fx} cy={fy} r={6} fill={c.fruit} />
+            <path d={`M${fx} ${fy - 5} l2 -4`} stroke={c.woodDark} strokeWidth={2} />
+          </g>
+        ))}
+    </g>
+  );
+}
+
+function Building({ barn = false }: { barn?: boolean }) {
+  return (
+    <g
+      data-scenery={barn ? "barn" : "cottage"}
+      transform={barn ? "translate(570 10) scale(.9)" : "translate(175 12)"}
+    >
+      <ellipse cx={12} cy={58} rx={111} ry={28} fill={c.shadow} opacity={0.18} />
+      <polygon points="-87,-13 5,29 5,87 -87,45" fill={barn ? c.roofShade : c.wall} />
+      <polygon points="5,29 83,-8 83,48 5,87" fill={barn ? c.roof : c.wallShade} />
+      <polygon points="-87,-13 -46,-79 5,-56 5,29" fill={barn ? c.roof : c.wall} />
+      <polygon points="-99,-15 -46,-89 53,-43 5,34" fill={barn ? c.woodDark : c.roof} />
+      <polygon points="-46,-89 40,-129 96,-51 53,-43" fill={barn ? c.wood : c.roofShade} />
+      <path
+        d="M-46 -89 L53 -43 M-76 -45 L22 0 M-60 -68 L37 -23"
+        stroke={barn ? c.woodLight : c.wallShade}
+        strokeWidth={2}
+        opacity={0.5}
+      />
+      <path
+        d="M-99 -15 L5 34 L96 -8"
+        stroke={c.woodDark}
+        strokeWidth={5}
+        fill="none"
+        strokeLinejoin="round"
+      />
+      {barn ? (
+        <>
+          <polygon
+            points="20,36 67,14 67,55 20,77"
+            fill={c.woodDark}
+            stroke={c.cream}
+            strokeWidth={3}
+          />
+          <path d="M20 36 L67 55 M67 14 L20 77 M43 26 L43 66" stroke={c.cream} strokeWidth={3} />
+          <path
+            d="M-72 0 L-72 42 M-55 8 L-55 50 M-38 16 L-38 59 M-21 24 L-21 67"
+            stroke={c.wallShade}
+            strokeWidth={2}
+            opacity={0.5}
+          />
+          <polygon
+            points="-48,-46 -31,-38 -31,-20 -48,-28"
+            fill={c.ink}
+            stroke={c.cream}
+            strokeWidth={3}
+          />
+          <g transform="translate(93 42)">
+            <ellipse cy={15} rx={22} ry={9} fill={c.woodDark} />
+            <path d="M-22 -1 L-22 15 Q0 29 22 15 L22 -1Z" fill={c.woodLight} />
+            <ellipse rx={22} ry={9} fill={c.cream} />
+            <path d="M-16 -5 L9 5 M-7 -7 L17 2" stroke={c.wood} strokeWidth={2} />
+          </g>
+        </>
+      ) : (
+        <>
+          <polygon points="22,40 45,29 45,68 22,79" fill={c.woodDark} />
+          <circle cx={39} cy={53} r={2} fill={c.woodLight} />
+          <polygon
+            points="-65,3 -36,16 -36,38 -65,25"
+            fill={c.waterShade}
+            stroke={c.cream}
+            strokeWidth={4}
+          />
+          <path d="M-50 10 L-50 32 M-65 14 L-36 27" stroke={c.cream} strokeWidth={2} />
+          <path d="M-68 29 L-32 45 L-32 51 L-68 35Z" fill={c.wood} />
+          {[-62, -53, -44].map((x, i) => (
+            <g key={x}>
+              <circle cx={x} cy={28 + i * 4} r={5} fill={c.leaf} />
+              <circle cx={x} cy={24 + i * 4} r={3} fill={c.fruit} />
+            </g>
+          ))}
+          <polygon
+            points="61,18 73,12 73,30 61,36"
+            fill={c.waterShade}
+            stroke={c.cream}
+            strokeWidth={3}
+          />
+          <polygon points="1,-86 17,-93 17,-125 1,-118" fill={c.wallShade} />
+          <polygon points="-10,-91 1,-86 1,-118 -10,-123" fill={c.wall} />
+          <polygon points="-13,-124 4,-132 20,-125 3,-117" fill={c.woodDark} />
+          <path d="M18 85 L51 70 L61 76 L28 92Z M28 92 L61 76 L61 82 L28 98Z" fill={c.stone} />
+        </>
+      )}
+    </g>
+  );
+}
+
+function Pen() {
+  const fence = (points: string, posts: [number, number][]) => (
+    <g>
+      <polyline points={points} fill="none" stroke={c.woodDark} strokeWidth={5} />
+      <polyline
+        points={points}
+        transform="translate(0 -13)"
+        fill="none"
+        stroke={c.woodLight}
+        strokeWidth={5}
+      />
+      {posts.map(([x, y]) => (
+        <path
+          key={`${x}-${y}`}
+          d={`M${x} ${y + 10} v-35`}
+          stroke={c.wood}
+          strokeWidth={7}
+          strokeLinecap="round"
+        />
+      ))}
+    </g>
+  );
+  return (
+    <g data-scenery="animal-pen" transform="translate(722 267)">
+      <polygon
+        points="-66,-19 13,-58 113,-10 33,35"
+        fill={c.grassLight}
+        stroke={c.grass}
+        strokeWidth={5}
+      />
+      {fence("-66,-19 13,-58 113,-10", [
+        [-66, -19],
+        [-27, -39],
+        [13, -58],
+        [63, -34],
+        [113, -10],
+      ])}
+      {[
+        [-12, -6],
+        [51, -9],
+      ].map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}>
+          <ellipse cx={2} cy={10} rx={25} ry={7} fill={c.shadow} opacity={0.15} />
+          <path d="M-13 1 v12 M9 1 v12" stroke={c.woodDark} strokeWidth={5} strokeLinecap="round" />
+          <path
+            d="M-21 -5 C-27 -25 -1 -33 12 -20 C27 -17 22 4 7 6 C-7 10 -23 9 -21 -5Z"
+            fill={c.cream}
+          />
+          <path d="M11 -14 C16 -23 27 -21 28 -10 L26 3 Q17 8 11 -3Z" fill={c.wallShade} />
+          <path
+            d="M14 -15 l-8 -6 M26 -15 l8 -5"
+            stroke={c.wallShade}
+            strokeWidth={5}
+            strokeLinecap="round"
+          />
+          <circle cx={23} cy={-9} r={2} fill={c.ink} />
+          <path
+            d="M-16 -13 Q-5 -20 3 -14"
+            stroke={c.wall}
+            strokeWidth={4}
+            fill="none"
+            strokeLinecap="round"
+          />
+        </g>
+      ))}
+      {fence("-66,-19 33,35 113,-10", [
+        [-66, -19],
+        [-16, 8],
+        [33, 35],
+        [73, 12],
+        [113, -10],
+      ])}
+      <path
+        d="M59 19 L88 3 L88 13 L59 29Z"
+        fill={c.waterShade}
+        stroke={c.woodDark}
+        strokeWidth={3}
+      />
+    </g>
+  );
+}
+
+function Pond() {
+  return (
+    <g data-scenery="pond" transform="translate(18 391)">
+      <path
+        d="M-70 -11 C-96 -43 -58 -74 -17 -60 C15 -77 82 -48 84 -13 C105 17 63 56 22 45 C-27 65 -91 29 -70 -11Z"
+        fill={c.grassLight}
+      />
+      <path
+        d="M-62 -10 C-87 -38 -52 -61 -15 -49 C19 -65 69 -39 72 -10 C94 13 57 43 21 35 C-21 51 -77 22 -62 -10Z"
+        fill={c.waterShade}
+        stroke={c.stone}
+        strokeWidth={6}
+      />
+      <path
+        d="M-57 -15 C-67 -37 -37 -45 -13 -36 C24 -54 65 -29 61 -10 C77 15 33 33 7 25 C-27 35 -68 13 -57 -15Z"
+        fill={c.water}
+      />
+      <path
+        className="pond-ripple"
+        d="M-41 -22 Q-24 -28 -9 -21 M23 14 Q40 9 52 15 M-37 12 Q-21 17 -9 13"
+        stroke={c.waterLight}
+        strokeWidth={3}
+        fill="none"
+        strokeLinecap="round"
+      />
+      {[
+        [-44, 27],
+        [45, -31],
+        [61, 24],
+      ].map(([x, y], i) => (
+        <g key={i}>
+          <ellipse cx={x} cy={y} rx={10} ry={5} fill={c.leaf} />
+          <path d={`M${x} ${y} l8 -3`} stroke={c.leafDark} strokeWidth={1} />
+        </g>
+      ))}
+      <g data-scenery="bridge" transform="translate(-6 -7)">
+        <path d="M-62 5 Q-13 -28 54 -14 L54 0 Q-13 -14 -62 19Z" fill={c.woodDark} />
+        <path d="M-62 5 Q-13 -28 54 -14 L68 -7 Q5 -23 -48 12Z" fill={c.woodLight} />
+        {Array.from({ length: 9 }, (_, i) => (
+          <path
+            key={i}
+            d={`M${-57 + i * 13} ${2 - Math.sin((i / 8) * Math.PI) * 17} l13 7`}
+            stroke={c.wood}
+            strokeWidth={2}
+          />
+        ))}
+        <path
+          d="M-62 -14 Q-13 -47 54 -33 M-48 -7 Q5 -40 68 -26"
+          fill="none"
+          stroke={c.woodDark}
+          strokeWidth={4}
+        />
+        {[-62, -24, 15, 54].map((x, i) => (
+          <path
+            key={x}
+            d={`M${x} ${5 - Math.sin((i / 3) * Math.PI) * 19} v-23 M${x + 14} ${12 - Math.sin((i / 3) * Math.PI) * 19} v-23`}
+            stroke={c.wood}
+            strokeWidth={4}
+          />
+        ))}
+      </g>
+      {(
+        [
+          [-65, 20],
+          [57, 40],
+          [-22, -56],
+        ] as [number, number][]
+      ).map(([x, y], i) => (
+        <g key={i} stroke={c.leafDark} strokeWidth={3} strokeLinecap="round">
+          <path d={`M${x} ${y} v-24 m0 18 l-7 -11 m7 7 l7 -13`} fill="none" />
+          <path d={`M${x} ${y - 23} v-8`} stroke={c.woodDark} strokeWidth={5} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function ExtraBed({ x, y, flowers = false }: { x: number; y: number; flowers?: boolean }) {
+  return (
+    <g data-scenery="additional-bed" transform={`translate(${x} ${y})`}>
+      <polygon
+        points="-101,-8 18,-67 116,-20 -4,40"
+        fill={c.shadow}
+        opacity={0.18}
+        transform="translate(0 8)"
+      />
+      <polygon points="-101,-15 18,-74 116,-27 -4,33" fill={c.woodLight} />
+      <polygon points="-101,-15 -4,33 -4,45 -101,-3" fill={c.wood} />
+      <polygon points="-4,33 116,-27 116,-15 -4,45" fill={c.woodDark} />
+      <polygon points="-87,-15 18,-66 102,-27 -4,24" fill={c.soil} />
+      {[0, 1, 2].map((row) => (
+        <g key={row}>
+          <path
+            d={`M${-68 + row * 27} ${-23 + row * 13} l88 -43`}
+            stroke={c.woodDark}
+            strokeWidth={5}
+          />
+          {[0, 1, 2, 3, 4].map((col) => (
+            <g
+              key={col}
+              transform={`translate(${-65 + row * 27 + col * 19} ${-24 + row * 13 - col * 9})`}
+            >
+              <ellipse cy={2} rx={9} ry={4} fill={c.shadow} opacity={0.3} />
+              <path
+                d="M0 0 C-20 -3 -14 -17 -3 -8 C-8 -27 9 -24 5 -8 C20 -18 24 -2 0 0Z"
+                fill={row % 2 ? c.leafLight : c.leaf}
+              />
+              <path d="M0 -1 L1 -12" stroke={c.leafDark} strokeWidth={2} />
+              {flowers && (
+                <>
+                  <circle cy={-15} r={5} fill={c.fruit} />
+                  <circle cy={-15} r={2} fill={c.cream} />
+                </>
+              )}
+            </g>
+          ))}
+        </g>
+      ))}
+    </g>
+  );
+}
+
+export function FarmEnvironment({ layer }: { layer: "background" | "foreground" }) {
+  if (layer === "foreground")
+    return (
+      <g aria-hidden="true" pointerEvents="none">
+        <ExtraBed x={283} y={538} />
+        <ExtraBed x={524} y={587} flowers />
+        <g data-scenery="orchard">
+          <Tree x={755} y={529} fruit />
+          <Tree x={119} y={584} scale={0.72} fruit />
+        </g>
+      </g>
+    );
+  return (
+    <g aria-hidden="true" pointerEvents="none">
+      <path
+        data-scenery="winding-path"
+        d="M161 95 C110 144 168 178 151 218 S75 270 103 316 S187 425 275 444 S460 461 649 409 S777 373 822 349 M105 324 C72 346 34 369 -42 399 M274 444 C252 499 382 499 375 545 S381 620 420 666 M624 63 C680 111 706 164 739 220"
+        fill="none"
+        stroke={c.grassLight}
+        strokeWidth={38}
+        strokeLinecap="round"
+      />
+      <path
+        d="M161 95 C110 144 168 178 151 218 S75 270 103 316 S187 425 275 444 S460 461 649 409 S777 373 822 349 M105 324 C72 346 34 369 -42 399 M274 444 C252 499 382 499 375 545 S381 620 420 666 M624 63 C680 111 706 164 739 220"
+        fill="none"
+        stroke={c.path}
+        strokeWidth={27}
+        strokeLinecap="round"
+      />
+      <path
+        d="M148 154 l10 6 M117 278 l12 4 M195 419 l9 -5 M413 446 l11 3 M706 399 l9 -6 M367 570 l10 4"
+        stroke={c.stone}
+        strokeWidth={3}
+        strokeLinecap="round"
+      />
+      <g data-scenery="orchard">
+        <Tree x={23} y={206} scale={0.85} fruit />
+        <Tree x={808} y={111} scale={0.92} />
+        <Tree x={363} y={29} scale={0.6} fruit />
+      </g>
+      <Building />
+      <Building barn />
+      <Pen />
+      <Pond />
+      {[
+        [292, 113],
+        [444, 62],
+        [682, 119],
+        [97, 483],
+        [640, 579],
+      ].map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}>
+          <ellipse rx={18} ry={7} fill={c.leafDark} opacity={0.2} />
+          <circle cx={-8} cy={-7} r={10} fill={c.leaf} />
+          <circle cx={5} cy={-9} r={12} fill={c.leafLight} />
+          <circle cx={15} cy={-3} r={8} fill={c.leaf} />
+        </g>
+      ))}
+    </g>
+  );
+}
