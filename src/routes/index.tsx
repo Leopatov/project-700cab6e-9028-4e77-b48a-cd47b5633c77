@@ -13,6 +13,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Уютная браузерная игра: вырастите редис от заросшей грядки до урожая." },
       { property: "og:title", content: "Ферма на ладони" },
       { property: "og:description", content: "Уютная ферма в браузере: прополка, полив и урожай редиса." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Farm,

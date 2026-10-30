@@ -4,7 +4,7 @@ import { useGame } from "@/game/store";
 import { daysLeft, isGrowing, moistureBand, recommended, WEATHER, weatherFor } from "@/game/logic";
 
 export const Route = createFileRoute("/calendar")({
-  head: () => ({ meta: [{ title: "Календарь ухода — Ферма на ладони" }, { name: "description", content: "План ухода за грядкой." }, { property: "og:title", content: "Календарь ухода" }, { property: "og:description", content: "Ближайшие игровые задачи." }] }),
+  head: () => ({ meta: [{ title: "Календарь ухода — Ферма на ладони" }, { name: "description", content: "План ухода за грядкой." }, { property: "og:title", content: "Календарь ухода" }, { property: "og:description", content: "Ближайшие игровые задачи." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Calendar,
 });
 

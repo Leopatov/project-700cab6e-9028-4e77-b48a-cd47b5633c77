@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/farm/AppShell";
 
 export const Route = createFileRoute("/crops")({
-  head: () => ({ meta: [{ title: "Культуры — Ферма на ладони" }, { name: "description", content: "Каталог культур игры." }, { property: "og:title", content: "Культуры — Ферма на ладони" }, { property: "og:description", content: "Редис и морковь доступны, другие культуры в планах." }] }),
+  head: () => ({ meta: [{ title: "Культуры — Ферма на ладони" }, { name: "description", content: "Каталог культур игры." }, { property: "og:title", content: "Культуры — Ферма на ладони" }, { property: "og:description", content: "Редис и морковь доступны, другие культуры в планах." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Crops,
 });
 

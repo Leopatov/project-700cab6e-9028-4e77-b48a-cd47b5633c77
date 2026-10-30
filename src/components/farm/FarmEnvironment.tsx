@@ -54,12 +54,12 @@ function Tree({
         strokeLinecap="round"
       />
       {fruit &&
-        [
+        ([
           [-26, -69],
           [7, -91],
           [31, -67],
           [-2, -49],
-        ].map(([fx, fy], i) => (
+        ] as [number, number][]).map(([fx, fy], i) => (
           <g key={i}>
             <circle cx={fx} cy={fy} r={6} fill={c.fruit} />
             <path d={`M${fx} ${fy - 5} l2 -4`} stroke={c.woodDark} strokeWidth={2} />
@@ -299,11 +299,11 @@ function Pond() {
           />
         ))}
       </g>
-      {[
+      {([
         [-65, 20],
         [57, 40],
         [-22, -56],
-      ].map(([x, y], i) => (
+      ] as [number, number][]).map(([x, y], i) => (
         <g key={i} stroke={c.leafDark} strokeWidth={3} strokeLinecap="round">
           <path d={`M${x} ${y} v-24 m0 18 l-7 -11 m7 7 l7 -13`} fill="none" />
           <path d={`M${x} ${y - 23} v-8`} stroke={c.woodDark} strokeWidth={5} />

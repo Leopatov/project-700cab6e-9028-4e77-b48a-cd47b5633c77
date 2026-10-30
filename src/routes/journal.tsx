@@ -3,7 +3,7 @@ import { AppShell } from "@/components/farm/AppShell";
 import { useGame } from "@/game/store";
 
 export const Route = createFileRoute("/journal")({
-  head: () => ({ meta: [{ title: "Дневник — Ферма на ладони" }, { name: "description", content: "Журнал действий на ферме." }, { property: "og:title", content: "Дневник садовода" }, { property: "og:description", content: "Хронология ухода и урожаев." }] }),
+  head: () => ({ meta: [{ title: "Дневник — Ферма на ладони" }, { name: "description", content: "Журнал действий на ферме." }, { property: "og:title", content: "Дневник садовода" }, { property: "og:description", content: "Хронология ухода и урожаев." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Journal,
 });
 
