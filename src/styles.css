@@ -103,7 +103,12 @@
   --shadow-soft: 0 1px 2px oklch(0.3 0.03 70 / 6%), 0 8px 24px -12px oklch(0.3 0.04 70 / 18%);
   --shadow-lift: 0 2px 4px oklch(0.3 0.03 70 / 8%), 0 18px 40px -18px oklch(0.3 0.05 100 / 35%);
   --shadow-press: inset 0 2px 4px oklch(0.2 0.03 70 / 18%);
-  --gradient-scene: radial-gradient(120% 90% at 20% 0%, oklch(0.93 0.07 95) 0%, oklch(0.86 0.07 125) 45%, oklch(0.74 0.08 135) 100%);
+  --gradient-scene: radial-gradient(
+    120% 90% at 20% 0%,
+    oklch(0.93 0.07 95) 0%,
+    oklch(0.86 0.07 125) 45%,
+    oklch(0.74 0.08 135) 100%
+  );
   --gradient-primary: linear-gradient(160deg, oklch(0.45 0.08 150), oklch(0.34 0.06 155));
 }
 
@@ -120,7 +125,9 @@
     font-family: var(--font-sans);
     overflow-x: hidden;
   }
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     font-family: var(--font-display);
     letter-spacing: 0;
   }
@@ -158,50 +165,149 @@
 
 /* Scene animations */
 @keyframes fx-fall {
-  0% { transform: translateY(-70px); opacity: 0; }
-  20% { opacity: 1; }
-  85% { opacity: 1; }
-  100% { transform: translateY(0); opacity: 0; }
+  0% {
+    transform: translateY(-70px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
 }
 @keyframes fx-pop {
-  0% { transform: translateY(10px) scale(0.4); opacity: 0; }
-  40% { transform: translateY(-28px) scale(1.1); opacity: 1; }
-  100% { transform: translateY(-14px) scale(1); opacity: 0; }
+  0% {
+    transform: translateY(10px) scale(0.4);
+    opacity: 0;
+  }
+  40% {
+    transform: translateY(-28px) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px) scale(1);
+    opacity: 0;
+  }
 }
 @keyframes fx-puff {
-  0% { transform: scale(0.3); opacity: 0.8; }
-  100% { transform: scale(1.6) translateY(-14px); opacity: 0; }
+  0% {
+    transform: scale(0.3);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.6) translateY(-14px);
+    opacity: 0;
+  }
 }
 @keyframes fx-can {
-  0% { transform: rotate(0deg) translateY(-10px); opacity: 0; }
-  15% { opacity: 1; }
-  30%, 75% { transform: rotate(-22deg); opacity: 1; }
-  100% { transform: rotate(0deg); opacity: 0; }
+  0% {
+    transform: rotate(0deg) translateY(-10px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  30%,
+  75% {
+    transform: rotate(-22deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(0deg);
+    opacity: 0;
+  }
 }
 @keyframes sway {
-  0%, 100% { transform: rotate(-1.6deg); }
-  50% { transform: rotate(1.6deg); }
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
 }
 @keyframes rise-in {
-  from { transform: translateY(6px); opacity: 0; }
-  to { transform: none; opacity: 1; }
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
 }
 @keyframes glow-ring {
-  0%, 100% { box-shadow: 0 0 0 0 oklch(0.64 0.15 138 / 45%); }
-  50% { box-shadow: 0 0 0 6px oklch(0.64 0.15 138 / 0%); }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 oklch(0.64 0.15 138 / 45%);
+  }
+  50% {
+    box-shadow: 0 0 0 6px oklch(0.64 0.15 138 / 0%);
+  }
 }
-.fx-fall { animation: fx-fall 1.1s ease-in both; }
-.fx-pop { animation: fx-pop 1.3s cubic-bezier(.2,.8,.3,1) both; transform-box: fill-box; transform-origin: center bottom; }
-.fx-puff { animation: fx-puff 0.9s ease-out both; transform-box: fill-box; transform-origin: center; }
-.fx-can { animation: fx-can 1.5s ease-in-out both; transform-box: fill-box; transform-origin: 20% 60%; }
-.plant-sway { animation: sway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
-.weeds-layer { transition: opacity .6s ease, transform .6s ease; transform-box: fill-box; transform-origin: center; }
-.weeds-gone { opacity: 0; transform: scale(0.85) translateY(6px); }
-.rise-in { animation: rise-in .35s ease-out both; }
-.glow-ring { animation: glow-ring 2.2s ease-in-out infinite; }
+.fx-fall {
+  animation: fx-fall 1.1s ease-in both;
+}
+.fx-pop {
+  animation: fx-pop 1.3s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.fx-puff {
+  animation: fx-puff 0.9s ease-out both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fx-can {
+  animation: fx-can 1.5s ease-in-out both;
+  transform-box: fill-box;
+  transform-origin: 20% 60%;
+}
+.plant-sway {
+  animation: sway 5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+.weeds-layer {
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.weeds-gone {
+  opacity: 0;
+  transform: scale(0.85) translateY(6px);
+}
+.rise-in {
+  animation: rise-in 0.35s ease-out both;
+}
+.glow-ring {
+  animation: glow-ring 2.2s ease-in-out infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .fx-fall, .fx-pop, .fx-puff, .fx-can, .plant-sway, .rise-in, .glow-ring { animation: none !important; }
-  .fx-fall, .fx-pop, .fx-puff, .fx-can { opacity: 0; }
-  .weeds-layer { transition: none; }
+  .fx-fall,
+  .fx-pop,
+  .fx-puff,
+  .fx-can,
+  .plant-sway,
+  .rise-in,
+  .glow-ring {
+    animation: none !important;
+  }
+  .fx-fall,
+  .fx-pop,
+  .fx-puff,
+  .fx-can {
+    opacity: 0;
+  }
+  .weeds-layer {
+    transition: none;
+  }
 }
