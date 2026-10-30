@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { moistureBand, stageIndex, isGrowing, type GameState } from "@/game/logic";
 import type { Fx } from "@/game/store";
 import { Plant, Radish as RadishIcon, Carrot } from "./Plant";
+import { FarmEnvironment } from "./FarmEnvironment";
 
 // Isometric projection (~35° view). Bed spans x:0..L, y:0..W in world units.
 const S = 64;
@@ -72,7 +73,8 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
   const fxKey = fx?.key;
 
   return (
-    <svg viewBox="0 30 800 500" className="h-auto w-full" role="img" aria-label={`Деревянная грядка с культурой «${state.crop === "carrot" ? "морковь" : "редис"}». Стадия: ${state.stage}`}>
+    <svg viewBox="-85 -155 970 825" className="h-auto w-full" role="img" aria-label={`Ферма: домик, сарай, загон с овцами, пруд с мостиком, сад и три грядки. Основная культура — ${state.crop === "carrot" ? "морковь" : "редис"}. Стадия: ${state.stage}`}>
+      <title>Ферма на ладони — изометрический сад</title>
       <defs>
         <radialGradient id="ground" cx="45%" cy="45%" r="65%">
           <stop offset="0%" stopColor="#A9C278" />
@@ -107,17 +109,11 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
       </defs>
 
       {/* Ground & environment */}
-      <ellipse cx={400} cy={300} rx={420} ry={235} fill="url(#ground)" />
+      <rect x={-85} y={-155} width={970} height={825} fill="url(#ground)" />
       {deco.grass.map((g, i) => (
         <path key={i} d={`M${g.x} ${g.y} l${-2 + g.k * 2} -7 M${g.x + 3} ${g.y} l${1 + g.k} -9 M${g.x + 6} ${g.y} l2 -6`} stroke={g.k > 0.5 ? "#6B8F45" : "#A3BF6C"} strokeWidth={1.4} strokeLinecap="round" opacity={0.75} />
       ))}
-      {/* Gravel path */}
-      <path d="M-10 470 C 120 430, 210 470, 330 500 S 560 540, 640 560 L 520 560 C 420 540, 300 520, 180 500 S 40 480, -10 500 Z" fill="#E7DCC0" />
-      {Array.from({ length: 60 }, (_, i) => {
-        const x = (i * 53) % 640;
-        const y = 470 + ((i * 37) % 70) * 0.9 + x * 0.06;
-        return <ellipse key={i} cx={x} cy={y} rx={2.5 + (i % 3)} ry={1.6 + (i % 2)} fill={i % 2 ? "#CFC1A0" : "#F4ECD8"} />;
-      })}
+      <FarmEnvironment layer="background" />
       {/* Stone */}
       <g transform="translate(128 330)">
         <ellipse cx={0} cy={14} rx={34} ry={10} fill="#3E4A2A" opacity={0.3} filter="url(#blur2)" />
@@ -214,8 +210,8 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
         {/* dry cracks */}
         {band === "dry" && growing && (
           <g stroke="#B88B5F" strokeWidth={1.2} fill="none" opacity={0.8}>
-            {[[1.2, 1.1], [3.1, 1.9], [5, 0.9], [2.3, 2.5]].map(([x, y], i) => {
-              const [px, py] = iso(x!, y!, HS);
+            {([[1.2, 1.1], [3.1, 1.9], [5, 0.9], [2.3, 2.5]] as [number, number][]).map(([x, y], i) => {
+              const [px, py] = iso(x, y, HS);
               return <path key={i} d={`M${px} ${py} l12 3 l6 -4 M${px + 12} ${py + 3} l2 7`} />;
             })}
           </g>
@@ -295,7 +291,8 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
           {(fx.type === "compost" || fx.type === "sow") &&
             deco.specks.slice(0, fx.type === "sow" ? 18 : 40).map((c, i) => {
               const p = fx.type === "sow" ? plants[i % plants.length] : { x: c.p[0], y: c.p[1] };
-              const [x, y] = iso(p!.x, p!.y, HS + 4);
+              if (!p) return null;
+              const [x, y] = iso(p.x, p.y, HS + 4);
               return <circle key={i} className="fx-fall" style={{ animationDelay: `${(i % 9) * 0.06}s` }} cx={x} cy={y} r={fx.type === "sow" ? 2.4 : c.s + 0.8} fill={fx.type === "sow" ? "#D9B47E" : "#2A1A0E"} />;
             })}
           {(fx.type === "loosen" || fx.type === "weed") &&
@@ -315,8 +312,9 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
         </g>
       )}
 
+      <FarmEnvironment layer="foreground" />
       {/* Sunlight wash */}
-      <rect x={0} y={30} width={800} height={500} fill="url(#sun)" pointerEvents="none" />
+      <rect x={-85} y={-155} width={970} height={825} fill="url(#sun)" pointerEvents="none" />
     </svg>
   );
 }
