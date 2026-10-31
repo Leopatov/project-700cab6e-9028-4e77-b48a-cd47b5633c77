@@ -81,22 +81,28 @@ function Building({ barn = false }: { barn?: boolean }) {
       <polygon points="-87,-13 5,29 5,87 -87,45" fill={barn ? c.roofShade : c.wall} />
       <polygon points="5,29 83,-8 83,48 5,87" fill={barn ? c.roof : c.wallShade} />
       <polygon points="-87,-13 -46,-79 5,-56 5,29" fill={barn ? c.roof : c.wall} />
-      {/* Both slopes share the exact ridge; the solid underlay prevents hairline seams. */}
-      <path d="M-99 -15 L-46 -89 L40 -129 L91 -6 L5 34 Z" fill={c.woodDark} />
-      <polygon points="-99,-15 -46,-89 40,-129 -13,-55" fill={barn ? c.woodDark : c.roof} />
-      <polygon points="-46,-89 40,-129 91,-6 5,34" fill={barn ? c.wood : c.roofShade} />
+      {/* The two planes partition this outline along the shared (-46,-89)–(53,-43) ridge. */}
+      <path d="M-99 -15 L-46 -89 L40 -129 L96 -51 L53 -43 L5 34 Z" fill={c.woodDark} />
+      <polygon points="-99,-15 -46,-89 53,-43 5,34" fill={barn ? c.woodDark : c.roof} />
+      <polygon points="-46,-89 40,-129 96,-51 53,-43" fill={barn ? c.wood : c.roofShade} />
       <path
-        d="M-46 -89 L40 -129 M-29 -48 L57 -88 M-12 -7 L74 -47"
+        d="M-76 -45 L22 0 M-60 -68 L37 -23"
         stroke={barn ? c.woodLight : c.wallShade}
         strokeWidth={2}
         opacity={0.5}
       />
       <path
-        d="M-99 -15 L-46 -89 L5 34 L91 -6 M-99 -15 L-13 -55"
+        d="M-99 -15 L-46 -89 L40 -129 L96 -51 L53 -43 L5 34 Z"
         stroke={c.woodDark}
         strokeWidth={5}
         fill="none"
         strokeLinejoin="round"
+      />
+      <path
+        d="M-46 -89 L53 -43"
+        fill="none"
+        stroke={barn ? c.woodLight : c.wallShade}
+        strokeWidth={2}
       />
       {barn ? (
         <>
