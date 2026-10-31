@@ -83,10 +83,7 @@ function Building({ barn = false }: { barn?: boolean }) {
       <polygon points="-87,-13 -46,-79 5,-56 5,29" fill={barn ? c.roof : c.wall} />
       {/* Both slopes share the exact ridge; the solid underlay prevents hairline seams. */}
       <path d="M-99 -15 L-46 -89 L40 -129 L91 -6 L5 34 Z" fill={c.woodDark} />
-      <polygon
-        points="-99,-15 -46,-89 40,-129 -13,-55"
-        fill={barn ? c.woodDark : c.roof}
-      />
+      <polygon points="-99,-15 -46,-89 40,-129 -13,-55" fill={barn ? c.woodDark : c.roof} />
       <polygon points="-46,-89 40,-129 91,-6 5,34" fill={barn ? c.wood : c.roofShade} />
       <path
         d="M-46 -89 L40 -129 M-29 -48 L57 -88 M-12 -7 L74 -47"
@@ -293,12 +290,7 @@ function Pond() {
             strokeWidth={2}
           />
         ))}
-        <path
-          d="M-62 -18 Q-13 -51 54 -37"
-          fill="none"
-          stroke={c.woodDark}
-          strokeWidth={4}
-        />
+        <path d="M-62 -18 Q-13 -51 54 -37" fill="none" stroke={c.woodDark} strokeWidth={4} />
         {[0, 1 / 3, 2 / 3, 1].map((t) => (
           <path
             key={t}
@@ -307,12 +299,7 @@ function Pond() {
             strokeWidth={4}
           />
         ))}
-        <path
-          d="M-48 -11 Q1 -44 68 -30"
-          fill="none"
-          stroke={c.woodDark}
-          strokeWidth={4}
-        />
+        <path d="M-48 -11 Q1 -44 68 -30" fill="none" stroke={c.woodDark} strokeWidth={4} />
       </g>
       {(
         [
