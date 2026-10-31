@@ -81,16 +81,21 @@ function Building({ barn = false }: { barn?: boolean }) {
       <polygon points="-87,-13 5,29 5,87 -87,45" fill={barn ? c.roofShade : c.wall} />
       <polygon points="5,29 83,-8 83,48 5,87" fill={barn ? c.roof : c.wallShade} />
       <polygon points="-87,-13 -46,-79 5,-56 5,29" fill={barn ? c.roof : c.wall} />
-      <polygon points="-99,-15 -46,-89 53,-43 5,34" fill={barn ? c.woodDark : c.roof} />
-      <polygon points="-46,-89 40,-129 96,-51 53,-43" fill={barn ? c.wood : c.roofShade} />
+      {/* Both slopes share the exact ridge; the solid underlay prevents hairline seams. */}
+      <path d="M-99 -15 L-46 -89 L40 -129 L91 -6 L5 34 Z" fill={c.woodDark} />
+      <polygon
+        points="-99,-15 -46,-89 40,-129 -13,-55"
+        fill={barn ? c.woodDark : c.roof}
+      />
+      <polygon points="-46,-89 40,-129 91,-6 5,34" fill={barn ? c.wood : c.roofShade} />
       <path
-        d="M-46 -89 L53 -43 M-76 -45 L22 0 M-60 -68 L37 -23"
+        d="M-46 -89 L40 -129 M-29 -48 L57 -88 M-12 -7 L74 -47"
         stroke={barn ? c.woodLight : c.wallShade}
         strokeWidth={2}
         opacity={0.5}
       />
       <path
-        d="M-99 -15 L5 34 L96 -8"
+        d="M-99 -15 L-46 -89 L5 34 L91 -6 M-99 -15 L-13 -55"
         stroke={c.woodDark}
         strokeWidth={5}
         fill="none"
@@ -276,30 +281,38 @@ function Pond() {
         </g>
       ))}
       <g data-scenery="bridge" transform="translate(-6 -7)">
-        <path d="M-62 5 Q-13 -28 54 -14 L54 0 Q-13 -14 -62 19Z" fill={c.woodDark} />
-        <path d="M-62 5 Q-13 -28 54 -14 L68 -7 Q5 -23 -48 12Z" fill={c.woodLight} />
+        {/* All edges and joints use the same arch, translated across the deck. */}
+        <path d="M-62 5 Q-13 -28 54 -14 L68 -7 L68 5 Q19 -9 -48 24 L-62 17Z" fill={c.woodDark} />
+        <path d="M-48 12 Q1 -21 68 -7 L68 5 Q1 -9 -48 24Z" fill={c.wood} />
+        <path d="M-62 5 Q-13 -28 54 -14 L68 -7 Q1 -21 -48 12Z" fill={c.woodLight} />
         {Array.from({ length: 9 }, (_, i) => (
           <path
             key={i}
-            d={`M${-57 + i * 13} ${2 - Math.sin((i / 8) * Math.PI) * 17} l13 7`}
+            d={`M${-62 + 98 * (i / 8) + 18 * (i / 8) ** 2} ${5 - 66 * (i / 8) + 47 * (i / 8) ** 2} l14 7`}
             stroke={c.wood}
             strokeWidth={2}
           />
         ))}
         <path
-          d="M-62 -14 Q-13 -47 54 -33 M-48 -7 Q5 -40 68 -26"
+          d="M-62 -18 Q-13 -51 54 -37"
           fill="none"
           stroke={c.woodDark}
           strokeWidth={4}
         />
-        {[-62, -24, 15, 54].map((x, i) => (
+        {[0, 1 / 3, 2 / 3, 1].map((t) => (
           <path
-            key={x}
-            d={`M${x} ${5 - Math.sin((i / 3) * Math.PI) * 19} v-23 M${x + 14} ${12 - Math.sin((i / 3) * Math.PI) * 19} v-23`}
+            key={t}
+            d={`M${-62 + 98 * t + 18 * t ** 2} ${5 - 66 * t + 47 * t ** 2} v-23 M${-48 + 98 * t + 18 * t ** 2} ${12 - 66 * t + 47 * t ** 2} v-23`}
             stroke={c.wood}
             strokeWidth={4}
           />
         ))}
+        <path
+          d="M-48 -11 Q1 -44 68 -30"
+          fill="none"
+          stroke={c.woodDark}
+          strokeWidth={4}
+        />
       </g>
       {(
         [
