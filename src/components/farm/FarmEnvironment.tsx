@@ -71,6 +71,13 @@ function Tree({
   );
 }
 
+/**
+ * Wall-top corners A(-87,-13), B(5,29), C(83,-8); hidden corner D = A + (C - B) = (-9,-50).
+ * Gable roof with its ridge parallel to A–B, raised 70 above the B–C / A–D midpoints:
+ * R1 = (44,-59.5) over B–C, R2 = (-48,-101.5) over A–D. The front slope A–B–R1–R2 shares its
+ * eave exactly with the wall top A–B; the right wall rises to R1 as the gable end B–C–R1.
+ * The back slope projects behind the front slope, so it is never visible.
+ */
 function Building({ barn = false }: { barn?: boolean }) {
   return (
     <g
@@ -79,30 +86,32 @@ function Building({ barn = false }: { barn?: boolean }) {
     >
       <ellipse cx={12} cy={58} rx={111} ry={28} fill={c.shadow} opacity={0.18} />
       <polygon points="-87,-13 5,29 5,87 -87,45" fill={barn ? c.roofShade : c.wall} />
-      <polygon points="5,29 83,-8 83,48 5,87" fill={barn ? c.roof : c.wallShade} />
-      <polygon points="-87,-13 -46,-79 5,-56 5,29" fill={barn ? c.roof : c.wall} />
-      {/* Close the eaves against wall anchors A, B, C; the roof covers the overlaps. */}
-      <polygon points="-87,-13 5,29 5,34 -99,-15" fill={barn ? c.roofShade : c.wall} />
-      <polygon points="5,29 83,-8 96,-51 53,-43 5,34" fill={barn ? c.roof : c.wallShade} />
-      {/* The two planes partition this outline along the shared (-46,-89)–(53,-43) ridge. */}
-      <path d="M-99 -15 L-46 -89 L40 -129 L96 -51 L53 -43 L5 34 Z" fill={c.woodDark} />
-      <polygon points="-99,-15 -46,-89 53,-43 5,34" fill={barn ? c.woodDark : c.roof} />
-      <polygon points="-46,-89 40,-129 96,-51 53,-43" fill={barn ? c.wood : c.roofShade} />
+      <polygon points="5,29 44,-59.5 83,-8 83,48 5,87" fill={barn ? c.roof : c.wallShade} />
+      {!barn && (
+        /* Chimney rises from the hidden back slope; the front slope covers its base. */
+        <g>
+          <polygon points="1,-55 17,-62 17,-125 1,-118" fill={c.wallShade} />
+          <polygon points="-10,-60 1,-55 1,-118 -10,-123" fill={c.wall} />
+          <polygon points="-13,-124 4,-132 20,-125 3,-117" fill={c.woodDark} />
+        </g>
+      )}
+      <polygon points="-87,-13 5,29 44,-59.5 -48,-101.5" fill={barn ? c.woodDark : c.roof} />
       <path
-        d="M-76 -45 L22 0 M-60 -68 L37 -23"
+        d="M-74 -42.5 L18 -0.5 M-61 -72 L31 -30"
         stroke={barn ? c.woodLight : c.wallShade}
         strokeWidth={2}
         opacity={0.5}
       />
       <path
-        d="M-99 -15 L-46 -89 L40 -129 L96 -51 L53 -43 L5 34 Z"
+        d="M-87 -13 L-48 -101.5 L44 -59.5 L5 29"
         stroke={c.woodDark}
-        strokeWidth={5}
+        strokeWidth={3}
         fill="none"
         strokeLinejoin="round"
+        strokeLinecap="round"
       />
       <path
-        d="M-46 -89 L53 -43"
+        d="M-48 -101.5 L44 -59.5"
         fill="none"
         stroke={barn ? c.woodLight : c.wallShade}
         strokeWidth={2}
@@ -122,8 +131,9 @@ function Building({ barn = false }: { barn?: boolean }) {
             strokeWidth={2}
             opacity={0.5}
           />
+          {/* Hayloft window on the B–C–R1 gable end. */}
           <polygon
-            points="-48,-46 -31,-38 -31,-20 -48,-28"
+            points="36,-12 52,-19.6 52,-1.6 36,6"
             fill={c.ink}
             stroke={c.cream}
             strokeWidth={3}
@@ -159,9 +169,6 @@ function Building({ barn = false }: { barn?: boolean }) {
             stroke={c.cream}
             strokeWidth={3}
           />
-          <polygon points="1,-86 17,-93 17,-125 1,-118" fill={c.wallShade} />
-          <polygon points="-10,-91 1,-86 1,-118 -10,-123" fill={c.wall} />
-          <polygon points="-13,-124 4,-132 20,-125 3,-117" fill={c.woodDark} />
           <path d="M18 85 L51 70 L61 76 L28 92Z M28 92 L61 76 L61 82 L28 98Z" fill={c.stone} />
         </>
       )}
