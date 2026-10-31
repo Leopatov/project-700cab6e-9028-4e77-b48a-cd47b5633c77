@@ -81,6 +81,12 @@ function Building({ barn = false }: { barn?: boolean }) {
       <polygon points="-87,-13 5,29 5,87 -87,45" fill={barn ? c.roofShade : c.wall} />
       <polygon points="5,29 83,-8 83,48 5,87" fill={barn ? c.roof : c.wallShade} />
       <polygon points="-87,-13 -46,-79 5,-56 5,29" fill={barn ? c.roof : c.wall} />
+      {/* Close the eaves against wall anchors A, B, C; the roof covers the overlaps. */}
+      <polygon points="-87,-13 5,29 5,34 -99,-15" fill={barn ? c.roofShade : c.wall} />
+      <polygon
+        points="5,29 83,-8 96,-51 53,-43 5,34"
+        fill={barn ? c.roof : c.wallShade}
+      />
       {/* The two planes partition this outline along the shared (-46,-89)–(53,-43) ridge. */}
       <path d="M-99 -15 L-46 -89 L40 -129 L96 -51 L53 -43 L5 34 Z" fill={c.woodDark} />
       <polygon points="-99,-15 -46,-89 53,-43 5,34" fill={barn ? c.woodDark : c.roof} />
