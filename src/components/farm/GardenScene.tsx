@@ -10,6 +10,7 @@ const L = 6.4;
 const W = 3;
 const H = 34; // rim height
 const T = 0.24; // rim thickness
+const INSET = 0.14; // soil decor inset: keeps furrow ends off the inner walls
 const HS = H - 9; // soil level
 const OX = 306;
 const OY = 150;
@@ -77,6 +78,12 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
     [L - T, W - T, HS],
     [T, W - T, HS],
   ]);
+  const soilInsetPoly = pts([
+    [T + INSET, T + INSET, HS],
+    [L - T - INSET, T + INSET, HS],
+    [L - T - INSET, W - T - INSET, HS],
+    [T + INSET, W - T - INSET, HS],
+  ]);
   const fxKey = fx?.key;
 
   return (
@@ -123,6 +130,9 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
         </filter>
         <clipPath id="soilClip">
           <polygon points={soilPoly} />
+        </clipPath>
+        <clipPath id="soilInset">
+          <polygon points={soilInsetPoly} />
         </clipPath>
       </defs>
 
@@ -300,7 +310,7 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
 
       {/* Soil */}
       <polygon points={soilPoly} fill={soil.base} style={{ transition: "fill .8s ease" }} />
-      <g clipPath="url(#soilClip)">
+      <g clipPath="url(#soilInset)">
         {/* clods / crumbs */}
         {deco.clods
           .slice(0, state.stage === "overgrown" || state.stage === "cleared" ? 26 : 70)
@@ -427,11 +437,14 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
       </g>
 
       {/* Harvest holes */}
-      {state.stage === "harvested" &&
-        plants.map((p, i) => {
-          const [x, y] = iso(p.x, p.y, HS + 2);
-          return <ellipse key={i} cx={x} cy={y} rx={6} ry={3} fill="#2A180E" opacity={0.7} />;
-        })}
+      {state.stage === "harvested" && (
+        <g clipPath="url(#soilInset)">
+          {plants.map((p, i) => {
+            const [x, y] = iso(p.x, p.y, HS + 2);
+            return <ellipse key={i} cx={x} cy={y} rx={6} ry={3} fill="#2A180E" opacity={0.7} />;
+          })}
+        </g>
+      )}
 
       {/* Plants */}
       {growing &&
@@ -448,7 +461,11 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
         })}
 
       {/* Weeds */}
-      <g className={`weeds-layer ${state.weeds ? "" : "weeds-gone"}`} aria-hidden>
+      <g
+        className={`weeds-layer ${state.weeds ? "" : "weeds-gone"}`}
+        clipPath="url(#soilInset)"
+        aria-hidden
+      >
         {deco.weeds.map((w, i) => {
           const [x, y] = iso(w.p[0], w.p[1], HS + 2);
           return (
