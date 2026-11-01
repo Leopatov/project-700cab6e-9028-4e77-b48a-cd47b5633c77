@@ -74,11 +74,14 @@ function Tree({
 /**
  * Wall-top corners A(-87,-13), B(5,29), C(83,-8); hidden corner D = A + (C - B) = (-9,-50).
  * Gable roof with its ridge parallel to A–B, raised 70 above the B–C / A–D midpoints:
- * R1 = (44,-59.5) over B–C, R2 = (-48,-101.5) over A–D. The front slope A–B–R1–R2 shares its
- * eave exactly with the wall top A–B; the right wall rises to R1 as the gable end B–C–R1.
- * The back slope projects behind the front slope, so it is never visible.
+ * R1 = (44,-59.5) over B–C, R2 = (-48,-101.5) over A–D. The roof is a solid slab: its
+ * underside rests exactly on the wall tops (A–B and the gable rakes B–R1–C), its top surface
+ * is the same outline lifted by T = 8. Visible faces: the eave fascia A–B–B'–A' standing on
+ * the wall top, the slab end B–R1–C–C'–R1'–B' over the gable, and the front slope A'–B'–R1'–R2'.
+ * The back slope and the A–D slab end face away from the viewer, so they are never visible.
  */
 function Building({ barn = false }: { barn?: boolean }) {
+  const edge = barn ? c.ink : c.woodDark;
   return (
     <g
       data-scenery={barn ? "barn" : "cottage"}
@@ -95,27 +98,40 @@ function Building({ barn = false }: { barn?: boolean }) {
           <polygon points="-13,-124 4,-132 20,-125 3,-117" fill={c.woodDark} />
         </g>
       )}
-      <polygon points="-87,-13 5,29 44,-59.5 -48,-101.5" fill={barn ? c.woodDark : c.roof} />
+      {/* Slab end over the gable: underside = gable rakes B–R1–C, top = the same rakes lifted. */}
+      <polygon
+        points="5,29 44,-59.5 83,-8 83,-16 44,-67.5 5,21"
+        fill={barn ? c.wood : c.roofShade}
+      />
+      {/* Eave fascia standing on the left wall top A–B. */}
+      <polygon points="-87,-13 5,29 5,21 -87,-21" fill={barn ? c.wood : c.roofShade} />
+      {/* Front slope, lifted by the slab thickness. */}
+      <polygon points="-87,-21 5,21 44,-67.5 -48,-109.5" fill={barn ? c.woodDark : c.roof} />
       <path
-        d="M-74 -42.5 L18 -0.5 M-61 -72 L31 -30"
+        d="M-74 -50.5 L18 -8.5 M-61 -80 L31 -38"
         stroke={barn ? c.woodLight : c.wallShade}
         strokeWidth={2}
         opacity={0.5}
       />
+      {/* Inner slab edges: eave line and the front-slope / gable-end crease. */}
       <path
-        d="M-87 -13 L-48 -101.5 L44 -59.5 L5 29"
+        d="M-87 -21 L5 21 L44 -67.5"
+        stroke={edge}
+        strokeWidth={1.5}
+        fill="none"
+        opacity={0.55}
+        strokeLinejoin="round"
+      />
+      {/* One continuous silhouette: wall top A → left rake → ridge → back rake → C. */}
+      <path
+        d="M-87 -13 L-87 -21 L-48 -109.5 L44 -67.5 L83 -16 L83 -8"
         stroke={c.woodDark}
         strokeWidth={3}
         fill="none"
         strokeLinejoin="round"
         strokeLinecap="round"
       />
-      <path
-        d="M-48 -101.5 L44 -59.5"
-        fill="none"
-        stroke={barn ? c.woodLight : c.wallShade}
-        strokeWidth={2}
-      />
+
       {barn ? (
         <>
           <polygon
