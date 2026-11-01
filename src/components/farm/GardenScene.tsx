@@ -10,6 +10,7 @@ const L = 6.4;
 const W = 3;
 const H = 34; // rim height
 const T = 0.24; // rim thickness
+const INSET = 0.14; // soil decor inset: keeps furrow ends off the inner walls
 const HS = H - 9; // soil level
 const OX = 306;
 const OY = 150;
@@ -77,6 +78,12 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
     [L - T, W - T, HS],
     [T, W - T, HS],
   ]);
+  const soilInsetPoly = pts([
+    [T + INSET, T + INSET, HS],
+    [L - T - INSET, T + INSET, HS],
+    [L - T - INSET, W - T - INSET, HS],
+    [T + INSET, W - T - INSET, HS],
+  ]);
   const fxKey = fx?.key;
 
   return (
@@ -123,6 +130,9 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
         </filter>
         <clipPath id="soilClip">
           <polygon points={soilPoly} />
+        </clipPath>
+        <clipPath id="soilInset">
+          <polygon points={soilInsetPoly} />
         </clipPath>
       </defs>
 
