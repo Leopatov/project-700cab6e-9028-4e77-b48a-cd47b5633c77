@@ -27,8 +27,8 @@ describe("GardenScene soil clipping", () => {
   it("defines a separate inset clip for soil decor, narrower than the soil fill clip", () => {
     const { container } = render(<GardenScene state={baseState} fx={null} />);
 
-    const fill = container.querySelector('clipPath#soilClip polygon');
-    const inset = container.querySelector('clipPath#soilInset polygon');
+    const fill = container.querySelector("clipPath#soilClip polygon");
+    const inset = container.querySelector("clipPath#soilInset polygon");
     expect(fill).not.toBeNull();
     expect(inset).not.toBeNull();
     // The inset clip must be a different, narrower polygon than the soil fill.
