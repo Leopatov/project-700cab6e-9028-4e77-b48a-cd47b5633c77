@@ -23,6 +23,11 @@ const baseState: GameState = {
   nextId: 1,
 };
 
+const groupsClippedTo = (container: HTMLElement, id: "soilClip" | "soilInset") =>
+  Array.from(container.querySelectorAll(`g[clip-path="url(#${id})"]`));
+
+const SHADE_SELECTOR = 'polygon[fill="url(#soilShade)"]';
+
 describe("GardenScene soil clipping", () => {
   it("defines a separate inset clip for soil decor, narrower than the soil fill clip", () => {
     const { container } = render(<GardenScene state={baseState} fx={null} />);
@@ -35,15 +40,52 @@ describe("GardenScene soil clipping", () => {
     expect(inset!.getAttribute("points")).not.toBe(fill!.getAttribute("points"));
   });
 
-  it("clips soil decor, harvest holes and weeds to the inset, not the full soil", () => {
+  it("keeps crumbs and furrows inside the inset clip, without the shade gradient", () => {
+    const { container } = render(<GardenScene state={baseState} fx={null} />);
+
+    const decor = groupsClippedTo(container, "soilInset").find(
+      (g) => g.querySelector("line") !== null,
+    );
+    expect(decor).toBeDefined();
+    // Furrows are drawn inside the inset group.
+    expect(decor!.querySelectorAll("line").length).toBeGreaterThan(0);
+    // Crumbs are drawn inside the inset group too.
+    expect(decor!.querySelectorAll("ellipse").length).toBeGreaterThan(0);
+    // The shade gradient must not be clipped by the inset.
+    expect(decor!.querySelector(SHADE_SELECTOR)).toBeNull();
+  });
+
+  it("clips the soil shade gradient to the full soil outline", () => {
+    const { container } = render(<GardenScene state={baseState} fx={null} />);
+
+    const shade = groupsClippedTo(container, "soilClip").find(
+      (g) => g.querySelector(SHADE_SELECTOR) !== null,
+    );
+    expect(shade).toBeDefined();
+    expect(shade!.querySelector(SHADE_SELECTOR)).not.toBeNull();
+  });
+
+  it("clips the weeds layer to the full soil outline", () => {
+    const { container } = render(<GardenScene state={baseState} fx={null} />);
+
+    const weeds = container.querySelector("g.weeds-layer");
+    expect(weeds).not.toBeNull();
+    expect(weeds!.getAttribute("clip-path")).toBe("url(#soilClip)");
+  });
+
+  it("clips harvest holes to the inset clip", () => {
     const { container } = render(
       <GardenScene state={{ ...baseState, stage: "harvested" }} fx={null} />,
     );
 
-    const insetGroups = container.querySelectorAll('g[clip-path="url(#soilInset)"]');
-    // decor group + harvest holes + weeds layer
-    expect(insetGroups.length).toBeGreaterThanOrEqual(3);
-    // Nothing should still clip decor to the full soil polygon.
-    expect(container.querySelectorAll('g[clip-path="url(#soilClip)"]').length).toBe(0);
+    const holes = groupsClippedTo(container, "soilInset").find(
+      (g) => g.querySelector('ellipse[fill="#2A180E"]') !== null,
+    );
+    expect(holes).toBeDefined();
+    expect(holes!.querySelectorAll('ellipse[fill="#2A180E"]').length).toBeGreaterThan(0);
+    // No inset group may carry the shade gradient.
+    for (const g of groupsClippedTo(container, "soilInset")) {
+      expect(g.querySelector(SHADE_SELECTOR)).toBeNull();
+    }
   });
 });

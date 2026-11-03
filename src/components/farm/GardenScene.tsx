@@ -433,6 +433,10 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
             })}
           </g>
         )}
+      </g>
+
+      {/* Soil shade gradient spans the full soil outline. */}
+      <g clipPath="url(#soilClip)">
         <polygon points={soilPoly} fill="url(#soilShade)" />
       </g>
 
@@ -463,7 +467,7 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
       {/* Weeds */}
       <g
         className={`weeds-layer ${state.weeds ? "" : "weeds-gone"}`}
-        clipPath="url(#soilInset)"
+        clipPath="url(#soilClip)"
         aria-hidden
       >
         {deco.weeds.map((w, i) => {
