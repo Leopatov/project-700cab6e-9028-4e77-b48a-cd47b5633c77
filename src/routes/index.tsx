@@ -10,9 +10,10 @@ import {
   Sunrise,
   RotateCcw,
   Info,
+  X,
 } from "lucide-react";
 import { AppShell, Modal } from "@/components/farm/AppShell";
-import { GardenScene } from "@/components/farm/GardenScene";
+import { GardenScene, type WateringMode } from "@/components/farm/GardenScene";
 import { useGame } from "@/game/store";
 import {
   canDo,
@@ -28,6 +29,11 @@ import {
   CROPS,
   type ActionId,
   type CropId,
+  WATER_OPTIONS,
+  WATER_METHODS,
+  waterGain,
+  type WaterLiters,
+  type WaterMethod,
 } from "@/game/logic";
 
 export const Route = createFileRoute("/")({
@@ -55,7 +61,12 @@ const TOOLS: { id: ActionId; label: string; icon: typeof Leaf; tip: string }[] =
   { id: "loosen", label: "Разрыхлить", icon: Shovel, tip: "Делает борозды и даёт почве дышать" },
   { id: "compost", label: "Компост", icon: Recycle, tip: "Питательный слой, расходует 1 мешок" },
   { id: "sow", label: "Посеять", icon: Sprout, tip: "Сеет выбранную культуру" },
-  { id: "water", label: "Полить", icon: Droplets, tip: `+28% влажности` },
+  {
+    id: "water",
+    label: "Полить",
+    icon: Droplets,
+    tip: "Выберите объём и способ, затем проведите по грядке",
+  },
   { id: "harvest", label: "Урожай", icon: ShoppingBasket, tip: "Доступно для зрелых растений" },
 ];
 
@@ -98,6 +109,26 @@ function Farm() {
   const g = useGame();
   const { state } = g;
   const [confirm, setConfirm] = useState(false);
+  const [waterPick, setWaterPick] = useState(false);
+  const [liters, setLiters] = useState<WaterLiters>(4);
+  const [method, setMethod] = useState<WaterMethod>("can");
+  const [wateringOn, setWateringOn] = useState(false);
+  const after = Math.min(100, state.moisture + waterGain(liters));
+  const watering: WateringMode | null = wateringOn
+    ? {
+        onStroke: () => {
+          setWateringOn(false);
+          g.water(liters, method);
+        },
+        onShort: () => g.notify("Слишком коротко — проведите по грядке длинным движением.", "info"),
+      }
+    : null;
+  const onTool = (id: ActionId) => {
+    if (id !== "water") return g.act(id);
+    // Unavailable watering still reports its reason via act().
+    if (!canDo(state, "water").ok) return g.act("water");
+    setWaterPick(true);
+  };
   const rec = recommended(state);
   const band = moistureBand(state.moisture, state.crop);
   const left = daysLeft(state);
@@ -122,8 +153,25 @@ function Farm() {
       <div className="grid gap-5 xl:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-4">
           <section className="overflow-hidden rounded-3xl bg-scene shadow-lift" aria-label="Грядка">
-            <GardenScene state={state} fx={g.fx} />
+            <GardenScene state={state} fx={g.fx} watering={watering} />
           </section>
+          {wateringOn && (
+            <div
+              role="status"
+              className="rise-in flex items-center justify-between gap-3 rounded-xl bg-sky-soft px-4 py-3 text-sm"
+            >
+              <span>
+                <b>Проведите по грядке</b> — {WATER_METHODS[method].name.toLowerCase()}, {liters} л.
+              </span>
+              <button
+                onClick={() => setWateringOn(false)}
+                className="flex min-h-11 items-center gap-1 rounded-lg border bg-paper px-3 font-semibold"
+              >
+                <X className="size-4" aria-hidden />
+                Отменить полив
+              </button>
+            </div>
+          )}
           <div aria-live="polite" className="min-h-12">
             {g.feedback && (
               <p
@@ -141,7 +189,7 @@ function Farm() {
               return (
                 <button
                   key={t.id}
-                  onClick={() => g.act(t.id)}
+                  onClick={() => onTool(t.id)}
                   aria-disabled={!av.ok}
                   title={av.ok ? t.tip : av.reason}
                   className={`flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border p-2 text-center text-xs font-semibold transition active:scale-95 active:shadow-press ${rec === t.id ? "glow-ring border-leaf bg-primary text-primary-foreground" : av.ok ? "bg-paper hover:-translate-y-0.5 hover:shadow-lift" : "bg-muted text-muted-foreground opacity-70"}`}
@@ -278,6 +326,67 @@ function Farm() {
         >
           К грядке
         </button>
+      </Modal>
+      <Modal open={waterPick} onClose={() => setWaterPick(false)} title="Полив">
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold">Объём воды</legend>
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Объём воды">
+            {WATER_OPTIONS.map((o) => (
+              <button
+                key={o.liters}
+                role="radio"
+                aria-checked={liters === o.liters}
+                onClick={() => setLiters(o.liters)}
+                className={`min-h-14 rounded-xl border-2 px-2 py-2 font-semibold transition ${liters === o.liters ? "border-leaf bg-leaf-soft text-primary" : "border-border bg-paper"}`}
+              >
+                {o.liters} л
+                <span className="block text-xs font-normal text-muted-foreground">
+                  +{o.gain} п.п.
+                </span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="mt-4">
+          <legend className="mb-2 text-sm font-semibold">Способ</legend>
+          <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Способ полива">
+            {(Object.keys(WATER_METHODS) as WaterMethod[]).map((m) => (
+              <button
+                key={m}
+                role="radio"
+                aria-checked={method === m}
+                onClick={() => setMethod(m)}
+                className={`min-h-14 rounded-xl border-2 px-3 py-2 text-left font-semibold transition ${method === m ? "border-leaf bg-leaf-soft text-primary" : "border-border bg-paper"}`}
+              >
+                {WATER_METHODS[m].name}
+                <span className="block text-xs font-normal text-muted-foreground">
+                  {WATER_METHODS[m].hint}
+                </span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <p className="mt-4 rounded-xl bg-sky-soft px-3 py-2 text-sm">
+          Влажность: <b className="tabular-nums">{state.moisture}%</b> →{" "}
+          <b className="tabular-nums">{after}%</b>
+          <span className="block text-xs text-muted-foreground">
+            {MOISTURE_TEXT[moistureBand(after, state.crop)]}
+          </span>
+        </p>
+        <div className="mt-4 flex gap-2">
+          <button onClick={() => setWaterPick(false)} className="min-h-12 flex-1 rounded-xl border">
+            Отмена
+          </button>
+          <button
+            onClick={() => {
+              setWaterPick(false);
+              setWateringOn(true);
+            }}
+            className="min-h-12 flex-1 rounded-xl bg-primary font-semibold text-primary-foreground"
+          >
+            Начать полив
+          </button>
+        </div>
       </Modal>
       <Modal open={confirm} onClose={() => setConfirm(false)} title="Начать заново?">
         <p className="text-sm">Весь прогресс, урожай и дневник будут сброшены.</p>

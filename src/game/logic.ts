@@ -119,6 +119,21 @@ export const STAGE_DAYS: Partial<Record<Stage, number>> = {
 };
 export const WATER_AMOUNT = 28;
 
+export type WaterMethod = "can" | "shower";
+export type WaterLiters = 2 | 4 | 6;
+export const WATER_OPTIONS: { liters: WaterLiters; gain: number }[] = [
+  { liters: 2, gain: 14 },
+  { liters: 4, gain: 28 },
+  { liters: 6, gain: 42 },
+];
+export const WATER_METHODS: Record<WaterMethod, { name: string; hint: string }> = {
+  can: { name: "Лейка", hint: "Узкая направленная струя" },
+  shower: { name: "Душ-рассеиватель", hint: "Широкое мягкое орошение" },
+};
+export const DEFAULT_WATER_LITERS: WaterLiters = 4;
+export const waterGain = (liters: WaterLiters) =>
+  WATER_OPTIONS.find((o) => o.liters === liters)?.gain ?? WATER_AMOUNT;
+
 export const WEATHER = {
   sun: { label: "Солнечно", temp: 21, dry: 20 },
   cloud: { label: "Облачно", temp: 16, dry: 12 },
@@ -254,12 +269,34 @@ export interface ActionResult {
   tone: Tone;
 }
 
+export function applyWater(s: GameState, liters: WaterLiters, method: WaterMethod): ActionResult {
+  const av = canDo(s, "water");
+  if (!av.ok) return { state: s, message: av.reason, tone: "info" };
+  const n: GameState = {
+    ...s,
+    moisture: clamp(s.moisture + waterGain(liters)),
+    wateredToday: s.wateredToday + 1,
+  };
+  const band = moistureBand(n.moisture, n.crop);
+  const how = `${WATER_METHODS[method].name}, ${liters} л`;
+  let tone: Tone = "success";
+  let message = `${how}. Полито. Влажность почвы в норме.`;
+  if (band === "over") {
+    tone = "warning";
+    message = `${how}. Осторожно, перелив! Завтра здоровье может снизиться — пропустите полив.`;
+  } else if (band === "wet") {
+    tone = "warning";
+    message = `${how}. Почва влажная — этого достаточно, больше не поливайте сегодня.`;
+  }
+  return { state: addLog(n, tone === "warning" ? "warning" : "action", message), message, tone };
+}
+
 export function applyAction(s: GameState, a: ActionId): ActionResult {
   const av = canDo(s, a);
   if (!av.ok) return { state: s, message: av.reason, tone: "info" };
   let n: GameState = { ...s };
   let message = "";
-  let tone: Tone = "success";
+  const tone: Tone = "success";
   switch (a) {
     case "weed":
       n.weeds = false;
@@ -284,19 +321,8 @@ export function applyAction(s: GameState, a: ActionId): ActionResult {
           ? "Семена моркови посеяны в бороздки. Всходы появятся не сразу — держите почву умеренно влажной."
           : "Семена редиса посеяны в три ряда. Не забудьте полить.";
       break;
-    case "water": {
-      n.moisture = clamp(n.moisture + WATER_AMOUNT);
-      n.wateredToday += 1;
-      const band = moistureBand(n.moisture, n.crop);
-      if (band === "over") {
-        tone = "warning";
-        message = "Осторожно, перелив! Завтра здоровье может снизиться — пропустите полив.";
-      } else if (band === "wet") {
-        tone = "warning";
-        message = "Почва влажная — этого достаточно, больше не поливайте сегодня.";
-      } else message = "Полито. Влажность почвы в норме.";
-      break;
-    }
+    case "water":
+      return applyWater(s, DEFAULT_WATER_LITERS, "can");
     case "harvest": {
       const c = CROPS[s.crop];
       const y = c.yieldBase + Math.round((s.health / 100) * c.yieldBonus);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
+  applyWater,
   canDo,
   createInitialState,
   moistureBand,
@@ -78,5 +79,37 @@ describe("carrot rules", () => {
     const c = { ...applyAction(prep(), "sow").state, weeds: true, moisture: 50 };
     const r = { ...c, crop: "radish" as const };
     expect(nextDay(c).state.health).toBeLessThan(nextDay(r).state.health);
+  });
+});
+
+describe("applyWater", () => {
+  const sown = () => ({ ...run("weed", "loosen", "compost", "sow"), moisture: 20 });
+
+  it.each([
+    [2, 34],
+    [4, 48],
+    [6, 62],
+  ] as const)("%i л adds the right moisture", (l, m) => {
+    const r = applyWater(sown(), l, "can");
+    expect(r.state.moisture).toBe(m);
+    expect(r.state.wateredToday).toBe(1);
+  });
+
+  it("refuses before sowing", () => {
+    const s = run("weed", "loosen", "compost");
+    const r = applyWater(s, 4, "shower");
+    expect(r.state).toBe(s);
+    expect(r.tone).toBe("info");
+  });
+
+  it("warns on overflow and caps at 100", () => {
+    const r = applyWater({ ...sown(), moisture: 70 }, 6, "shower");
+    expect(r.state.moisture).toBe(100);
+    expect(r.tone).toBe("warning");
+    expect(r.message).toMatch(/перелив/i);
+  });
+
+  it("applyAction('water') still adds +28 (4 л)", () => {
+    expect(applyAction(sown(), "water").state.moisture).toBe(48);
   });
 });
