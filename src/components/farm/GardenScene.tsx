@@ -746,7 +746,11 @@ function WaterFx({
         />
         {[...drops.slice(0, count), ...wave].map((d, i) => {
           // Narrow stream: drops gather in a tight band near the bed centre.
-          const [x, y] = iso(L / 2 + (d.p[0] - L / 2) * 0.35, W / 2 + (d.p[1] - W / 2) * 0.35, HS + 6);
+          const [x, y] = iso(
+            L / 2 + (d.p[0] - L / 2) * 0.35,
+            W / 2 + (d.p[1] - W / 2) * 0.35,
+            HS + 6,
+          );
           return (
             <path
               key={i}

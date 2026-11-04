@@ -61,7 +61,12 @@ const TOOLS: { id: ActionId; label: string; icon: typeof Leaf; tip: string }[] =
   { id: "loosen", label: "Разрыхлить", icon: Shovel, tip: "Делает борозды и даёт почве дышать" },
   { id: "compost", label: "Компост", icon: Recycle, tip: "Питательный слой, расходует 1 мешок" },
   { id: "sow", label: "Посеять", icon: Sprout, tip: "Сеет выбранную культуру" },
-  { id: "water", label: "Полить", icon: Droplets, tip: "Выберите объём и способ, затем проведите по грядке" },
+  {
+    id: "water",
+    label: "Полить",
+    icon: Droplets,
+    tip: "Выберите объём и способ, затем проведите по грядке",
+  },
   { id: "harvest", label: "Урожай", icon: ShoppingBasket, tip: "Доступно для зрелых растений" },
 ];
 
@@ -115,8 +120,7 @@ function Farm() {
           setWateringOn(false);
           g.water(liters, method);
         },
-        onShort: () =>
-          g.notify("Слишком коротко — проведите по грядке длинным движением.", "info"),
+        onShort: () => g.notify("Слишком коротко — проведите по грядке длинным движением.", "info"),
       }
     : null;
   const onTool = (id: ActionId) => {
