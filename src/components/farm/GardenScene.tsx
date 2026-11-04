@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { moistureBand, stageIndex, isGrowing, type GameState } from "@/game/logic";
 import type { Fx } from "@/game/store";
 import { Plant, Radish as RadishIcon, Carrot } from "./Plant";
@@ -38,7 +38,67 @@ const SOIL = {
   wet: { base: "#4B2D1C", light: "#5E3B26", dark: "#331E12" },
 };
 
-export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) {
+/** Minimum continuous stroke length (SVG units) that counts as watering. */
+export const MIN_WATER_STROKE = 120;
+const VB = { x: -85, y: -155, w: 970, h: 825 };
+
+export interface WateringMode {
+  /** Called exactly once after a continuous stroke of at least MIN_WATER_STROKE. */
+  onStroke: () => void;
+  /** Called when a gesture ended too short (tap or tiny move). */
+  onShort: () => void;
+}
+
+export function GardenScene({
+  state,
+  fx,
+  watering = null,
+}: {
+  state: GameState;
+  fx: Fx | null;
+  watering?: WateringMode | null;
+}) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const stroke = useRef<{ id: number; len: number; last: [number, number] } | null>(null);
+  const [trail, setTrail] = useState<[number, number][]>([]);
+
+  const toSvg = (e: ReactPointerEvent): [number, number] => {
+    const r = svgRef.current?.getBoundingClientRect();
+    if (!r || !r.width || !r.height) return [e.clientX, e.clientY];
+    // preserveAspectRatio "meet": uniform scale, centred.
+    const k = Math.min(r.width / VB.w, r.height / VB.h);
+    const ox = (r.width - VB.w * k) / 2;
+    const oy = (r.height - VB.h * k) / 2;
+    return [VB.x + (e.clientX - r.left - ox) / k, VB.y + (e.clientY - r.top - oy) / k];
+  };
+  const onDown = (e: ReactPointerEvent<SVGPolygonElement>) => {
+    if (!watering || stroke.current) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    const p = toSvg(e);
+    stroke.current = { id: e.pointerId, len: 0, last: p };
+    setTrail([p]);
+  };
+  const onMove = (e: ReactPointerEvent<SVGPolygonElement>) => {
+    const st = stroke.current;
+    if (!st || st.id !== e.pointerId) return;
+    const p = toSvg(e);
+    st.len += Math.hypot(p[0] - st.last[0], p[1] - st.last[1]);
+    st.last = p;
+    setTrail((t) => [...t, p].slice(-80));
+  };
+  const finish = (e: ReactPointerEvent<SVGPolygonElement>, cancelled: boolean) => {
+    const st = stroke.current;
+    if (!st || st.id !== e.pointerId) return;
+    stroke.current = null;
+    setTrail([]);
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId))
+      e.currentTarget.releasePointerCapture?.(e.pointerId);
+    if (cancelled || !watering) return;
+    if (st.len >= MIN_WATER_STROKE) watering.onStroke();
+    else watering.onShort();
+  };
+
   const Radish = state.crop === "carrot" ? Carrot : RadishIcon;
   const band = moistureBand(state.moisture, state.crop);
   const idx = stageIndex(state.stage);
@@ -88,6 +148,7 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
 
   return (
     <svg
+      ref={svgRef}
       viewBox="-85 -155 970 825"
       className="h-auto w-full"
       role="img"
@@ -533,25 +594,11 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
       {fx && (
         <g key={fxKey} pointerEvents="none">
           {fx.type === "water" && (
-            <>
-              <g transform="translate(560 120)">
-                <g className="fx-can">
-                  <WateringCan big />
-                </g>
-              </g>
-              {deco.drops.map((d, i) => {
-                const [x, y] = iso(d.p[0], d.p[1], HS + 6);
-                return (
-                  <path
-                    key={i}
-                    className="fx-fall"
-                    style={{ animationDelay: `${0.2 + d.d}s` }}
-                    d={`M${x} ${y - 6} q 3 5 0 7 q -3 -2 0 -7 Z`}
-                    fill="#8EC5E8"
-                  />
-                );
-              })}
-            </>
+            <WaterFx
+              liters={fx.water?.liters ?? 4}
+              method={fx.water?.method ?? "can"}
+              drops={deco.drops}
+            />
           )}
           {(fx.type === "compost" || fx.type === "sow") &&
             deco.specks.slice(0, fx.type === "sow" ? 18 : 40).map((c, i) => {
@@ -601,6 +648,50 @@ export function GardenScene({ state, fx }: { state: GameState; fx: Fx | null }) 
       )}
 
       <FarmEnvironment layer="foreground" />
+
+      {/* Interactive watering zone: only present while watering mode is active */}
+      {watering && (
+        <g>
+          <polygon
+            points={soilPoly}
+            className="water-zone"
+            fill="#8EC5E8"
+            fillOpacity={0.12}
+            stroke="#8EC5E8"
+            strokeDasharray="8 6"
+            strokeWidth={2}
+            style={{ touchAction: "none", cursor: "crosshair" }}
+            data-testid="water-zone"
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={(e) => finish(e, false)}
+            onPointerCancel={(e) => finish(e, true)}
+            onLostPointerCapture={(e) => finish(e, true)}
+          />
+          {trail.length > 1 && (
+            <g clipPath="url(#soilClip)" pointerEvents="none" data-testid="water-trail">
+              <polyline
+                points={trail.map((p) => p.join(",")).join(" ")}
+                fill="none"
+                stroke="#3E2416"
+                strokeOpacity={0.45}
+                strokeWidth={26}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <polyline
+                points={trail.map((p) => p.join(",")).join(" ")}
+                fill="none"
+                stroke="#8EC5E8"
+                strokeOpacity={0.75}
+                strokeWidth={8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
+          )}
+        </g>
+      )}
       {/* Sunlight wash */}
       <rect x={-85} y={-155} width={970} height={825} fill="url(#sun)" pointerEvents="none" />
     </svg>
@@ -618,6 +709,75 @@ function WateringCan({ big }: { big?: boolean }) {
       <ellipse cx={59} cy={-25} rx={6} ry={4} fill="#7FA9B6" transform="rotate(-40 59 -25)" />
       <path d="M-24 -6 C -40 -40, 20 -40, 10 -6" stroke="#4E7581" strokeWidth={5} fill="none" />
       <path d="M-18 4 L -16 24" stroke="#fff" strokeWidth={3} opacity={0.3} strokeLinecap="round" />
+    </g>
+  );
+}
+
+function WaterFx({
+  liters,
+  method,
+  drops,
+}: {
+  liters: number;
+  method: "can" | "shower";
+  drops: { p: readonly [number, number]; d: number }[];
+}) {
+  // More litres → more drops (2 л ≈ 1/3, 6 л = all + extra wave).
+  const count = Math.round((drops.length * liters) / 6);
+  const wave = liters >= 6 ? drops : [];
+  if (method === "can") {
+    const [sx, sy] = [560 + 74, 120 - 31];
+    return (
+      <g data-testid="fx-water-can" data-liters={liters}>
+        <g transform="translate(560 120)">
+          <g className="fx-can">
+            <WateringCan big />
+          </g>
+        </g>
+        <path
+          className="fx-fall"
+          d={`M${sx} ${sy} Q ${sx + 20} ${sy + 60} ${sx - 10} ${sy + 150}`}
+          stroke="#8EC5E8"
+          strokeWidth={2 + liters / 2}
+          strokeLinecap="round"
+          fill="none"
+          opacity={0.85}
+          style={{ animationDelay: "0.25s" }}
+        />
+        {[...drops.slice(0, count), ...wave].map((d, i) => {
+          // Narrow stream: drops gather in a tight band near the bed centre.
+          const [x, y] = iso(L / 2 + (d.p[0] - L / 2) * 0.35, W / 2 + (d.p[1] - W / 2) * 0.35, HS + 6);
+          return (
+            <path
+              key={i}
+              className="fx-fall"
+              style={{ animationDelay: `${0.25 + d.d + (i >= count ? 0.4 : 0)}s` }}
+              d={`M${x} ${y - 6} q 3 5 0 7 q -3 -2 0 -7 Z`}
+              fill="#8EC5E8"
+            />
+          );
+        })}
+      </g>
+    );
+  }
+  return (
+    <g data-testid="fx-water-shower" data-liters={liters}>
+      {[...drops.slice(0, count), ...wave].flatMap((d, i) => {
+        // Wide fan: each drop splits into a soft trio spread across the whole bed.
+        const [x, y] = iso(d.p[0], d.p[1], HS + 6);
+        return [-14, 0, 14].map((dx, j) => (
+          <circle
+            key={`${i}-${j}`}
+            className="fx-fall"
+            style={{ animationDelay: `${0.1 + d.d + j * 0.08 + (i >= count ? 0.4 : 0)}s` }}
+            cx={x + dx}
+            cy={y - 4 + Math.abs(dx) * 0.2}
+            r={2.2}
+            fill="#B5DDF2"
+            opacity={0.85}
+          />
+        ));
+      })}
     </g>
   );
 }
