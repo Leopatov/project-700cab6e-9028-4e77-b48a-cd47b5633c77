@@ -279,19 +279,16 @@ export function applyWater(s: GameState, liters: WaterLiters, method: WaterMetho
   };
   const band = moistureBand(n.moisture, n.crop);
   const how = `${WATER_METHODS[method].name}, ${liters} л`;
-  if (band === "over")
-    return {
-      state: n,
-      tone: "warning",
-      message: `${how}. Осторожно, перелив! Завтра здоровье может снизиться — пропустите полив.`,
-    };
-  if (band === "wet")
-    return {
-      state: n,
-      tone: "warning",
-      message: `${how}. Почва влажная — этого достаточно, больше не поливайте сегодня.`,
-    };
-  return { state: n, tone: "success", message: `${how}. Полито. Влажность почвы в норме.` };
+  let tone: Tone = "success";
+  let message = `${how}. Полито. Влажность почвы в норме.`;
+  if (band === "over") {
+    tone = "warning";
+    message = `${how}. Осторожно, перелив! Завтра здоровье может снизиться — пропустите полив.`;
+  } else if (band === "wet") {
+    tone = "warning";
+    message = `${how}. Почва влажная — этого достаточно, больше не поливайте сегодня.`;
+  }
+  return { state: addLog(n, tone === "warning" ? "warning" : "action", message), message, tone };
 }
 
 export function applyAction(s: GameState, a: ActionId): ActionResult {

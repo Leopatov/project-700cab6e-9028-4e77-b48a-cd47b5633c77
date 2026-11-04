@@ -9,6 +9,9 @@ import {
 } from "react";
 import {
   applyAction,
+  applyWater,
+  type WaterLiters,
+  type WaterMethod,
   createInitialState,
   nextDay as nextDayRule,
   restore,
@@ -29,6 +32,8 @@ export interface Feedback {
 export interface Fx {
   type: ActionId | "loosenDust";
   key: number;
+  /** Present for watering FX: chosen method and volume. */
+  water?: { liters: WaterLiters; method: WaterMethod };
 }
 
 interface Ctx {
@@ -39,6 +44,7 @@ interface Ctx {
   daySummary: { day: number; lines: string[] } | null;
   encyclopediaOpen: boolean;
   act: (a: ActionId) => void;
+  water: (liters: WaterLiters, method: WaterMethod) => void;
   chooseCrop: (c: CropId) => void;
   advanceDay: () => void;
   closeSummary: () => void;
@@ -100,6 +106,19 @@ export function GameProvider({ children }: { children: ReactNode }) {
     [notify],
   );
 
+  const water = useCallback(
+    (liters: WaterLiters, method: WaterMethod) => {
+      const r = applyWater(stateRef.current, liters, method);
+      notify(r.message, r.tone);
+      if (r.state !== stateRef.current) {
+        setState(r.state);
+        counter.current += 1;
+        setFx({ type: "water", key: counter.current, water: { liters, method } });
+      }
+    },
+    [notify],
+  );
+
   const chooseCrop = useCallback(
     (c: CropId) => {
       const r = setCrop(stateRef.current, c);
@@ -132,6 +151,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         daySummary,
         encyclopediaOpen,
         act,
+        water,
         chooseCrop,
         advanceDay,
         closeSummary: () => setDaySummary(null),
