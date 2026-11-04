@@ -296,7 +296,7 @@ export function applyAction(s: GameState, a: ActionId): ActionResult {
   if (!av.ok) return { state: s, message: av.reason, tone: "info" };
   let n: GameState = { ...s };
   let message = "";
-  let tone: Tone = "success";
+  const tone: Tone = "success";
   switch (a) {
     case "weed":
       n.weeds = false;
