@@ -5,5 +5,5 @@
 
 # Watering method guidance
 - [x] Add compact stage-aware method cards without changing balance or saves.
-- [ ] Verify stage recommendations, equal method effects, lint, automatic TypeScript/build checks, and desktop/mobile selection.
-- [ ] Report changed files and exact verification results; do not publish.
+- [x] Verify stage recommendations, equal method effects, lint, automatic TypeScript/build checks, and desktop/mobile selection.
+- [x] Report changed files and exact verification results; do not publish.
