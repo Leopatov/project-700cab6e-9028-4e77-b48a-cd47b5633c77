@@ -95,7 +95,10 @@ export function GardenScene({
     if (e.currentTarget.hasPointerCapture?.(e.pointerId))
       e.currentTarget.releasePointerCapture?.(e.pointerId);
     if (cancelled || !watering) return;
-    if (st.len >= MIN_WATER_STROKE) watering.onStroke();
+    // Include the final segment from the last pointermove to the pointerup point.
+    const end = toSvg(e);
+    const len = st.len + Math.hypot(end[0] - st.last[0], end[1] - st.last[1]);
+    if (len >= MIN_WATER_STROKE) watering.onStroke();
     else watering.onShort();
   };
 
