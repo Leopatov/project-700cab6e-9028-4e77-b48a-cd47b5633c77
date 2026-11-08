@@ -348,7 +348,12 @@ function Farm() {
             ))}
           </div>
         </fieldset>
-        <WaterMethodPicker stage={state.stage} crop={state.crop} method={method} onChange={setMethod} />
+        <WaterMethodPicker
+          stage={state.stage}
+          crop={state.crop}
+          method={method}
+          onChange={setMethod}
+        />
         <p className="mt-4 rounded-xl bg-sky-soft px-3 py-2 text-sm">
           Влажность: <b className="tabular-nums">{state.moisture}%</b> →{" "}
           <b className="tabular-nums">{after}%</b>

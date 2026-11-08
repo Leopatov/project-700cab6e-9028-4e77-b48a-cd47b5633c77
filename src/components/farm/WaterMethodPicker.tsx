@@ -21,7 +21,8 @@ export function WaterMethodPicker({
       {recommended && (
         <p className="mb-2 flex items-center gap-1.5 text-xs text-primary">
           <Sprout className="size-4 shrink-0" aria-hidden />
-          Сейчас: {stageInfo(stage, crop).label} — лучше {WATER_METHODS[recommended].name.toLowerCase()}.
+          Сейчас: {stageInfo(stage, crop).label} — лучше{" "}
+          {WATER_METHODS[recommended].name.toLowerCase()}.
         </p>
       )}
       <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Способ полива">
@@ -37,7 +38,10 @@ export function WaterMethodPicker({
             <span className="flex w-full flex-col gap-1.5">
               <span className="flex items-start justify-between gap-2 font-semibold">
                 <span>{WATER_METHODS[m].name}</span>
-                <span className="flex size-4 shrink-0 items-center justify-center rounded-full border border-current" aria-hidden>
+                <span
+                  className="flex size-4 shrink-0 items-center justify-center rounded-full border border-current"
+                  aria-hidden
+                >
                   {method === m && <Check className="size-3" />}
                 </span>
               </span>
@@ -45,7 +49,9 @@ export function WaterMethodPicker({
                 {recommended === m ? "Рекомендуется сейчас" : "\u00a0"}
               </span>
               <span className="text-xs font-medium">Лучше для: {waterMethodStages(m, crop)}.</span>
-              <span className="text-xs font-normal text-muted-foreground">{WATER_GUIDE[m].reason}</span>
+              <span className="text-xs font-normal text-muted-foreground">
+                {WATER_GUIDE[m].reason}
+              </span>
               <span className="mt-auto flex items-start gap-1 pt-1 text-xs font-normal text-muted-foreground">
                 <Droplets className="size-3 shrink-0" aria-hidden />
                 На влажность и урожай пока не влияет
