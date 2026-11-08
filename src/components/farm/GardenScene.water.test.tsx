@@ -63,6 +63,14 @@ describe("GardenScene watering gesture", () => {
     expect(onShort).toHaveBeenCalledTimes(2);
   });
 
+  it("pointerup alone extends the stroke and waters once", () => {
+    const { zone, onStroke, onShort } = setup();
+    fireEvent.pointerDown(zone, at(300));
+    fireEvent.pointerUp(zone, at(450));
+    expect(onStroke).toHaveBeenCalledTimes(1);
+    expect(onShort).not.toHaveBeenCalled();
+  });
+
   it("pointercancel does not water", () => {
     const { zone, onStroke, onShort } = setup();
     fireEvent.pointerDown(zone, at(300));

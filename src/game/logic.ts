@@ -340,7 +340,7 @@ export function applyAction(s: GameState, a: ActionId): ActionResult {
       return { state: n, message, tone };
     }
   }
-  n = addLog(n, tone === "warning" ? "warning" : "action", message);
+  n = addLog(n, "action", message);
   return { state: n, message, tone };
 }
 
