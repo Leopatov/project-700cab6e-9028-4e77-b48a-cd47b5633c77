@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { AppShell, Modal } from "@/components/farm/AppShell";
 import { GardenScene, type WateringMode } from "@/components/farm/GardenScene";
+import { WaterMethodPicker } from "@/components/farm/WaterMethodPicker";
 import { useGame } from "@/game/store";
 import {
   canDo,
@@ -347,25 +348,7 @@ function Farm() {
             ))}
           </div>
         </fieldset>
-        <fieldset className="mt-4">
-          <legend className="mb-2 text-sm font-semibold">Способ</legend>
-          <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Способ полива">
-            {(Object.keys(WATER_METHODS) as WaterMethod[]).map((m) => (
-              <button
-                key={m}
-                role="radio"
-                aria-checked={method === m}
-                onClick={() => setMethod(m)}
-                className={`min-h-14 rounded-xl border-2 px-3 py-2 text-left font-semibold transition ${method === m ? "border-leaf bg-leaf-soft text-primary" : "border-border bg-paper"}`}
-              >
-                {WATER_METHODS[m].name}
-                <span className="block text-xs font-normal text-muted-foreground">
-                  {WATER_METHODS[m].hint}
-                </span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <WaterMethodPicker stage={state.stage} crop={state.crop} method={method} onChange={setMethod} />
         <p className="mt-4 rounded-xl bg-sky-soft px-3 py-2 text-sm">
           Влажность: <b className="tabular-nums">{state.moisture}%</b> →{" "}
           <b className="tabular-nums">{after}%</b>
