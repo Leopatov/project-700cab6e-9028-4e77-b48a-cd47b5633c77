@@ -3,22 +3,12 @@ import { moistureBand, stageIndex, isGrowing, type GameState } from "@/game/logi
 import type { Fx } from "@/game/store";
 import { Plant, Radish as RadishIcon, Carrot } from "./Plant";
 import { FarmEnvironment } from "./FarmEnvironment";
+import { BedFrame } from "./BedFrame";
+import { H, L, T, W, iso, pts } from "./bed-geometry";
 
 // Isometric projection (~35° view). Bed spans x:0..L, y:0..W in world units.
-const S = 64;
-const L = 6.4;
-const W = 3;
-const H = 34; // rim height
-const T = 0.24; // rim thickness
 const INSET = 0.14; // soil decor inset: keeps furrow ends off the inner walls
 const HS = H - 9; // soil level
-const OX = 306;
-const OY = 150;
-function iso(x: number, y: number, z = 0): [number, number] {
-  return [OX + (x - y) * S * 0.866, OY + (x + y) * S * 0.45 - z];
-}
-const pts = (arr: [number, number, number?][]) =>
-  arr.map(([x, y, z]) => iso(x, y, z ?? 0).join(",")).join(" ");
 
 function rng(seed: number) {
   let s = seed;
@@ -271,87 +261,25 @@ export function GardenScene({
         filter="url(#blur6)"
       />
 
-      {/* Front walls */}
-      <polygon
-        points={pts([
-          [0, W, H],
-          [L, W, H],
-          [L, W, 0],
-          [0, W, 0],
-        ])}
-        fill="url(#oakFront)"
-      />
-      <polygon
-        points={pts([
-          [L, 0, H],
-          [L, W, H],
-          [L, W, 0],
-          [L, 0, 0],
-        ])}
-        fill="url(#oakSide)"
-      />
-      {[H / 2].map((z) => (
-        <g key={z} stroke="#7A4D25" strokeWidth={1.2} opacity={0.6}>
-          <polyline
-            points={pts([
-              [0, W, z],
-              [L, W, z],
-              [L, 0, z],
-            ])}
-            fill="none"
-          />
-        </g>
-      ))}
-      {[1.6, 3.2, 4.8].map((x) => (
-        <path
-          key={x}
-          d={`M${iso(x, W, H - 4).join(" ")} q 6 6 0 12 M${iso(x + 0.5, W, H / 2 - 4).join(" ")} q -5 5 0 10`}
-          stroke="#9A6532"
-          strokeWidth={1}
-          fill="none"
-          opacity={0.5}
-        />
-      ))}
-      {/* Corner posts */}
-      <polygon
-        points={pts([
-          [L - 0.18, W, H + 4],
-          [L, W, H + 4],
-          [L, W, 0],
-          [L - 0.18, W, 0],
-        ])}
-        fill="#C38548"
-      />
-      <polygon
-        points={pts([
-          [L, W - 0.18, H + 4],
-          [L, W, H + 4],
-          [L, W, 0],
-          [L, W - 0.18, 0],
-        ])}
-        fill="#8F5C2C"
-      />
-
-      {/* Rim top */}
-      <polygon
-        points={pts([
-          [0, 0, H],
-          [L, 0, H],
-          [L, W, H],
-          [0, W, H],
-        ])}
-        fill="#E2AF6E"
-      />
-      <polyline
-        points={pts([
-          [0, W, H],
-          [L, W, H],
-          [L, 0, H],
-        ])}
-        fill="none"
-        stroke="#F3CC8F"
-        strokeWidth={1.5}
-      />
+      {/* Contact grass at the outer base, drawn before the box so it never covers it */}
+      <g data-testid="bed-base-grass" pointerEvents="none">
+        {Array.from({ length: 16 }, (_, i) => {
+          const onFront = i < 11;
+          const [gx, gy] = onFront
+            ? iso(0.3 + i * 0.58, W + 0.06, 0)
+            : iso(L + 0.06, 0.3 + (i - 11) * 0.6, 0);
+          return (
+            <path
+              key={i}
+              d={`M${gx - 5} ${gy + 2} l-3 -8 M${gx} ${gy + 3} l1 -11 M${gx + 5} ${gy + 2} l4 -7`}
+              stroke={i % 2 ? "#5E8240" : "#86A85A"}
+              strokeWidth={1.6}
+              strokeLinecap="round"
+            />
+          );
+        })}
+      </g>
+      <BedFrame />
       {/* Inner back walls */}
       <polygon
         points={pts([
@@ -407,6 +335,16 @@ export function GardenScene({
           ROWS.map((y) => (
             <g key={y}>
               <line
+                x1={iso(T, y - 0.3, HS)[0]}
+                y1={iso(T, y - 0.3, HS)[1]}
+                x2={iso(L - T, y - 0.3, HS)[0]}
+                y2={iso(L - T, y - 0.3, HS)[1]}
+                stroke={soil.dark}
+                strokeWidth={5}
+                strokeLinecap="round"
+                opacity={0.35}
+              />
+              <line
                 x1={iso(T, y + 0.32, HS)[0]}
                 y1={iso(T, y + 0.32, HS)[1]}
                 x2={iso(L - T, y + 0.32, HS)[0]}
@@ -437,6 +375,21 @@ export function GardenScene({
               />
             </g>
           ))}
+        {/* a few pebbles */}
+        {deco.clods.slice(0, 9).map((c, i) => {
+          const [x, y] = iso(
+            ((c.p[1] * 2.1) % (L - 0.8)) + 0.4,
+            ((c.p[0] * 0.9) % (W - 0.8)) + 0.4,
+            HS + 1,
+          );
+          return (
+            <g key={`pb${i}`} data-pebble>
+              <ellipse cx={x + 1} cy={y + 1.2} rx={3.4} ry={2} fill="#000" opacity={0.25} />
+              <ellipse cx={x} cy={y} rx={3.2} ry={2.1} fill={i % 3 ? "#A39A8C" : "#BDB4A4"} />
+              <ellipse cx={x - 1} cy={y - 0.7} rx={1.2} ry={0.6} fill="#fff" opacity={0.4} />
+            </g>
+          );
+        })}
         {/* compost specks */}
         {composted &&
           deco.specks.map((c, i) => {
