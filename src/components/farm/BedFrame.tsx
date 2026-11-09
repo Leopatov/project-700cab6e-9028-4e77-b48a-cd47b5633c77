@@ -4,6 +4,7 @@ import {
   W,
   POST,
   POST_RISE,
+  T,
   iso,
   plankBands,
   plankQuad,
@@ -122,16 +123,25 @@ export function BedFrame() {
           ))}
         </g>
       ))}
-      {/* Rim cap boards with a light front chamfer and mitred corner joints */}
-      <polygon
-        points={pts([
-          [0, 0, H],
-          [L, 0, H],
-          [L, W, H],
-          [0, W, H],
-        ])}
-        fill="#E2AF6E"
-      />
+      {/* Rim cap: four mitred boards around the perimeter, lit per facing */}
+      {(
+        [
+          ["back", [[0, 0], [L, 0], [L - T, T], [T, T]], "#D9A463"],
+          ["left", [[0, 0], [T, T], [T, W - T], [0, W]], "#D09A5A"],
+          ["side", [[L, 0], [L, W], [L - T, W - T], [L - T, T]], "#E2AF6E"],
+          ["front", [[0, W], [T, W - T], [L - T, W - T], [L, W]], "#EBBB7A"],
+        ] as const
+      ).map(([k, q, fill]) => (
+        <polygon
+          key={k}
+          data-rim={k}
+          points={pts(q.map(([x, y]) => [x, y, H] as [number, number, number]))}
+          fill={fill}
+          stroke={WOOD.seam}
+          strokeWidth={0.6}
+          strokeOpacity={0.5}
+        />
+      ))}
       <polyline
         points={pts([
           [0, W, H],
