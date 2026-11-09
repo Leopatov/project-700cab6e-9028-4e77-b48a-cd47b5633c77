@@ -5,9 +5,9 @@ describe("bed frame geometry", () => {
   it("boards tile the full wall height without gaps or overlaps", () => {
     const b = plankBands();
     expect(b).toHaveLength(PLANKS);
-    expect(b[0][0]).toBe(0);
-    expect(b[b.length - 1][1]).toBe(H);
-    for (let i = 1; i < b.length; i++) expect(b[i][0]).toBe(b[i - 1][1]);
+    expect(b[0]![0]).toBe(0);
+    expect(b[b.length - 1]![1]).toBe(H);
+    for (let i = 1; i < b.length; i++) expect(b[i]![0]).toBe(b[i - 1]![1]);
   });
 
   it("front and side boards end exactly at the corner post", () => {
