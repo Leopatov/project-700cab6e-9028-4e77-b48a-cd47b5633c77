@@ -26,10 +26,30 @@ export const EDGES: Edge[] = ["back", "left", "side", "front"];
 /** Clockwise mitred caps: neighbouring caps share the full diagonal, not overlapping patches. */
 export function rimQuad(edge: Edge, z = H): P3[] {
   const corners: Record<Edge, [number, number][]> = {
-    back: [[0, 0], [L, 0], [L - T, T], [T, T]],
-    left: [[0, W], [0, 0], [T, T], [T, W - T]],
-    side: [[L, 0], [L, W], [L - T, W - T], [L - T, T]],
-    front: [[L, W], [0, W], [T, W - T], [L - T, W - T]],
+    back: [
+      [0, 0],
+      [L, 0],
+      [L - T, T],
+      [T, T],
+    ],
+    left: [
+      [0, W],
+      [0, 0],
+      [T, T],
+      [T, W - T],
+    ],
+    side: [
+      [L, 0],
+      [L, W],
+      [L - T, W - T],
+      [L - T, T],
+    ],
+    front: [
+      [L, W],
+      [0, W],
+      [T, W - T],
+      [L - T, W - T],
+    ],
   };
   return corners[edge].map(([x, y]) => [x, y, z]);
 }
@@ -45,7 +65,12 @@ export function innerWallQuad(edge: Edge): P3[] {
 
 export function soilQuad(extraInset = 0, z = SOIL_HEIGHT): P3[] {
   const d = T + SOIL_GAP + extraInset;
-  return [[d, d, z], [L - d, d, z], [L - d, W - d, z], [d, W - d, z]];
+  return [
+    [d, d, z],
+    [L - d, d, z],
+    [L - d, W - d, z],
+    [d, W - d, z],
+  ];
 }
 
 export type P3 = [number, number, number?];

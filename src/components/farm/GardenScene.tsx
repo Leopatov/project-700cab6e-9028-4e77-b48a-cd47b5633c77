@@ -110,7 +110,10 @@ export function GardenScene({
   const deco = useMemo(() => {
     const r = rng(7);
     const inSoil = () =>
-      [T + SOIL_GAP + INSET + r() * (L - 2 * (T + SOIL_GAP + INSET)), T + SOIL_GAP + INSET + r() * (W - 2 * (T + SOIL_GAP + INSET))] as const;
+      [
+        T + SOIL_GAP + INSET + r() * (L - 2 * (T + SOIL_GAP + INSET)),
+        T + SOIL_GAP + INSET + r() * (W - 2 * (T + SOIL_GAP + INSET)),
+      ] as const;
     return {
       clods: Array.from({ length: 70 }, () => ({ p: inSoil(), s: 1.5 + r() * 3.2, k: r() })),
       specks: Array.from({ length: 110 }, () => ({ p: inSoil(), s: 0.8 + r() * 1.8, k: r() })),

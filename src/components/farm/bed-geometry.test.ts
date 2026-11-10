@@ -1,5 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { CORNER_POSTS, DECOR_INSET, EDGES, FLOOR_HEIGHT, H, L, PLANKS, POST, SOIL_GAP, SOIL_HEIGHT, T, W, innerWallQuad, plankBands, plankQuad, rimQuad, soilQuad } from "./bed-geometry";
+import {
+  CORNER_POSTS,
+  DECOR_INSET,
+  EDGES,
+  FLOOR_HEIGHT,
+  H,
+  L,
+  PLANKS,
+  POST,
+  SOIL_GAP,
+  SOIL_HEIGHT,
+  T,
+  W,
+  innerWallQuad,
+  plankBands,
+  plankQuad,
+  rimQuad,
+  soilQuad,
+} from "./bed-geometry";
 
 describe("bed frame geometry", () => {
   it("boards tile the full wall height without gaps or overlaps", () => {
@@ -20,7 +38,12 @@ describe("bed frame geometry", () => {
   });
 
   it("defines all four structural corner posts including the far corner", () => {
-    expect(CORNER_POSTS.map(({ x, y }) => [x, y])).toEqual([[POST, POST], [POST, W], [L, POST], [L, W]]);
+    expect(CORNER_POSTS.map(({ x, y }) => [x, y])).toEqual([
+      [POST, POST],
+      [POST, W],
+      [L, POST],
+      [L, W],
+    ]);
   });
 
   it("four inner walls share their corner edges and reach below the soil", () => {
@@ -29,7 +52,11 @@ describe("bed frame geometry", () => {
       const q = innerWallQuad(edge);
       expect(q.map((p) => p[2])).toEqual([H, H, FLOOR_HEIGHT, FLOOR_HEIGHT]);
       for (const p of q.slice(0, 2)) {
-        expect(EDGES.filter((other) => other !== edge).flatMap(innerWallQuad).filter((v) => v[0] === p[0] && v[1] === p[1] && v[2] === H)).toHaveLength(1);
+        expect(
+          EDGES.filter((other) => other !== edge)
+            .flatMap(innerWallQuad)
+            .filter((v) => v[0] === p[0] && v[1] === p[1] && v[2] === H),
+        ).toHaveLength(1);
       }
     }
     expect(FLOOR_HEIGHT).toBeLessThan(SOIL_HEIGHT);
@@ -46,22 +73,40 @@ describe("bed frame geometry", () => {
       expect(y).toBeLessThan(W - T);
       expect(z).toBe(SOIL_HEIGHT);
     }
-    expect(soilQuad(DECOR_INSET)[0]).toEqual([T + SOIL_GAP + DECOR_INSET, T + SOIL_GAP + DECOR_INSET, SOIL_HEIGHT]);
+    expect(soilQuad(DECOR_INSET)[0]).toEqual([
+      T + SOIL_GAP + DECOR_INSET,
+      T + SOIL_GAP + DECOR_INSET,
+      SOIL_HEIGHT,
+    ]);
   });
 
   it("all four rim boards share exact 45 degree mitres and tile the perimeter", () => {
     let area = 0;
     for (const edge of EDGES) {
       const q = rimQuad(edge);
-      area += Math.abs(q.reduce((sum, p, i) => {
-        const next = q[(i + 1) % q.length];
-        return next ? sum + p[0] * next[1] - next[0] * p[1] : sum;
-      }, 0)) / 2;
-      for (const [outer, inner] of [[q[0], q[3]], [q[1], q[2]]]) {
+      area +=
+        Math.abs(
+          q.reduce((sum, p, i) => {
+            const next = q[(i + 1) % q.length];
+            return next ? sum + p[0] * next[1] - next[0] * p[1] : sum;
+          }, 0),
+        ) / 2;
+      for (const [outer, inner] of [
+        [q[0], q[3]],
+        [q[1], q[2]],
+      ]) {
         if (!outer || !inner) throw new Error("Missing mitre endpoint");
         expect(Math.abs(outer[0] - inner[0])).toBeCloseTo(T);
         expect(Math.abs(outer[1] - inner[1])).toBeCloseTo(T);
-        expect(EDGES.filter((e) => e !== edge).map(rimQuad).filter((r) => r.some((p) => p[0] === outer[0] && p[1] === outer[1]) && r.some((p) => p[0] === inner[0] && p[1] === inner[1]))).toHaveLength(1);
+        expect(
+          EDGES.filter((e) => e !== edge)
+            .map((e) => rimQuad(e))
+            .filter(
+              (r) =>
+                r.some((p) => p[0] === outer[0] && p[1] === outer[1]) &&
+                r.some((p) => p[0] === inner[0] && p[1] === inner[1]),
+            ),
+        ).toHaveLength(1);
       }
     }
     expect(area).toBeCloseTo(L * W - (L - 2 * T) * (W - 2 * T));
