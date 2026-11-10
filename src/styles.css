@@ -46,6 +46,18 @@
 }
 
 :root {
+  --bed-cap-back: #d9a463;
+  --bed-cap-left: #d09a5a;
+  --bed-cap-side: #e2af6e;
+  --bed-cap-front: #ebbb7a;
+  --bed-edge: #a9713a;
+  --bed-seam: #5e3a1a;
+  --bed-bevel: #f3cc8f;
+  --bed-grain: #8a5a2b;
+  --bed-lining-back: #8a5a2b;
+  --bed-lining-left: #734821;
+  --bed-lining-front: #ad783f;
+  --bed-lining-side: #996332;
   /* SVG surroundings reuse the existing garden illustration palette. */
   --farm-grass: #6f9150;
   --farm-grass-light: #a9c278;
