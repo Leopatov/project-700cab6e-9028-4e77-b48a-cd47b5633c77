@@ -9,6 +9,69 @@ export const OY = 150;
 export const PLANKS = 3; // horizontal boards per visible wall
 export const POST = 0.2; // corner post size (world units)
 export const POST_RISE = 5; // posts stand slightly above the rim
+export const SOIL_HEIGHT = H - 13;
+export const FLOOR_HEIGHT = SOIL_HEIGHT - 4;
+export const SOIL_GAP = 0.1;
+export const DECOR_INSET = 0.14;
+export const RIM_DEPTH = 3;
+export type Edge = "back" | "left" | "side" | "front";
+export const CORNER_POSTS = [
+  { x: POST, y: POST, faces: ["front", "side"] },
+  { x: POST, y: W, faces: ["front"] },
+  { x: L, y: POST, faces: ["side"] },
+  { x: L, y: W, faces: ["front", "side"] },
+] as const;
+export const EDGES: Edge[] = ["back", "left", "side", "front"];
+
+/** Clockwise mitred caps: neighbouring caps share the full diagonal, not overlapping patches. */
+export function rimQuad(edge: Edge, z = H): P3[] {
+  const corners: Record<Edge, [number, number][]> = {
+    back: [
+      [0, 0],
+      [L, 0],
+      [L - T, T],
+      [T, T],
+    ],
+    left: [
+      [0, W],
+      [0, 0],
+      [T, T],
+      [T, W - T],
+    ],
+    side: [
+      [L, 0],
+      [L, W],
+      [L - T, W - T],
+      [L - T, T],
+    ],
+    front: [
+      [L, W],
+      [0, W],
+      [T, W - T],
+      [L - T, W - T],
+    ],
+  };
+  return corners[edge].map(([x, y]) => [x, y, z]);
+}
+
+/** Every lining meets its neighbours at exactly the same inner corner. */
+export function innerWallQuad(edge: Edge): P3[] {
+  const q = rimQuad(edge);
+  const a = q[3];
+  const b = q[2];
+  if (!a || !b) return [];
+  return [a, b, [b[0], b[1], FLOOR_HEIGHT], [a[0], a[1], FLOOR_HEIGHT]];
+}
+
+export function soilQuad(extraInset = 0, z = SOIL_HEIGHT): P3[] {
+  const d = T + SOIL_GAP + extraInset;
+  return [
+    [d, d, z],
+    [L - d, d, z],
+    [L - d, W - d, z],
+    [d, W - d, z],
+  ];
+}
 
 export type P3 = [number, number, number?];
 

@@ -1,10 +1,16 @@
 import {
+  CORNER_POSTS,
+  EDGES,
+  FLOOR_HEIGHT,
+  RIM_DEPTH,
+  innerWallQuad,
+  rimQuad,
+  soilQuad,
   H,
   L,
   W,
   POST,
   POST_RISE,
-  T,
   iso,
   plankBands,
   plankQuad,
@@ -69,7 +75,7 @@ function Board({ wall, i, z0, z1 }: { wall: Wall; i: number; z0: number; z1: num
   );
 }
 
-function Post({ x, y, faces }: { x: number; y: number; faces: ("front" | "side")[] }) {
+function Post({ x, y, faces }: { x: number; y: number; faces: readonly ("front" | "side")[] }) {
   const top = H + POST_RISE;
   const x0 = x - POST;
   const y0 = y - POST;
@@ -112,49 +118,106 @@ function Post({ x, y, faces }: { x: number; y: number; faces: ("front" | "side")
   );
 }
 
-export function BedFrame() {
-  const bands = plankBands();
+function Rim({ edge }: { edge: "back" | "left" | "side" | "front" }) {
+  const q = rimQuad(edge);
+  const a = q[0],
+    b = q[1],
+    c = q[2],
+    d = q[3];
+  if (!a || !b || !c || !d) return null;
+  const mix = (p: typeof a, r: typeof a, t: number): typeof a => [
+    p[0] + (r[0] - p[0]) * t,
+    p[1] + (r[1] - p[1]) * t,
+    H,
+  ];
+  const fill = {
+    back: "var(--bed-cap-back)",
+    left: "var(--bed-cap-left)",
+    side: "var(--bed-cap-side)",
+    front: "var(--bed-cap-front)",
+  }[edge];
   return (
-    <g data-testid="bed-frame" pointerEvents="none">
-      {(["front", "side"] as const).map((wall) => (
-        <g key={wall} data-wall={wall}>
-          {bands.map(([z0, z1], i) => (
-            <Board key={i} wall={wall} i={i} z0={z0} z1={z1} />
-          ))}
-        </g>
-      ))}
-      {/* Rim cap: four mitred boards around the perimeter, lit per facing */}
-      {(
-        [
-          ["back", [[0, 0], [L, 0], [L - T, T], [T, T]], "#D9A463"],
-          ["left", [[0, 0], [T, T], [T, W - T], [0, W]], "#D09A5A"],
-          ["side", [[L, 0], [L, W], [L - T, W - T], [L - T, T]], "#E2AF6E"],
-          ["front", [[0, W], [T, W - T], [L - T, W - T], [L, W]], "#EBBB7A"],
-        ] as const
-      ).map(([k, q, fill]) => (
-        <polygon
-          key={k}
-          data-rim={k}
-          points={pts(q.map(([x, y]) => [x, y, H] as [number, number, number]))}
-          fill={fill}
-          stroke={WOOD.seam}
-          strokeWidth={0.6}
-          strokeOpacity={0.5}
+    <g data-rim={edge}>
+      <polygon
+        points={pts([a, b, [b[0], b[1], H - RIM_DEPTH], [a[0], a[1], H - RIM_DEPTH]])}
+        fill="var(--bed-edge)"
+      />
+      <polygon points={pts(q)} fill={fill} stroke="var(--bed-seam)" strokeWidth={0.6} />
+      <polyline
+        points={pts([mix(a, d, 0.16), mix(b, c, 0.16)])}
+        fill="none"
+        stroke="var(--bed-bevel)"
+        strokeWidth={1.2}
+      />
+      {[0.4, 0.67].map((t) => (
+        <polyline
+          key={t}
+          points={pts([
+            mix(mix(a, d, t), mix(b, c, t), 0.12),
+            mix(mix(a, d, t), mix(b, c, t), 0.84),
+          ])}
+          fill="none"
+          stroke="var(--bed-grain)"
+          strokeWidth={0.65}
+          opacity={0.4}
         />
       ))}
-      <polyline
-        points={pts([
-          [0, W, H],
-          [L, W, H],
-          [L, 0, H],
-        ])}
-        fill="none"
-        stroke="#F3CC8F"
-        strokeWidth={2}
-      />
-      <Post x={POST} y={W} faces={["front"]} />
-      <Post x={L} y={POST} faces={["side"]} />
-      <Post x={L} y={W} faces={["front", "side"]} />
+      <polyline points={pts([d, c])} fill="none" stroke="var(--bed-seam)" strokeWidth={1.2} />
+    </g>
+  );
+}
+
+/** Split paint order, not geometry: nearer timber occludes the inset soil and roots. */
+export function BedFrame({ layer = "all" }: { layer?: "rear" | "front" | "all" }) {
+  const bands = plankBands();
+  const rear = layer !== "front";
+  const front = layer !== "rear";
+  return (
+    <g data-testid="bed-frame" data-layer={layer} pointerEvents="none">
+      {rear && (
+        <>
+          <polygon points={pts(soilQuad(-0.1, FLOOR_HEIGHT))} fill="var(--bed-seam)" />
+          {EDGES.filter((e) => e === "back" || e === "left").map((edge) => (
+            <polygon
+              key={edge}
+              data-inner-wall={edge}
+              points={pts(innerWallQuad(edge))}
+              fill={edge === "back" ? "var(--bed-lining-back)" : "var(--bed-lining-left)"}
+            />
+          ))}
+          {(["back", "left"] as const).map((edge) => (
+            <Rim key={edge} edge={edge} />
+          ))}
+          {CORNER_POSTS.slice(0, 1).map((p) => (
+            <Post key={`${p.x}-${p.y}`} {...p} />
+          ))}
+        </>
+      )}
+      {front && (
+        <>
+          {(["front", "side"] as const).map((wall) => (
+            <g key={wall} data-wall={wall}>
+              {bands.map(([z0, z1], i) => (
+                <Board key={i} wall={wall} i={i} z0={z0} z1={z1} />
+              ))}
+            </g>
+          ))}
+          {(["front", "side"] as const).map((edge) => (
+            <polygon
+              key={edge}
+              data-inner-wall={edge}
+              points={pts(innerWallQuad(edge))}
+              fill={edge === "front" ? "var(--bed-lining-front)" : "var(--bed-lining-side)"}
+            />
+          ))}
+          {(["side", "front"] as const).map((edge) => (
+            <Rim key={edge} edge={edge} />
+          ))}
+          {CORNER_POSTS.slice(1).map((p) => (
+            <Post key={`${p.x}-${p.y}`} {...p} />
+          ))}
+        </>
+      )}
     </g>
   );
 }

@@ -4,11 +4,11 @@ import type { Fx } from "@/game/store";
 import { Plant, Radish as RadishIcon, Carrot } from "./Plant";
 import { FarmEnvironment } from "./FarmEnvironment";
 import { BedFrame } from "./BedFrame";
-import { H, L, T, W, iso, pts } from "./bed-geometry";
+import { DECOR_INSET, SOIL_GAP, SOIL_HEIGHT, L, T, W, iso, pts, soilQuad } from "./bed-geometry";
 
 // Isometric projection (~35° view). Bed spans x:0..L, y:0..W in world units.
-const INSET = 0.14; // soil decor inset: keeps furrow ends off the inner walls
-const HS = H - 9; // soil level
+const INSET = DECOR_INSET; // soil decor inset: keeps furrow ends off the inner walls
+const HS = SOIL_HEIGHT; // soil level
 
 function rng(seed: number) {
   let s = seed;
@@ -110,7 +110,10 @@ export function GardenScene({
   const deco = useMemo(() => {
     const r = rng(7);
     const inSoil = () =>
-      [T + 0.15 + r() * (L - 2 * T - 0.3), T + 0.15 + r() * (W - 2 * T - 0.3)] as const;
+      [
+        T + SOIL_GAP + INSET + r() * (L - 2 * (T + SOIL_GAP + INSET)),
+        T + SOIL_GAP + INSET + r() * (W - 2 * (T + SOIL_GAP + INSET)),
+      ] as const;
     return {
       clods: Array.from({ length: 70 }, () => ({ p: inSoil(), s: 1.5 + r() * 3.2, k: r() })),
       specks: Array.from({ length: 110 }, () => ({ p: inSoil(), s: 0.8 + r() * 1.8, k: r() })),
@@ -125,18 +128,8 @@ export function GardenScene({
     [],
   );
 
-  const soilPoly = pts([
-    [T, T, HS],
-    [L - T, T, HS],
-    [L - T, W - T, HS],
-    [T, W - T, HS],
-  ]);
-  const soilInsetPoly = pts([
-    [T + INSET, T + INSET, HS],
-    [L - T - INSET, T + INSET, HS],
-    [L - T - INSET, W - T - INSET, HS],
-    [T + INSET, W - T - INSET, HS],
-  ]);
+  const soilPoly = pts(soilQuad());
+  const soilInsetPoly = pts(soilQuad(INSET));
   const fxKey = fx?.key;
 
   return (
@@ -279,26 +272,7 @@ export function GardenScene({
           );
         })}
       </g>
-      <BedFrame />
-      {/* Inner back walls */}
-      <polygon
-        points={pts([
-          [T, T, H],
-          [L - T, T, H],
-          [L - T, T, HS],
-          [T, T, HS],
-        ])}
-        fill="#8A5A2B"
-      />
-      <polygon
-        points={pts([
-          [T, T, H],
-          [T, W - T, H],
-          [T, W - T, HS],
-          [T, T, HS],
-        ])}
-        fill="#734821"
-      />
+      <BedFrame layer="rear" />
 
       {/* Soil */}
       <polygon points={soilPoly} fill={soil.base} style={{ transition: "fill .8s ease" }} />
@@ -519,6 +493,8 @@ export function GardenScene({
           );
         })}
       </g>
+
+      <BedFrame layer="front" />
 
       {/* Watering can (decor, front right) */}
       <g
