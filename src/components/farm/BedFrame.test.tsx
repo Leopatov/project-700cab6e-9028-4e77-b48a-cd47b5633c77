@@ -14,4 +14,21 @@ describe("structural frame rendering", () => {
     expect(container.querySelectorAll("[data-inner-wall]")).toHaveLength(4);
     expect(container.querySelectorAll("[data-rim]")).toHaveLength(4);
   });
+
+  it("paints front interior lining before the exterior boards so timber stays visible", () => {
+    const { container } = render(
+      <svg>
+        <BedFrame layer="front" />
+      </svg>,
+    );
+    const frame = container.querySelector('[data-testid="bed-frame"]');
+    const lining = frame?.querySelector('[data-inner-wall="front"]');
+    const boards = frame?.querySelector('[data-wall="front"]');
+    expect(frame).not.toBeNull();
+    expect(lining).not.toBeNull();
+    expect(boards).not.toBeNull();
+    expect(
+      Boolean(lining && boards && lining.compareDocumentPosition(boards) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBe(true);
+  });
 });
