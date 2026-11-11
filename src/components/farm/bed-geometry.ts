@@ -8,6 +8,7 @@ export const OX = 306;
 export const OY = 150;
 export const PLANKS = 3; // horizontal boards per visible wall
 export const POST = T; // corner posts must match the rim thickness exactly
+export const POST_WALL_OVERLAP = 0.04; // rear walls tuck beneath the far post to hide raster seams
 export const POST_RISE = 6; // posts stand slightly above the rim
 export const SOIL_HEIGHT = H - 16; // visibly below the upper rim
 export const FLOOR_HEIGHT = SOIL_HEIGHT - 5;
@@ -64,7 +65,10 @@ export function innerWallQuad(edge: Edge): P3[] {
   const a = q[3];
   const b = q[2];
   if (!a || !b) return [];
-  return [a, b, [b[0], b[1], FLOOR_HEIGHT], [a[0], a[1], FLOOR_HEIGHT]];
+  // Hide the very end of each rear wall beneath the far post instead of relying on a zero-width seam.
+  const start: P3 = edge === "back" ? [a[0] - POST_WALL_OVERLAP, a[1], a[2]] : a;
+  const end: P3 = edge === "left" ? [b[0], b[1] - POST_WALL_OVERLAP, b[2]] : b;
+  return [start, end, [end[0], end[1], FLOOR_HEIGHT], [start[0], start[1], FLOOR_HEIGHT]];
 }
 
 export function soilQuad(extraInset = 0, z = SOIL_HEIGHT): P3[] {
