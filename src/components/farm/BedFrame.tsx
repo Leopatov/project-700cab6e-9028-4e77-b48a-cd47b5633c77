@@ -43,14 +43,26 @@ function Board({ wall, i, z0, z1 }: { wall: Wall; i: number; z0: number; z1: num
   const fasteners = [0.025, 0.975].map((t) => along(t, mid));
   return (
     <g data-plank={`${wall}-${i}`}>
-      <polygon points={pts(plankQuad(wall, z0, z1))} fill={WOOD[wall][i % 3]} />
+      <polygon points={pts(plankQuad(wall, z0, z1))} fill={front ? "url(#bed-board-front)" : "url(#bed-board-side)"} />
       {/* soft vertical shading inside the board */}
       <polygon
         points={pts(plankQuad(wall, z0, z0 + (z1 - z0) * 0.35))}
         fill="#000"
         opacity={0.08}
       />
-      <g stroke={WOOD.grain} strokeWidth={1} fill="none" opacity={0.45}>
+      <polygon
+        points={pts(plankQuad(wall, z1 - 1.1, z1))}
+        fill="#FFF0D0"
+        opacity={i === 2 ? 0.16 : 0.08}
+      />
+      <polyline
+        points={pts(plankQuad(wall, z0, z0).slice(2, 4))}
+        fill="none"
+        stroke="#3E2819"
+        strokeWidth={1.1}
+        opacity={0.48}
+      />
+      <g stroke={WOOD.grain} strokeWidth={1} fill="none" opacity={0.48}>
         {grain.map((d) => (
           <path key={d} d={d} />
         ))}
@@ -67,8 +79,10 @@ function Board({ wall, i, z0, z1 }: { wall: Wall; i: number; z0: number; z1: num
       />
       {fasteners.map(([x, y]) => (
         <g key={x}>
-          <circle cx={x} cy={y} r={1.9} fill={WOOD.screw} />
-          <circle cx={x - 0.5} cy={y - 0.5} r={0.7} fill="#fff" opacity={0.35} />
+          <circle cx={x} cy={y + 0.6} r={2.8} fill="#33271C" opacity={0.35} />
+          <circle cx={x} cy={y} r={2.35} fill="#76614B" stroke="#3E3024" strokeWidth={0.45} />
+          <circle cx={x - 0.45} cy={y - 0.45} r={1.15} fill="#C2AD8C" />
+          <path d={`M${x - 0.65} ${y + 0.45} L${x + 0.55} ${y - 0.55}`} stroke="#594B3B" strokeWidth={0.55} />
         </g>
       ))}
     </g>
@@ -89,7 +103,7 @@ function Post({ x, y, faces }: { x: number; y: number; faces: readonly ("front" 
             [x, y, 0],
             [x0, y, 0],
           ])}
-          fill="#C38548"
+          fill="url(#bed-post-front)"
         />
       )}
       {faces.includes("side") && (
@@ -100,7 +114,7 @@ function Post({ x, y, faces }: { x: number; y: number; faces: readonly ("front" 
             [x, y, 0],
             [x, y0, 0],
           ])}
-          fill="#8F5C2C"
+          fill="url(#bed-post-side)"
         />
       )}
       <polygon
@@ -112,7 +126,14 @@ function Post({ x, y, faces }: { x: number; y: number; faces: readonly ("front" 
         ])}
         fill="#E8B878"
         stroke="#7A4D25"
-        strokeWidth={0.8}
+        strokeWidth={0.9}
+      />
+      <polyline
+        points={pts([[x0 + POST * 0.18, y0 + POST * 0.2, top], [x + POST * 0.72, y0 + POST * 0.2, top]])}
+        fill="none"
+        stroke="#F7D7A5"
+        strokeWidth={0.7}
+        opacity={0.55}
       />
     </g>
   );
@@ -162,16 +183,23 @@ function Rim({ edge }: { edge: "back" | "left" | "side" | "front" }) {
           opacity={0.4}
         />
       ))}
-      <polyline points={pts([d, c])} fill="none" stroke="var(--bed-seam)" strokeWidth={1.2} />
+      <polyline points={pts([a, b])} fill="none" stroke="#F5D09A" strokeWidth={0.8} opacity={0.72} />
+      <polyline points={pts([d, c])} fill="none" stroke="var(--bed-seam)" strokeWidth={1.35} />
     </g>
   );
 }
 
-/** Split paint order, not geometry: nearer timber occludes the inset soil and roots. */
-export function BedFrame({ layer = "all" }: { layer?: "rear" | "front" | "all" }) {
+/** Separate paint layers let the soil naturally cover the lower inside lining. */
+export function BedFrame({
+  layer = "all",
+}: {
+  layer?: "rear" | "interior" | "front" | "all";
+}) {
   const bands = plankBands();
-  const rear = layer !== "front";
-  const front = layer !== "rear";
+  const rear = layer === "rear" || layer === "all";
+  const interior = layer === "interior" || layer === "all";
+  const front = layer === "front" || layer === "all";
+
   return (
     <g data-testid="bed-frame" data-layer={layer} pointerEvents="none">
       {rear && (
@@ -193,9 +221,9 @@ export function BedFrame({ layer = "all" }: { layer?: "rear" | "front" | "all" }
           ))}
         </>
       )}
-      {front && (
+
+      {interior && (
         <>
-          {/* Interior lining sits behind the exterior boards in painter order. */}
           {(["front", "side"] as const).map((edge) => (
             <polygon
               key={edge}
@@ -204,8 +232,14 @@ export function BedFrame({ layer = "all" }: { layer?: "rear" | "front" | "all" }
               fill={edge === "front" ? "var(--bed-lining-front)" : "var(--bed-lining-side)"}
             />
           ))}
+        </>
+      )}
+
+      {front && (
+        <>
           {(["front", "side"] as const).map((wall) => (
             <g key={wall} data-wall={wall}>
+              <polygon points={pts(plankQuad(wall, 0, H))} fill={WOOD.seam} opacity={0.96} />
               {bands.map(([z0, z1], i) => (
                 <Board key={i} wall={wall} i={i} z0={z0} z1={z1} />
               ))}

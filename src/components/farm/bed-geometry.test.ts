@@ -7,6 +7,7 @@ import {
   H,
   L,
   PLANKS,
+  PLANK_GAP,
   POST,
   SOIL_GAP,
   SOIL_HEIGHT,
@@ -23,12 +24,15 @@ describe("bed frame geometry", () => {
   it("matches corner post thickness to the mitred rim thickness", () => {
     expect(POST).toBe(T);
   });
-  it("boards tile the full wall height without gaps or overlaps", () => {
+  it("uses three full-height boards separated by narrow recessed shadow reveals", () => {
     const b = plankBands();
     expect(b).toHaveLength(PLANKS);
     expect(b[0]![0]).toBe(0);
     expect(b[b.length - 1]![1]).toBe(H);
-    for (let i = 1; i < b.length; i++) expect(b[i]![0]).toBe(b[i - 1]![1]);
+    expect(PLANK_GAP).toBeGreaterThan(0);
+    for (let i = 1; i < b.length; i++) {
+      expect(b[i]![0]).toBeCloseTo(b[i - 1]![1] + PLANK_GAP);
+    }
   });
 
   it("front and side boards end exactly at the corner post", () => {

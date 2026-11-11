@@ -155,6 +155,23 @@ export function GardenScene({
           <stop offset="0%" stopColor="#B57B40" />
           <stop offset="100%" stopColor="#8A5A2B" />
         </linearGradient>
+        <linearGradient id="bed-board-front" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#E1B477" />
+          <stop offset="28%" stopColor="#D09A5A" />
+          <stop offset="100%" stopColor="#A96D38" />
+        </linearGradient>
+        <linearGradient id="bed-board-side" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#C58A4E" />
+          <stop offset="100%" stopColor="#80502B" />
+        </linearGradient>
+        <linearGradient id="bed-post-front" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#DFAE70" />
+          <stop offset="100%" stopColor="#A86C37" />
+        </linearGradient>
+        <linearGradient id="bed-post-side" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#B98249" />
+          <stop offset="100%" stopColor="#754722" />
+        </linearGradient>
         <linearGradient id="leafShine" x1="0" y1="1" x2="0.4" y2="0">
           <stop offset="0%" stopColor="#000" stopOpacity="0.25" />
           <stop offset="70%" stopColor="#fff" stopOpacity="0.1" />
@@ -274,6 +291,7 @@ export function GardenScene({
         })}
       </g>
       <BedFrame layer="rear" />
+      <BedFrame layer="interior" />
 
       {/* Soil */}
       <polygon

@@ -2,18 +2,19 @@
 export const S = 64;
 export const L = 6.4;
 export const W = 3;
-export const H = 34; // rim height
-export const T = 0.24; // rim thickness
+export const H = 42; // taller wall gives the bed a clearly raised, substantial profile
+export const T = 0.32; // thicker rim and matching corner posts
 export const OX = 306;
 export const OY = 150;
 export const PLANKS = 3; // horizontal boards per visible wall
 export const POST = T; // corner posts must match the rim thickness exactly
-export const POST_RISE = 5; // posts stand slightly above the rim
-export const SOIL_HEIGHT = H - 13;
-export const FLOOR_HEIGHT = SOIL_HEIGHT - 4;
-export const SOIL_GAP = 0.1;
-export const DECOR_INSET = 0.14;
-export const RIM_DEPTH = 3;
+export const POST_RISE = 6; // posts stand slightly above the rim
+export const SOIL_HEIGHT = H - 16; // visibly below the upper rim
+export const FLOOR_HEIGHT = SOIL_HEIGHT - 5;
+export const SOIL_GAP = 0.12;
+export const DECOR_INSET = 0.16;
+export const RIM_DEPTH = 4.5; // readable wooden fascia below the cap
+export const PLANK_GAP = 0.85; // narrow dark reveals separate the three real boards
 export type Edge = "back" | "left" | "side" | "front";
 export const CORNER_POSTS = [
   { x: POST, y: POST, faces: ["front", "side"] },
@@ -80,9 +81,14 @@ export function iso(x: number, y: number, z = 0): [number, number] {
 }
 export const pts = (arr: P3[]) => arr.map(([x, y, z]) => iso(x, y, z ?? 0).join(",")).join(" ");
 
-/** Vertical bands [z0, z1] of each board, bottom to top; they tile 0..H exactly. */
+/** Vertical bands [z0, z1] of each board, bottom to top, with a narrow recessed shadow reveal. */
 export function plankBands(n = PLANKS, h = H): [number, number][] {
-  return Array.from({ length: n }, (_, i) => [(h * i) / n, (h * (i + 1)) / n]);
+  const gap = n > 1 ? PLANK_GAP : 0;
+  const boardHeight = (h - gap * (n - 1)) / n;
+  return Array.from({ length: n }, (_, i): [number, number] => {
+    const z0 = i * (boardHeight + gap);
+    return [z0, z0 + boardHeight];
+  });
 }
 
 export type Wall = "front" | "side";

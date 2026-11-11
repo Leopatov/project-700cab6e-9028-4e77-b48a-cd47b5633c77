@@ -7,6 +7,7 @@ describe("structural frame rendering", () => {
     const { container } = render(
       <svg>
         <BedFrame layer="rear" />
+        <BedFrame layer="interior" />
         <BedFrame layer="front" />
       </svg>,
     );
@@ -25,20 +26,21 @@ describe("structural frame rendering", () => {
     expect(container.querySelectorAll('[data-plank^="side-"]')).toHaveLength(3);
   });
 
-  it("paints front interior lining before the exterior boards so timber stays visible", () => {
+  it("lets the soil cover the lower inside lining before the exterior timber is painted", () => {
     const { container } = render(
       <svg>
+        <BedFrame layer="interior" />
+        <polygon data-testid="bed-soil-surface" />
         <BedFrame layer="front" />
       </svg>,
     );
-    const frame = container.querySelector('[data-testid="bed-frame"]');
-    const lining = frame?.querySelector('[data-inner-wall="front"]');
-    const boards = frame?.querySelector('[data-wall="front"]');
-    expect(frame).not.toBeNull();
+    const lining = container.querySelector('[data-inner-wall="front"]');
+    const soil = container.querySelector('[data-testid="bed-soil-surface"]');
+    const boards = container.querySelector('[data-wall="front"]');
     expect(lining).not.toBeNull();
+    expect(soil).not.toBeNull();
     expect(boards).not.toBeNull();
-    expect(
-      Boolean(lining && boards && lining.compareDocumentPosition(boards) & Node.DOCUMENT_POSITION_FOLLOWING),
-    ).toBe(true);
+    expect(Boolean(lining && soil && lining.compareDocumentPosition(soil) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    expect(Boolean(soil && boards && soil.compareDocumentPosition(boards) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
   });
 });
