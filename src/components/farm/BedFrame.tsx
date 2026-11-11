@@ -193,18 +193,21 @@ function Rim({ edge }: { edge: "back" | "left" | "side" | "front" }) {
 export function BedFrame({
   layer = "all",
 }: {
-  layer?: "rear" | "interior" | "front" | "all";
+  layer?: "rear" | "rear-overlay" | "interior" | "front" | "all";
 }) {
   const bands = plankBands();
   const rear = layer === "rear" || layer === "all";
+  const rearStructure = rear || layer === "rear-overlay";
   const interior = layer === "interior" || layer === "all";
   const front = layer === "front" || layer === "all";
 
   return (
     <g data-testid="bed-frame" data-layer={layer} pointerEvents="none">
       {rear && (
+        <polygon points={pts(soilQuad(-0.1, FLOOR_HEIGHT))} fill="var(--bed-seam)" />
+      )}
+      {rearStructure && (
         <>
-          <polygon points={pts(soilQuad(-0.1, FLOOR_HEIGHT))} fill="var(--bed-seam)" />
           {EDGES.filter((e) => e === "back" || e === "left").map((edge) => (
             <polygon
               key={edge}

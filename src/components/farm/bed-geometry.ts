@@ -11,8 +11,10 @@ export const POST = T; // corner posts must match the rim thickness exactly
 export const POST_RISE = 6; // posts stand slightly above the rim
 export const SOIL_HEIGHT = H - 16; // visibly below the upper rim
 export const FLOOR_HEIGHT = SOIL_HEIGHT - 5;
-export const SOIL_GAP = 0.12;
+export const SOIL_GAP = 0.12; // breathing room for soil details, not for the soil surface
 export const DECOR_INSET = 0.16;
+export const SOIL_JOIN_OVERLAP = 0.035; // hidden overlap under the inner timber lining
+export const WEED_SAFE_INSET = 0.22; // keeps weed crowns away from the rear and side walls;
 export const RIM_DEPTH = 4.5; // readable wooden fascia below the cap
 export const PLANK_GAP = 0.85; // narrow dark reveals separate the three real boards
 export type Edge = "back" | "left" | "side" | "front";
@@ -65,7 +67,8 @@ export function innerWallQuad(edge: Edge): P3[] {
 }
 
 export function soilQuad(extraInset = 0, z = SOIL_HEIGHT): P3[] {
-  const d = T + SOIL_GAP + extraInset;
+  // The soil plane tucks just under the inner wall faces so no green background can show through.
+  const d = T - SOIL_JOIN_OVERLAP + extraInset;
   return [
     [d, d, z],
     [L - d, d, z],

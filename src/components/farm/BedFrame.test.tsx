@@ -8,12 +8,25 @@ describe("structural frame rendering", () => {
       <svg>
         <BedFrame layer="rear" />
         <BedFrame layer="interior" />
+        <BedFrame layer="rear-overlay" />
         <BedFrame layer="front" />
       </svg>,
     );
-    expect(container.querySelectorAll("[data-post]")).toHaveLength(4);
-    expect(container.querySelectorAll("[data-inner-wall]")).toHaveLength(4);
-    expect(container.querySelectorAll("[data-rim]")).toHaveLength(4);
+    expect(container.querySelectorAll('[data-layer="rear"] [data-post], [data-layer="front"] [data-post]')).toHaveLength(4);
+    expect(container.querySelectorAll('[data-layer="rear"] [data-inner-wall], [data-layer="interior"] [data-inner-wall]')).toHaveLength(4);
+    expect(container.querySelectorAll('[data-layer="rear"] [data-rim], [data-layer="front"] [data-rim]')).toHaveLength(4);
+  });
+
+  it("provides a rear overlay layer to cover foliage at the back edge", () => {
+    const { container } = render(
+      <svg>
+        <BedFrame layer="rear-overlay" />
+      </svg>,
+    );
+    const overlay = container.querySelector('[data-layer="rear-overlay"]');
+    expect(overlay?.querySelectorAll("[data-inner-wall]")).toHaveLength(2);
+    expect(overlay?.querySelectorAll("[data-rim]")).toHaveLength(2);
+    expect(overlay?.querySelectorAll("[data-post]")).toHaveLength(1);
   });
 
   it("renders three continuous exterior planks on each visible wall", () => {

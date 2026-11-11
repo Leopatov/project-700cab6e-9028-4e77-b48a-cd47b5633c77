@@ -11,6 +11,8 @@ import {
   POST,
   SOIL_GAP,
   SOIL_HEIGHT,
+  SOIL_JOIN_OVERLAP,
+  WEED_SAFE_INSET,
   T,
   W,
   innerWallQuad,
@@ -90,19 +92,29 @@ describe("bed frame geometry", () => {
     expect(SOIL_HEIGHT).toBeLessThan(H);
   });
 
-  it("soil and decoration have positive insets inside the inner timber perimeter", () => {
+  it("joins the soil surface under the inner lining without a green perimeter gap", () => {
+    expect(SOIL_JOIN_OVERLAP).toBeGreaterThan(0);
+    expect(SOIL_JOIN_OVERLAP).toBeLessThan(T);
+    const surface = soilQuad();
+    expect(surface[0]).toEqual([T - SOIL_JOIN_OVERLAP, T - SOIL_JOIN_OVERLAP, SOIL_HEIGHT]);
+    expect(surface[1]?.[0]).toBeCloseTo(L - T + SOIL_JOIN_OVERLAP);
+    expect(surface[2]?.[1]).toBeCloseTo(W - T + SOIL_JOIN_OVERLAP);
+  });
+
+  it("keeps decorative soil and weeds within deliberate inner masks", () => {
     expect(SOIL_GAP).toBeGreaterThan(0);
     expect(DECOR_INSET).toBeGreaterThan(0);
-    for (const [x, y, z] of soilQuad()) {
-      expect(x).toBeGreaterThan(T);
-      expect(x).toBeLessThan(L - T);
-      expect(y).toBeGreaterThan(T);
-      expect(y).toBeLessThan(W - T);
-      expect(z).toBe(SOIL_HEIGHT);
-    }
-    expect(soilQuad(DECOR_INSET)[0]).toEqual([
+    expect(WEED_SAFE_INSET).toBeGreaterThan(0);
+    const detailInset = SOIL_GAP + DECOR_INSET + SOIL_JOIN_OVERLAP;
+    const weedInset = detailInset + WEED_SAFE_INSET;
+    expect(soilQuad(detailInset)[0]).toEqual([
       T + SOIL_GAP + DECOR_INSET,
       T + SOIL_GAP + DECOR_INSET,
+      SOIL_HEIGHT,
+    ]);
+    expect(soilQuad(weedInset)[0]).toEqual([
+      T + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET,
+      T + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET,
       SOIL_HEIGHT,
     ]);
   });

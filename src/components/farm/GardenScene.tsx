@@ -4,7 +4,7 @@ import type { Fx } from "@/game/store";
 import { Plant, Radish as RadishIcon, Carrot } from "./Plant";
 import { FarmEnvironment } from "./FarmEnvironment";
 import { BedFrame } from "./BedFrame";
-import { DECOR_INSET, SOIL_GAP, SOIL_HEIGHT, L, T, W, iso, pts, soilQuad } from "./bed-geometry";
+import { DECOR_INSET, SOIL_GAP, SOIL_HEIGHT, SOIL_JOIN_OVERLAP, WEED_SAFE_INSET, L, T, W, iso, pts, soilQuad } from "./bed-geometry";
 
 // Isometric projection (~35° view). Bed spans x:0..L, y:0..W in world units.
 const INSET = DECOR_INSET; // soil decor inset: keeps furrow ends off the inner walls
@@ -114,10 +114,18 @@ export function GardenScene({
         T + SOIL_GAP + INSET + r() * (L - 2 * (T + SOIL_GAP + INSET)),
         T + SOIL_GAP + INSET + r() * (W - 2 * (T + SOIL_GAP + INSET)),
       ] as const;
+    // Weed crowns sit farther from the inner wall; their leaves are also clipped to this safe inset.
+    const inWeedZone = () => {
+      const d = T + SOIL_GAP + INSET + WEED_SAFE_INSET;
+      return [
+        d + r() * (L - 2 * d),
+        d + r() * (W - 2 * d),
+      ] as const;
+    };
     return {
       clods: Array.from({ length: 70 }, () => ({ p: inSoil(), s: 1.5 + r() * 3.2, k: r() })),
       specks: Array.from({ length: 110 }, () => ({ p: inSoil(), s: 0.8 + r() * 1.8, k: r() })),
-      weeds: Array.from({ length: 13 }, () => ({ p: inSoil(), s: 0.7 + r() * 0.6, k: r() })),
+      weeds: Array.from({ length: 13 }, () => ({ p: inWeedZone(), s: 0.7 + r() * 0.6, k: r() })),
       grass: Array.from({ length: 90 }, () => ({ x: 20 + r() * 760, y: 90 + r() * 430, k: r() })),
       drops: Array.from({ length: 22 }, () => ({ p: inSoil(), d: r() * 0.5 })),
     };
@@ -129,7 +137,12 @@ export function GardenScene({
   );
 
   const soilPoly = pts(soilQuad());
-  const soilInsetPoly = pts(soilQuad(INSET));
+  // Match soil details to their actual world-space sample inset.
+  const soilInsetPoly = pts(soilQuad(SOIL_GAP + INSET + SOIL_JOIN_OVERLAP));
+  // Weed stems/leaves are kept farther inside the bed than soil crumbs and furrows.
+  const weedClipPoly = pts(
+    soilQuad(SOIL_GAP + INSET + SOIL_JOIN_OVERLAP + WEED_SAFE_INSET),
+  );
   const fxKey = fx?.key;
 
   return (
@@ -197,6 +210,9 @@ export function GardenScene({
         </clipPath>
         <clipPath id="soilInset">
           <polygon points={soilInsetPoly} />
+        </clipPath>
+        <clipPath id="weedClip">
+          <polygon points={weedClipPoly} />
         </clipPath>
       </defs>
 
@@ -482,7 +498,7 @@ export function GardenScene({
       {/* Weeds */}
       <g
         className={`weeds-layer ${state.weeds ? "" : "weeds-gone"}`}
-        clipPath="url(#soilClip)"
+        clipPath="url(#weedClip)"
         aria-hidden
       >
         {deco.weeds.map((w, i) => {
@@ -518,6 +534,8 @@ export function GardenScene({
         })}
       </g>
 
+      {/* The far inside walls and back rim are the final occluder for any foliage near that edge. */}
+      <BedFrame layer="rear-overlay" />
       <BedFrame layer="front" />
 
       {/* Watering can (decor, front right) */}
