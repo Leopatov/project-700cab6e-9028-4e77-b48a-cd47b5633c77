@@ -9,6 +9,7 @@ import {
   PLANKS,
   PLANK_GAP,
   POST,
+  POST_WALL_OVERLAP,
   SOIL_GAP,
   SOIL_HEIGHT,
   SOIL_JOIN_OVERLAP,
@@ -57,6 +58,15 @@ describe("bed frame geometry", () => {
     expect(CORNER_POSTS[1]?.faces).toEqual(["front"]);
     expect(CORNER_POSTS[2]?.faces).toEqual(["side"]);
     expect(CORNER_POSTS[3]?.faces).toEqual(["front", "side"]);
+  });
+
+  it("tucks the rear and left wall ends underneath the far corner post", () => {
+    const back = innerWallQuad("back");
+    const left = innerWallQuad("left");
+    expect(back[0]?.[0]).toBeCloseTo(POST - POST_WALL_OVERLAP);
+    expect(back[0]?.[1]).toBe(POST);
+    expect(left[1]?.[0]).toBe(POST);
+    expect(left[1]?.[1]).toBeCloseTo(POST - POST_WALL_OVERLAP);
   });
 
   it("joins the visible inner wall tops exactly to the inside edges of the corner posts", () => {
