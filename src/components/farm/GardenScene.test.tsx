@@ -38,6 +38,7 @@ describe("GardenScene soil clipping", () => {
     const soil = container.querySelector('[data-testid="bed-soil-surface"]');
     const rearOverlay = container.querySelector('[data-testid="bed-frame"][data-layer="rear-overlay"]');
     const front = container.querySelector('[data-testid="bed-frame"][data-layer="front"]');
+    const farPost = container.querySelector('[data-testid="bed-frame"][data-layer="far-post-overlay"]');
     const precedes = (a: Element | null, b: Element | null) =>
       Boolean(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
 
@@ -48,12 +49,14 @@ describe("GardenScene soil clipping", () => {
     expect(soil).not.toBeNull();
     expect(rearOverlay).not.toBeNull();
     expect(front).not.toBeNull();
+    expect(farPost).not.toBeNull();
     expect(precedes(shadow, contact)).toBe(true);
     expect(precedes(contact, grass)).toBe(true);
     expect(precedes(grass, rear)).toBe(true);
     expect(precedes(rear, soil)).toBe(true);
     expect(precedes(soil, rearOverlay)).toBe(true);
     expect(precedes(rearOverlay, front)).toBe(true);
+    expect(precedes(front, farPost)).toBe(true);
   });
 
   it("defines a separate inset clip for soil decor, narrower than the soil fill clip", () => {
