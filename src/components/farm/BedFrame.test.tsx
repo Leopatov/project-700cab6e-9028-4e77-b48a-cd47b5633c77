@@ -16,7 +16,7 @@ describe("structural frame rendering", () => {
     expect(container.querySelectorAll('[data-layer="front"] [data-post], [data-layer="far-post-overlay"] [data-post]')).toHaveLength(4);
     expect(container.querySelector('[data-layer="rear"] [data-post]')).toBeNull();
     const farPost = container.querySelector('[data-layer="far-post-overlay"] [data-post="0.32-0.32"]');
-    expect(farPost?.querySelectorAll('[data-post-face="front"], [data-post-face="side"]')).toHaveLength(2);
+    expect(farPost?.querySelectorAll('[data-post-face="back"], [data-post-face="left"]')).toHaveLength(2);
     expect(container.querySelectorAll('[data-layer="rear"] [data-inner-wall], [data-layer="interior"] [data-inner-wall]')).toHaveLength(4);
     expect(container.querySelectorAll('[data-layer="rear"] [data-rim], [data-layer="front"] [data-rim]')).toHaveLength(4);
   });

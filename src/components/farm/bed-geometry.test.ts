@@ -54,7 +54,7 @@ describe("bed frame geometry", () => {
       [L, POST],
       [L, W],
     ]);
-    expect(CORNER_POSTS[0]?.faces).toEqual(["front", "side"]);
+    expect(CORNER_POSTS[0]?.faces).toEqual(["back", "left"]);
     expect(CORNER_POSTS[1]?.faces).toEqual(["front"]);
     expect(CORNER_POSTS[2]?.faces).toEqual(["side"]);
     expect(CORNER_POSTS[3]?.faces).toEqual(["front", "side"]);
@@ -94,12 +94,12 @@ describe("bed frame geometry", () => {
     for (const edge of EDGES) {
       const q = innerWallQuad(edge);
       expect(q.map((p) => p[2])).toEqual([H, H, FLOOR_HEIGHT, FLOOR_HEIGHT]);
-      for (const p of q.slice(0, 2)) {
-        expect(
-          EDGES.filter((other) => other !== edge)
-            .flatMap(innerWallQuad)
-            .filter((v) => v[0] === p[0] && v[1] === p[1] && v[2] === H),
-        ).toHaveLength(1);
+      for (const [index, p] of q.slice(0, 2).entries()) {
+        const matches = EDGES.filter((other) => other !== edge)
+          .flatMap(innerWallQuad)
+          .filter((v) => v[0] === p[0] && v[1] === p[1] && v[2] === H);
+        const tuckedUnderFarPost = (edge === "back" && index === 0) || (edge === "left" && index === 1);
+        expect(matches).toHaveLength(tuckedUnderFarPost ? 0 : 1);
       }
     }
     expect(FLOOR_HEIGHT).toBeLessThan(SOIL_HEIGHT);
