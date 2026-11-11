@@ -20,6 +20,9 @@ import {
 } from "./bed-geometry";
 
 describe("bed frame geometry", () => {
+  it("matches corner post thickness to the mitred rim thickness", () => {
+    expect(POST).toBe(T);
+  });
   it("boards tile the full wall height without gaps or overlaps", () => {
     const b = plankBands();
     expect(b).toHaveLength(PLANKS);
