@@ -23,7 +23,7 @@ const baseState: GameState = {
   nextId: 1,
 };
 
-const groupsClippedTo = (container: HTMLElement, id: "soilClip" | "soilInset") =>
+const groupsClippedTo = (container: HTMLElement, id: "soilClip" | "soilInset" | "weedClip") =>
   Array.from(container.querySelectorAll(`g[clip-path="url(#${id})"]`));
 
 const SHADE_SELECTOR = 'polygon[fill="url(#soilShade)"]';
@@ -35,6 +35,7 @@ describe("GardenScene soil clipping", () => {
     const grass = container.querySelector('[data-testid="bed-base-grass"]');
     const rear = container.querySelector('[data-testid="bed-frame"][data-layer="rear"]');
     const soil = container.querySelector('[data-testid="bed-soil-surface"]');
+    const rearOverlay = container.querySelector('[data-testid="bed-frame"][data-layer="rear-overlay"]');
     const front = container.querySelector('[data-testid="bed-frame"][data-layer="front"]');
     const precedes = (a: Element | null, b: Element | null) =>
       Boolean(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
@@ -43,11 +44,13 @@ describe("GardenScene soil clipping", () => {
     expect(grass).not.toBeNull();
     expect(rear).not.toBeNull();
     expect(soil).not.toBeNull();
+    expect(rearOverlay).not.toBeNull();
     expect(front).not.toBeNull();
     expect(precedes(shadow, grass)).toBe(true);
     expect(precedes(grass, rear)).toBe(true);
     expect(precedes(rear, soil)).toBe(true);
-    expect(precedes(soil, front)).toBe(true);
+    expect(precedes(soil, rearOverlay)).toBe(true);
+    expect(precedes(rearOverlay, front)).toBe(true);
   });
 
   it("defines a separate inset clip for soil decor, narrower than the soil fill clip", () => {
@@ -86,12 +89,22 @@ describe("GardenScene soil clipping", () => {
     expect(shade!.querySelector(SHADE_SELECTOR)).not.toBeNull();
   });
 
-  it("clips the weeds layer to the full soil outline", () => {
+  it("clips weeds to a dedicated inset mask and paints the rear wall over their foliage", () => {
     const { container } = render(<GardenScene state={baseState} fx={null} />);
 
     const weeds = container.querySelector("g.weeds-layer");
+    const weedMask = container.querySelector("clipPath#weedClip polygon");
+    const soilMask = container.querySelector("clipPath#soilClip polygon");
+    const rearOverlay = container.querySelector('[data-testid="bed-frame"][data-layer="rear-overlay"]');
     expect(weeds).not.toBeNull();
-    expect(weeds!.getAttribute("clip-path")).toBe("url(#soilClip)");
+    expect(weedMask).not.toBeNull();
+    expect(soilMask).not.toBeNull();
+    expect(weeds!.getAttribute("clip-path")).toBe("url(#weedClip)");
+    expect(weedMask!.getAttribute("points")).not.toBe(soilMask!.getAttribute("points"));
+    expect(rearOverlay).not.toBeNull();
+    expect(
+      Boolean(weeds && rearOverlay && weeds.compareDocumentPosition(rearOverlay) & Node.DOCUMENT_POSITION_FOLLOWING),
+    ).toBe(true);
   });
 
   it("clips harvest holes to the inset clip", () => {

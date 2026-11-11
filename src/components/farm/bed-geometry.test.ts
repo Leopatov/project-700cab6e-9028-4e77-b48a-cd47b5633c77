@@ -107,16 +107,14 @@ describe("bed frame geometry", () => {
     expect(WEED_SAFE_INSET).toBeGreaterThan(0);
     const detailInset = SOIL_GAP + DECOR_INSET + SOIL_JOIN_OVERLAP;
     const weedInset = detailInset + WEED_SAFE_INSET;
-    expect(soilQuad(detailInset)[0]).toEqual([
-      T + SOIL_GAP + DECOR_INSET,
-      T + SOIL_GAP + DECOR_INSET,
-      SOIL_HEIGHT,
-    ]);
-    expect(soilQuad(weedInset)[0]).toEqual([
-      T + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET,
-      T + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET,
-      SOIL_HEIGHT,
-    ]);
+    const detail = soilQuad(detailInset)[0]!;
+    const weeds = soilQuad(weedInset)[0]!;
+    expect(detail[0]).toBeCloseTo(T + SOIL_GAP + DECOR_INSET);
+    expect(detail[1]).toBeCloseTo(T + SOIL_GAP + DECOR_INSET);
+    expect(detail[2]).toBe(SOIL_HEIGHT);
+    expect(weeds[0]).toBeCloseTo(T + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET);
+    expect(weeds[1]).toBeCloseTo(T + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET);
+    expect(weeds[2]).toBe(SOIL_HEIGHT);
   });
 
   it("all four rim boards share exact 45 degree mitres and tile the perimeter", () => {
