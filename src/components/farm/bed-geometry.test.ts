@@ -49,6 +49,26 @@ describe("bed frame geometry", () => {
     ]);
   });
 
+  it("joins the visible inner wall tops exactly to the inside edges of the corner posts", () => {
+    const front = innerWallQuad("front")
+      .slice(0, 2)
+      .map(([x, y, z]) => [x, y, z])
+      .sort((a, b) => a[0]! - b[0]!);
+    const side = innerWallQuad("side")
+      .slice(0, 2)
+      .map(([x, y, z]) => [x, y, z])
+      .sort((a, b) => a[1]! - b[1]!);
+
+    expect(front).toEqual([
+      [T, W - T, H],
+      [L - T, W - T, H],
+    ]);
+    expect(side).toEqual([
+      [L - T, T, H],
+      [L - T, W - T, H],
+    ]);
+  });
+
   it("four inner walls share their corner edges and reach below the soil", () => {
     expect(EDGES).toHaveLength(4);
     for (const edge of EDGES) {
