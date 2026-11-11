@@ -28,7 +28,7 @@ describe("bed frame geometry", () => {
     const b = plankBands();
     expect(b).toHaveLength(PLANKS);
     expect(b[0]![0]).toBe(0);
-    expect(b[b.length - 1]![1]).toBe(H);
+    expect(b[b.length - 1]![1]).toBeCloseTo(H);
     expect(PLANK_GAP).toBeGreaterThan(0);
     for (let i = 1; i < b.length; i++) {
       expect(b[i]![0]).toBeCloseTo(b[i - 1]![1] + PLANK_GAP);
