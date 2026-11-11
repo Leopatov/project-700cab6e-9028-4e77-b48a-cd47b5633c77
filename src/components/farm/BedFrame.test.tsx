@@ -15,6 +15,16 @@ describe("structural frame rendering", () => {
     expect(container.querySelectorAll("[data-rim]")).toHaveLength(4);
   });
 
+  it("renders three continuous exterior planks on each visible wall", () => {
+    const { container } = render(
+      <svg>
+        <BedFrame layer="front" />
+      </svg>,
+    );
+    expect(container.querySelectorAll('[data-plank^="front-"]')).toHaveLength(3);
+    expect(container.querySelectorAll('[data-plank^="side-"]')).toHaveLength(3);
+  });
+
   it("paints front interior lining before the exterior boards so timber stays visible", () => {
     const { container } = render(
       <svg>
