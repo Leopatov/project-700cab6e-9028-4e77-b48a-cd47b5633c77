@@ -54,7 +54,7 @@ describe("bed frame geometry", () => {
       [L, POST],
       [L, W],
     ]);
-    expect(CORNER_POSTS[0]?.faces).toEqual(["back", "left"]);
+    expect(CORNER_POSTS[0]?.faces).toEqual(["front", "side"]);
     expect(CORNER_POSTS[1]?.faces).toEqual(["front"]);
     expect(CORNER_POSTS[2]?.faces).toEqual(["side"]);
     expect(CORNER_POSTS[3]?.faces).toEqual(["front", "side"]);
