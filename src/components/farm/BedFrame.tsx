@@ -195,13 +195,7 @@ export function BedFrame({ layer = "all" }: { layer?: "rear" | "front" | "all" }
       )}
       {front && (
         <>
-          {(["front", "side"] as const).map((wall) => (
-            <g key={wall} data-wall={wall}>
-              {bands.map(([z0, z1], i) => (
-                <Board key={i} wall={wall} i={i} z0={z0} z1={z1} />
-              ))}
-            </g>
-          ))}
+          {/* Interior lining sits behind the exterior boards in painter order. */}
           {(["front", "side"] as const).map((edge) => (
             <polygon
               key={edge}
@@ -209,6 +203,13 @@ export function BedFrame({ layer = "all" }: { layer?: "rear" | "front" | "all" }
               points={pts(innerWallQuad(edge))}
               fill={edge === "front" ? "var(--bed-lining-front)" : "var(--bed-lining-side)"}
             />
+          ))}
+          {(["front", "side"] as const).map((wall) => (
+            <g key={wall} data-wall={wall}>
+              {bands.map(([z0, z1], i) => (
+                <Board key={i} wall={wall} i={i} z0={z0} z1={z1} />
+              ))}
+            </g>
           ))}
           {(["side", "front"] as const).map((edge) => (
             <Rim key={edge} edge={edge} />
