@@ -89,14 +89,41 @@ function Board({ wall, i, z0, z1 }: { wall: Wall; i: number; z0: number; z1: num
   );
 }
 
-function Post({ x, y, faces }: { x: number; y: number; faces: readonly ("front" | "side")[] }) {
+type PostFace = "back" | "left" | "front" | "side";
+
+function Post({ x, y, faces }: { x: number; y: number; faces: readonly PostFace[] }) {
   const top = H + POST_RISE;
   const x0 = x - POST;
   const y0 = y - POST;
   return (
     <g data-post={`${x}-${y}`}>
+      {faces.includes("back") && (
+        <polygon
+          data-post-face="back"
+          points={pts([
+            [x0, y0, top],
+            [x, y0, top],
+            [x, y0, 0],
+            [x0, y0, 0],
+          ])}
+          fill="url(#bed-post-back)"
+        />
+      )}
+      {faces.includes("left") && (
+        <polygon
+          data-post-face="left"
+          points={pts([
+            [x0, y0, top],
+            [x0, y, top],
+            [x0, y, 0],
+            [x0, y0, 0],
+          ])}
+          fill="url(#bed-post-left)"
+        />
+      )}
       {faces.includes("front") && (
         <polygon
+          data-post-face="front"
           points={pts([
             [x0, y, top],
             [x, y, top],
@@ -108,6 +135,7 @@ function Post({ x, y, faces }: { x: number; y: number; faces: readonly ("front" 
       )}
       {faces.includes("side") && (
         <polygon
+          data-post-face="side"
           points={pts([
             [x, y0, top],
             [x, y, top],

@@ -13,6 +13,8 @@ describe("structural frame rendering", () => {
       </svg>,
     );
     expect(container.querySelectorAll('[data-layer="rear"] [data-post], [data-layer="front"] [data-post]')).toHaveLength(4);
+    const farPost = container.querySelector('[data-layer="rear"] [data-post="0.32-0.32"]');
+    expect(farPost?.querySelectorAll('[data-post-face="back"], [data-post-face="left"]')).toHaveLength(2);
     expect(container.querySelectorAll('[data-layer="rear"] [data-inner-wall], [data-layer="interior"] [data-inner-wall]')).toHaveLength(4);
     expect(container.querySelectorAll('[data-layer="rear"] [data-rim], [data-layer="front"] [data-rim]')).toHaveLength(4);
   });

@@ -185,6 +185,14 @@ export function GardenScene({
           <stop offset="0%" stopColor="#B98249" />
           <stop offset="100%" stopColor="#754722" />
         </linearGradient>
+        <linearGradient id="bed-post-back" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#D2A06A" />
+          <stop offset="100%" stopColor="#986338" />
+        </linearGradient>
+        <linearGradient id="bed-post-left" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#B98049" />
+          <stop offset="100%" stopColor="#754923" />
+        </linearGradient>
         <linearGradient id="leafShine" x1="0" y1="1" x2="0.4" y2="0">
           <stop offset="0%" stopColor="#000" stopOpacity="0.25" />
           <stop offset="70%" stopColor="#fff" stopOpacity="0.1" />
@@ -284,9 +292,46 @@ export function GardenScene({
           [0.2, W + 0.45],
         ])}
         fill="#26331A"
-        opacity={0.35}
+        opacity={0.24}
         filter="url(#blur6)"
       />
+      {/* Tight contact occlusion directly under the two camera-facing base edges. */}
+      <g data-testid="bed-ground-contact" pointerEvents="none">
+        <polyline
+          points={pts([[0.08, W + 0.055, -0.15], [L - 0.08, W + 0.055, -0.15]])}
+          fill="none"
+          stroke="#26331A"
+          strokeWidth={8}
+          strokeLinecap="round"
+          opacity={0.24}
+          filter="url(#blur2)"
+        />
+        <polyline
+          points={pts([[L + 0.055, 0.08, -0.15], [L + 0.055, W - 0.08, -0.15]])}
+          fill="none"
+          stroke="#26331A"
+          strokeWidth={8}
+          strokeLinecap="round"
+          opacity={0.24}
+          filter="url(#blur2)"
+        />
+        <polyline
+          points={pts([[0.08, W + 0.015, 0], [L - 0.08, W + 0.015, 0]])}
+          fill="none"
+          stroke="#3B2A1B"
+          strokeWidth={2.3}
+          strokeLinecap="round"
+          opacity={0.22}
+        />
+        <polyline
+          points={pts([[L + 0.015, 0.08, 0], [L + 0.015, W - 0.08, 0]])}
+          fill="none"
+          stroke="#3B2A1B"
+          strokeWidth={2.3}
+          strokeLinecap="round"
+          opacity={0.22}
+        />
+      </g>
 
       {/* Contact grass at the outer base, drawn before the box so it never covers it */}
       <g data-testid="bed-base-grass" pointerEvents="none">
