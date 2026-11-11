@@ -221,13 +221,14 @@ function Rim({ edge }: { edge: "back" | "left" | "side" | "front" }) {
 export function BedFrame({
   layer = "all",
 }: {
-  layer?: "rear" | "rear-overlay" | "interior" | "front" | "all";
+  layer?: "rear" | "rear-overlay" | "interior" | "front" | "far-post-overlay" | "all";
 }) {
   const bands = plankBands();
   const rear = layer === "rear" || layer === "all";
   const rearStructure = rear || layer === "rear-overlay";
   const interior = layer === "interior" || layer === "all";
   const front = layer === "front" || layer === "all";
+  const farPostOverlay = layer === "far-post-overlay" || layer === "all";
 
   return (
     <g data-testid="bed-frame" data-layer={layer} pointerEvents="none">
@@ -246,9 +247,6 @@ export function BedFrame({
           ))}
           {(["back", "left"] as const).map((edge) => (
             <Rim key={edge} edge={edge} />
-          ))}
-          {CORNER_POSTS.slice(0, 1).map((p) => (
-            <Post key={`${p.x}-${p.y}`} {...p} />
           ))}
         </>
       )}
@@ -284,6 +282,11 @@ export function BedFrame({
           ))}
         </>
       )}
+      {/* The far corner post is the final structural occluder. It must cover every wall and rim that meets at this corner. */}
+      {farPostOverlay &&
+        CORNER_POSTS.slice(0, 1).map((p) => (
+          <Post key={`${p.x}-${p.y}`} {...p} />
+        ))}
     </g>
   );
 }
