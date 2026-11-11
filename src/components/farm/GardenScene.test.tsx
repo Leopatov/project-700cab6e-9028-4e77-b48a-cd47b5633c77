@@ -31,6 +31,7 @@ const SHADE_SELECTOR = 'polygon[fill="url(#soilShade)"]';
 describe("GardenScene soil clipping", () => {
   it("keeps ground grass behind the rear frame, soil inside the frame, and front timber above the soil", () => {
     const { container } = render(<GardenScene state={baseState} fx={null} />);
+    const shadow = container.querySelector('[data-testid="bed-drop-shadow"]');
     const grass = container.querySelector('[data-testid="bed-base-grass"]');
     const rear = container.querySelector('[data-testid="bed-frame"][data-layer="rear"]');
     const soil = container.querySelector('[data-testid="bed-soil-surface"]');
@@ -38,10 +39,12 @@ describe("GardenScene soil clipping", () => {
     const precedes = (a: Element | null, b: Element | null) =>
       Boolean(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
 
+    expect(shadow).not.toBeNull();
     expect(grass).not.toBeNull();
     expect(rear).not.toBeNull();
     expect(soil).not.toBeNull();
     expect(front).not.toBeNull();
+    expect(precedes(shadow, grass)).toBe(true);
     expect(precedes(grass, rear)).toBe(true);
     expect(precedes(rear, soil)).toBe(true);
     expect(precedes(soil, front)).toBe(true);
