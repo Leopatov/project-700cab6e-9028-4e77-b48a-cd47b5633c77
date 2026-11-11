@@ -275,7 +275,12 @@ export function GardenScene({
       <BedFrame layer="rear" />
 
       {/* Soil */}
-      <polygon points={soilPoly} fill={soil.base} style={{ transition: "fill .8s ease" }} />
+      <polygon
+        data-testid="bed-soil-surface"
+        points={soilPoly}
+        fill={soil.base}
+        style={{ transition: "fill .8s ease" }}
+      />
       <g clipPath="url(#soilInset)">
         {/* clods / crumbs */}
         {deco.clods
