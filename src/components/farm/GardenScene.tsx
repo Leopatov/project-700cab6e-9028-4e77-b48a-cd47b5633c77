@@ -243,6 +243,7 @@ export function GardenScene({
 
       {/* Bed drop shadow */}
       <polygon
+        data-testid="bed-drop-shadow"
         points={pts([
           [0.2, 0.3],
           [L + 0.45, 0.3],
