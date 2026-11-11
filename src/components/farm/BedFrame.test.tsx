@@ -10,11 +10,13 @@ describe("structural frame rendering", () => {
         <BedFrame layer="interior" />
         <BedFrame layer="rear-overlay" />
         <BedFrame layer="front" />
+        <BedFrame layer="far-post-overlay" />
       </svg>,
     );
-    expect(container.querySelectorAll('[data-layer="rear"] [data-post], [data-layer="front"] [data-post]')).toHaveLength(4);
-    const farPost = container.querySelector('[data-layer="rear"] [data-post="0.32-0.32"]');
-    expect(farPost?.querySelectorAll('[data-post-face="front"], [data-post-face="side"]')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-layer="front"] [data-post], [data-layer="far-post-overlay"] [data-post]')).toHaveLength(4);
+    expect(container.querySelector('[data-layer="rear"] [data-post]')).toBeNull();
+    const farPost = container.querySelector('[data-layer="far-post-overlay"] [data-post="0.32-0.32"]');
+    expect(farPost?.querySelectorAll('[data-post-face="back"], [data-post-face="left"]')).toHaveLength(2);
     expect(container.querySelectorAll('[data-layer="rear"] [data-inner-wall], [data-layer="interior"] [data-inner-wall]')).toHaveLength(4);
     expect(container.querySelectorAll('[data-layer="rear"] [data-rim], [data-layer="front"] [data-rim]')).toHaveLength(4);
   });
@@ -28,7 +30,29 @@ describe("structural frame rendering", () => {
     const overlay = container.querySelector('[data-layer="rear-overlay"]');
     expect(overlay?.querySelectorAll("[data-inner-wall]")).toHaveLength(2);
     expect(overlay?.querySelectorAll("[data-rim]")).toHaveLength(2);
-    expect(overlay?.querySelectorAll("[data-post]")).toHaveLength(1);
+    expect(overlay?.querySelectorAll("[data-post]")).toHaveLength(0);
+  });
+
+  it("paints the far corner post as a final overlay above the wall and rim layers", () => {
+    const { container } = render(
+      <svg>
+        <BedFrame layer="rear" />
+        <BedFrame layer="interior" />
+        <BedFrame layer="rear-overlay" />
+        <BedFrame layer="front" />
+        <BedFrame layer="far-post-overlay" />
+      </svg>,
+    );
+    const rear = container.querySelector('[data-layer="rear"]');
+    const front = container.querySelector('[data-layer="front"]');
+    const postLayer = container.querySelector('[data-layer="far-post-overlay"]');
+    const farPost = postLayer?.querySelector('[data-post="0.32-0.32"]');
+    const follows = (a: Element | null, b: Element | null) =>
+      Boolean(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+    expect(farPost).not.toBeNull();
+    expect(farPost?.querySelectorAll('[data-post-face="back"], [data-post-face="left"]')).toHaveLength(2);
+    expect(follows(rear, front)).toBe(true);
+    expect(follows(front, postLayer)).toBe(true);
   });
 
   it("renders three continuous exterior planks on each visible wall", () => {
