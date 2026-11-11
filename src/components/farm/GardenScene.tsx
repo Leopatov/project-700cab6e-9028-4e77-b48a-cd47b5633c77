@@ -582,6 +582,7 @@ export function GardenScene({
       {/* The far inside walls and back rim are the final occluder for any foliage near that edge. */}
       <BedFrame layer="rear-overlay" />
       <BedFrame layer="front" />
+      <BedFrame layer="far-post-overlay" />
 
       {/* Watering can (decor, front right) */}
       <g
