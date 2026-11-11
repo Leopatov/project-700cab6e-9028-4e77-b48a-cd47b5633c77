@@ -21,7 +21,7 @@ export const PLANK_GAP = 0.85; // narrow dark reveals separate the three real bo
 export type Edge = "back" | "left" | "side" | "front";
 export const CORNER_POSTS = [
   // The far post must cover the inner ends of the rear and left walls.
-  { x: POST, y: POST, faces: ["front", "side"] },
+  { x: POST, y: POST, faces: ["back", "left"] },
   { x: POST, y: W, faces: ["front"] },
   { x: L, y: POST, faces: ["side"] },
   { x: L, y: W, faces: ["front", "side"] },
