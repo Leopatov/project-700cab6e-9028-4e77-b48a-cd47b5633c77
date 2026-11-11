@@ -29,6 +29,24 @@ const groupsClippedTo = (container: HTMLElement, id: "soilClip" | "soilInset") =
 const SHADE_SELECTOR = 'polygon[fill="url(#soilShade)"]';
 
 describe("GardenScene soil clipping", () => {
+  it("keeps ground grass behind the rear frame, soil inside the frame, and front timber above the soil", () => {
+    const { container } = render(<GardenScene state={baseState} fx={null} />);
+    const grass = container.querySelector('[data-testid="bed-base-grass"]');
+    const rear = container.querySelector('[data-testid="bed-frame"][data-layer="rear"]');
+    const soil = container.querySelector('[data-testid="bed-soil-surface"]');
+    const front = container.querySelector('[data-testid="bed-frame"][data-layer="front"]');
+    const precedes = (a: Element | null, b: Element | null) =>
+      Boolean(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+
+    expect(grass).not.toBeNull();
+    expect(rear).not.toBeNull();
+    expect(soil).not.toBeNull();
+    expect(front).not.toBeNull();
+    expect(precedes(grass, rear)).toBe(true);
+    expect(precedes(rear, soil)).toBe(true);
+    expect(precedes(soil, front)).toBe(true);
+  });
+
   it("defines a separate inset clip for soil decor, narrower than the soil fill clip", () => {
     const { container } = render(<GardenScene state={baseState} fx={null} />);
 
