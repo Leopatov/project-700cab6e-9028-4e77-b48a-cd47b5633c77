@@ -13,18 +13,20 @@ describe("structural frame rendering", () => {
         <BedFrame layer="far-post-overlay" />
       </svg>,
     );
-    expect(
-      container.querySelectorAll(
-        '[data-layer="front"] [data-post], [data-layer="far-post-overlay"] [data-post]',
-      ),
-    ).toHaveLength(4);
-    expect(container.querySelector('[data-layer="rear"] [data-post]')).toBeNull();
-    const farPost = container.querySelector(
-      '[data-layer="far-post-overlay"] [data-post="0.32-0.32"]',
+    const posts = container.querySelectorAll(
+      '[data-layer="front"] [data-post], [data-layer="far-post-overlay"] [data-post]',
     );
-    expect(
-      farPost?.querySelectorAll('[data-post-face="front"], [data-post-face="side"]'),
-    ).toHaveLength(2);
+    expect(posts).toHaveLength(4);
+    expect(container.querySelector('[data-layer="rear"] [data-post]')).toBeNull();
+    posts.forEach((post) => {
+      expect(
+        post.querySelectorAll('[data-post-face="front"], [data-post-face="side"]'),
+      ).toHaveLength(2);
+    });
+    const leftPost = container.querySelector('[data-post="0.32-3"]');
+    const rightPost = container.querySelector('[data-post="6.4-0.32"]');
+    expect(leftPost?.querySelector('[data-post-face="side"]')).not.toBeNull();
+    expect(rightPost?.querySelector('[data-post-face="front"]')).not.toBeNull();
     expect(
       container.querySelectorAll(
         '[data-layer="rear"] [data-inner-wall], [data-layer="interior"] [data-inner-wall]',
