@@ -47,7 +47,7 @@ describe("bed frame geometry", () => {
     expect(s.every((p) => p[0] === L)).toBe(true);
   });
 
-  it("defines all four structural corner posts including the far corner", () => {
+  it("defines all four structural corner posts with both camera-facing faces", () => {
     expect(CORNER_POSTS.map(({ x, y }) => [x, y])).toEqual([
       [POST, POST],
       [POST, W],
@@ -55,8 +55,8 @@ describe("bed frame geometry", () => {
       [L, W],
     ]);
     expect(CORNER_POSTS[0]?.faces).toEqual(["front", "side"]);
-    expect(CORNER_POSTS[1]?.faces).toEqual(["front"]);
-    expect(CORNER_POSTS[2]?.faces).toEqual(["side"]);
+    expect(CORNER_POSTS[1]?.faces).toEqual(["front", "side"]);
+    expect(CORNER_POSTS[2]?.faces).toEqual(["front", "side"]);
     expect(CORNER_POSTS[3]?.faces).toEqual(["front", "side"]);
   });
 
