@@ -21,7 +21,7 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Run tests
         run: bun run test
-      # Keep formatting and lint regressions visible before code is merged into main.
+      # Run the full test suite, ESLint, and production build before changes reach main.
       - name: Run ESLint
         run: bun run lint
       - name: Build application
