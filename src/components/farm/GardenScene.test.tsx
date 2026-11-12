@@ -36,11 +36,15 @@ describe("GardenScene soil clipping", () => {
     const grass = container.querySelector('[data-testid="bed-base-grass"]');
     const rear = container.querySelector('[data-testid="bed-frame"][data-layer="rear"]');
     const soil = container.querySelector('[data-testid="bed-soil-surface"]');
-    const rearOverlay = container.querySelector('[data-testid="bed-frame"][data-layer="rear-overlay"]');
+    const rearOverlay = container.querySelector(
+      '[data-testid="bed-frame"][data-layer="rear-overlay"]',
+    );
     const front = container.querySelector('[data-testid="bed-frame"][data-layer="front"]');
-    const farPost = container.querySelector('[data-testid="bed-frame"][data-layer="far-post-overlay"]');
+    const farPost = container.querySelector(
+      '[data-testid="bed-frame"][data-layer="far-post-overlay"]',
+    );
     const precedes = (a: Element | null, b: Element | null) =>
-      Boolean(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+      Boolean(a && b && a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
     expect(shadow).not.toBeNull();
     expect(contact).not.toBeNull();
@@ -101,7 +105,9 @@ describe("GardenScene soil clipping", () => {
     const weeds = container.querySelector("g.weeds-layer");
     const weedMask = container.querySelector("clipPath#weedClip polygon");
     const soilMask = container.querySelector("clipPath#soilClip polygon");
-    const rearOverlay = container.querySelector('[data-testid="bed-frame"][data-layer="rear-overlay"]');
+    const rearOverlay = container.querySelector(
+      '[data-testid="bed-frame"][data-layer="rear-overlay"]',
+    );
     expect(weeds).not.toBeNull();
     expect(weedMask).not.toBeNull();
     expect(soilMask).not.toBeNull();
@@ -109,7 +115,11 @@ describe("GardenScene soil clipping", () => {
     expect(weedMask!.getAttribute("points")).not.toBe(soilMask!.getAttribute("points"));
     expect(rearOverlay).not.toBeNull();
     expect(
-      Boolean(weeds && rearOverlay && weeds.compareDocumentPosition(rearOverlay) & Node.DOCUMENT_POSITION_FOLLOWING),
+      Boolean(
+        weeds &&
+          rearOverlay &&
+          weeds.compareDocumentPosition(rearOverlay) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
     ).toBe(true);
   });
 

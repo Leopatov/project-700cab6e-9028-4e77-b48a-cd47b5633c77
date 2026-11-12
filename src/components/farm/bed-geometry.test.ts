@@ -98,7 +98,8 @@ describe("bed frame geometry", () => {
         const matches = EDGES.filter((other) => other !== edge)
           .flatMap(innerWallQuad)
           .filter((v) => v[0] === p[0] && v[1] === p[1] && v[2] === H);
-        const tuckedUnderFarPost = (edge === "back" && index === 0) || (edge === "left" && index === 1);
+        const tuckedUnderFarPost =
+          (edge === "back" && index === 0) || (edge === "left" && index === 1);
         expect(matches).toHaveLength(tuckedUnderFarPost ? 0 : 1);
       }
     }

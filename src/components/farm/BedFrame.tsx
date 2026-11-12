@@ -43,7 +43,10 @@ function Board({ wall, i, z0, z1 }: { wall: Wall; i: number; z0: number; z1: num
   const fasteners = [0.025, 0.975].map((t) => along(t, mid));
   return (
     <g data-plank={`${wall}-${i}`}>
-      <polygon points={pts(plankQuad(wall, z0, z1))} fill={front ? "url(#bed-board-front)" : "url(#bed-board-side)"} />
+      <polygon
+        points={pts(plankQuad(wall, z0, z1))}
+        fill={front ? "url(#bed-board-front)" : "url(#bed-board-side)"}
+      />
       {/* soft vertical shading inside the board */}
       <polygon
         points={pts(plankQuad(wall, z0, z0 + (z1 - z0) * 0.35))}
@@ -82,7 +85,11 @@ function Board({ wall, i, z0, z1 }: { wall: Wall; i: number; z0: number; z1: num
           <circle cx={x} cy={y + 0.6} r={2.8} fill="#33271C" opacity={0.35} />
           <circle cx={x} cy={y} r={2.35} fill="#76614B" stroke="#3E3024" strokeWidth={0.45} />
           <circle cx={x - 0.45} cy={y - 0.45} r={1.15} fill="#C2AD8C" />
-          <path d={`M${x - 0.65} ${y + 0.45} L${x + 0.55} ${y - 0.55}`} stroke="#594B3B" strokeWidth={0.55} />
+          <path
+            d={`M${x - 0.65} ${y + 0.45} L${x + 0.55} ${y - 0.55}`}
+            stroke="#594B3B"
+            strokeWidth={0.55}
+          />
         </g>
       ))}
     </g>
@@ -157,7 +164,10 @@ function Post({ x, y, faces }: { x: number; y: number; faces: readonly PostFace[
         strokeWidth={0.9}
       />
       <polyline
-        points={pts([[x0 + POST * 0.18, y0 + POST * 0.2, top], [x + POST * 0.72, y0 + POST * 0.2, top]])}
+        points={pts([
+          [x0 + POST * 0.18, y0 + POST * 0.2, top],
+          [x + POST * 0.72, y0 + POST * 0.2, top],
+        ])}
         fill="none"
         stroke="#F7D7A5"
         strokeWidth={0.7}
@@ -211,7 +221,13 @@ function Rim({ edge }: { edge: "back" | "left" | "side" | "front" }) {
           opacity={0.4}
         />
       ))}
-      <polyline points={pts([a, b])} fill="none" stroke="#F5D09A" strokeWidth={0.8} opacity={0.72} />
+      <polyline
+        points={pts([a, b])}
+        fill="none"
+        stroke="#F5D09A"
+        strokeWidth={0.8}
+        opacity={0.72}
+      />
       <polyline points={pts([d, c])} fill="none" stroke="var(--bed-seam)" strokeWidth={1.35} />
     </g>
   );
@@ -232,9 +248,7 @@ export function BedFrame({
 
   return (
     <g data-testid="bed-frame" data-layer={layer} pointerEvents="none">
-      {rear && (
-        <polygon points={pts(soilQuad(-0.1, FLOOR_HEIGHT))} fill="var(--bed-seam)" />
-      )}
+      {rear && <polygon points={pts(soilQuad(-0.1, FLOOR_HEIGHT))} fill="var(--bed-seam)" />}
       {rearStructure && (
         <>
           {EDGES.filter((e) => e === "back" || e === "left").map((edge) => (
@@ -284,9 +298,7 @@ export function BedFrame({
       )}
       {/* The far corner post is the final structural occluder. It must cover every wall and rim that meets at this corner. */}
       {farPostOverlay &&
-        CORNER_POSTS.slice(0, 1).map((p) => (
-          <Post key={`${p.x}-${p.y}`} {...p} />
-        ))}
+        CORNER_POSTS.slice(0, 1).map((p) => <Post key={`${p.x}-${p.y}`} {...p} />)}
     </g>
   );
 }

@@ -4,7 +4,19 @@ import type { Fx } from "@/game/store";
 import { Plant, Radish as RadishIcon, Carrot } from "./Plant";
 import { FarmEnvironment } from "./FarmEnvironment";
 import { BedFrame } from "./BedFrame";
-import { DECOR_INSET, SOIL_GAP, SOIL_HEIGHT, SOIL_JOIN_OVERLAP, WEED_SAFE_INSET, L, T, W, iso, pts, soilQuad } from "./bed-geometry";
+import {
+  DECOR_INSET,
+  SOIL_GAP,
+  SOIL_HEIGHT,
+  SOIL_JOIN_OVERLAP,
+  WEED_SAFE_INSET,
+  L,
+  T,
+  W,
+  iso,
+  pts,
+  soilQuad,
+} from "./bed-geometry";
 
 // Isometric projection (~35° view). Bed spans x:0..L, y:0..W in world units.
 const INSET = DECOR_INSET; // soil decor inset: keeps furrow ends off the inner walls
@@ -117,10 +129,7 @@ export function GardenScene({
     // Weed crowns sit farther from the inner wall; their leaves are also clipped to this safe inset.
     const inWeedZone = () => {
       const d = T + SOIL_GAP + INSET + WEED_SAFE_INSET;
-      return [
-        d + r() * (L - 2 * d),
-        d + r() * (W - 2 * d),
-      ] as const;
+      return [d + r() * (L - 2 * d), d + r() * (W - 2 * d)] as const;
     };
     return {
       clods: Array.from({ length: 70 }, () => ({ p: inSoil(), s: 1.5 + r() * 3.2, k: r() })),
@@ -140,9 +149,7 @@ export function GardenScene({
   // Match soil details to their actual world-space sample inset.
   const soilInsetPoly = pts(soilQuad(SOIL_GAP + INSET + SOIL_JOIN_OVERLAP));
   // Weed stems/leaves are kept farther inside the bed than soil crumbs and furrows.
-  const weedClipPoly = pts(
-    soilQuad(SOIL_GAP + INSET + SOIL_JOIN_OVERLAP + WEED_SAFE_INSET),
-  );
+  const weedClipPoly = pts(soilQuad(SOIL_GAP + INSET + SOIL_JOIN_OVERLAP + WEED_SAFE_INSET));
   const fxKey = fx?.key;
 
   return (
@@ -298,7 +305,10 @@ export function GardenScene({
       {/* Tight contact occlusion directly under the two camera-facing base edges. */}
       <g data-testid="bed-ground-contact" pointerEvents="none">
         <polyline
-          points={pts([[0.08, W + 0.055, -0.15], [L - 0.08, W + 0.055, -0.15]])}
+          points={pts([
+            [0.08, W + 0.055, -0.15],
+            [L - 0.08, W + 0.055, -0.15],
+          ])}
           fill="none"
           stroke="#26331A"
           strokeWidth={8}
@@ -307,7 +317,10 @@ export function GardenScene({
           filter="url(#blur2)"
         />
         <polyline
-          points={pts([[L + 0.055, 0.08, -0.15], [L + 0.055, W - 0.08, -0.15]])}
+          points={pts([
+            [L + 0.055, 0.08, -0.15],
+            [L + 0.055, W - 0.08, -0.15],
+          ])}
           fill="none"
           stroke="#26331A"
           strokeWidth={8}
@@ -316,7 +329,10 @@ export function GardenScene({
           filter="url(#blur2)"
         />
         <polyline
-          points={pts([[0.08, W + 0.015, 0], [L - 0.08, W + 0.015, 0]])}
+          points={pts([
+            [0.08, W + 0.015, 0],
+            [L - 0.08, W + 0.015, 0],
+          ])}
           fill="none"
           stroke="#3B2A1B"
           strokeWidth={2.3}
@@ -324,7 +340,10 @@ export function GardenScene({
           opacity={0.22}
         />
         <polyline
-          points={pts([[L + 0.015, 0.08, 0], [L + 0.015, W - 0.08, 0]])}
+          points={pts([
+            [L + 0.015, 0.08, 0],
+            [L + 0.015, W - 0.08, 0],
+          ])}
           fill="none"
           stroke="#3B2A1B"
           strokeWidth={2.3}

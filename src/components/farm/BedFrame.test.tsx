@@ -13,12 +13,26 @@ describe("structural frame rendering", () => {
         <BedFrame layer="far-post-overlay" />
       </svg>,
     );
-    expect(container.querySelectorAll('[data-layer="front"] [data-post], [data-layer="far-post-overlay"] [data-post]')).toHaveLength(4);
+    expect(
+      container.querySelectorAll(
+        '[data-layer="front"] [data-post], [data-layer="far-post-overlay"] [data-post]',
+      ),
+    ).toHaveLength(4);
     expect(container.querySelector('[data-layer="rear"] [data-post]')).toBeNull();
-    const farPost = container.querySelector('[data-layer="far-post-overlay"] [data-post="0.32-0.32"]');
-    expect(farPost?.querySelectorAll('[data-post-face="front"], [data-post-face="side"]')).toHaveLength(2);
-    expect(container.querySelectorAll('[data-layer="rear"] [data-inner-wall], [data-layer="interior"] [data-inner-wall]')).toHaveLength(4);
-    expect(container.querySelectorAll('[data-layer="rear"] [data-rim], [data-layer="front"] [data-rim]')).toHaveLength(4);
+    const farPost = container.querySelector(
+      '[data-layer="far-post-overlay"] [data-post="0.32-0.32"]',
+    );
+    expect(
+      farPost?.querySelectorAll('[data-post-face="front"], [data-post-face="side"]'),
+    ).toHaveLength(2);
+    expect(
+      container.querySelectorAll(
+        '[data-layer="rear"] [data-inner-wall], [data-layer="interior"] [data-inner-wall]',
+      ),
+    ).toHaveLength(4);
+    expect(
+      container.querySelectorAll('[data-layer="rear"] [data-rim], [data-layer="front"] [data-rim]'),
+    ).toHaveLength(4);
   });
 
   it("provides a rear overlay layer to cover foliage at the back edge", () => {
@@ -48,9 +62,11 @@ describe("structural frame rendering", () => {
     const postLayer = container.querySelector('[data-layer="far-post-overlay"]');
     const farPost = postLayer?.querySelector('[data-post="0.32-0.32"]');
     const follows = (a: Element | null, b: Element | null) =>
-      Boolean(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+      Boolean(a && b && a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     expect(farPost).not.toBeNull();
-    expect(farPost?.querySelectorAll('[data-post-face="front"], [data-post-face="side"]')).toHaveLength(2);
+    expect(
+      farPost?.querySelectorAll('[data-post-face="front"], [data-post-face="side"]'),
+    ).toHaveLength(2);
     expect(follows(rear, front)).toBe(true);
     expect(follows(front, postLayer)).toBe(true);
   });
@@ -79,7 +95,15 @@ describe("structural frame rendering", () => {
     expect(lining).not.toBeNull();
     expect(soil).not.toBeNull();
     expect(boards).not.toBeNull();
-    expect(Boolean(lining && soil && lining.compareDocumentPosition(soil) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
-    expect(Boolean(soil && boards && soil.compareDocumentPosition(boards) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    expect(
+      Boolean(
+        lining && soil && lining.compareDocumentPosition(soil) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    ).toBe(true);
+    expect(
+      Boolean(
+        soil && boards && soil.compareDocumentPosition(boards) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ),
+    ).toBe(true);
   });
 });
