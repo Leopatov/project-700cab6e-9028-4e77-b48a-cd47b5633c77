@@ -297,8 +297,7 @@ export function BedFrame({
         </>
       )}
       {/* The far corner post is the final structural occluder. It must cover every wall and rim that meets at this corner. */}
-      {farPostOverlay &&
-        CORNER_POSTS.slice(0, 1).map((p) => <Post key={`${p.x}-${p.y}`} {...p} />)}
+      {farPostOverlay && CORNER_POSTS.slice(0, 1).map((p) => <Post key={`${p.x}-${p.y}`} {...p} />)}
     </g>
   );
 }

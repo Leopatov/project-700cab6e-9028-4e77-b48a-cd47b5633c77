@@ -117,8 +117,8 @@ describe("GardenScene soil clipping", () => {
     expect(
       Boolean(
         weeds &&
-          rearOverlay &&
-          weeds.compareDocumentPosition(rearOverlay) & Node.DOCUMENT_POSITION_FOLLOWING,
+        rearOverlay &&
+        weeds.compareDocumentPosition(rearOverlay) & Node.DOCUMENT_POSITION_FOLLOWING,
       ),
     ).toBe(true);
   });
