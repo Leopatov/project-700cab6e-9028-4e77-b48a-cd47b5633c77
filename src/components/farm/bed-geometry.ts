@@ -20,10 +20,10 @@ export const RIM_DEPTH = 4.5; // readable wooden fascia below the cap
 export const PLANK_GAP = 0.85; // narrow dark reveals separate the three real boards
 export type Edge = "back" | "left" | "side" | "front";
 export const CORNER_POSTS = [
-  // The far post must cover the inner ends of the rear and left walls.
+  // Every corner post shows both camera-facing faces, covering the ends of its adjoining walls.
   { x: POST, y: POST, faces: ["front", "side"] },
-  { x: POST, y: W, faces: ["front"] },
-  { x: L, y: POST, faces: ["side"] },
+  { x: POST, y: W, faces: ["front", "side"] },
+  { x: L, y: POST, faces: ["front", "side"] },
   { x: L, y: W, faces: ["front", "side"] },
 ] as const;
 export const EDGES: Edge[] = ["back", "left", "side", "front"];
