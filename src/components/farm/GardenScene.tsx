@@ -117,7 +117,7 @@ export function GardenScene({
         ? SOIL.dry
         : band === "good"
           ? SOIL.normal
-          : SOIL.wet;
+        : SOIL.wet;
 
   const deco = useMemo(() => {
     const r = rng(7);
@@ -292,12 +292,7 @@ export function GardenScene({
       {/* Bed drop shadow */}
       <polygon
         data-testid="bed-drop-shadow"
-        points={pts([
-          [0.2, 0.3],
-          [L + 0.45, 0.3],
-          [L + 0.45, W + 0.45],
-          [0.2, W + 0.45],
-        ])}
+        points={pts([[0.2, 0.3], [L + 0.45, 0.3], [L + 0.45, W + 0.45], [0.2, W + 0.45]])}
         fill="#26331A"
         opacity={0.24}
         filter="url(#blur6)"
