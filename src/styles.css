@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-display: "Baloo 2", "Nunito", ui-rounded, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 3px);
   --radius-lg: var(--radius);
@@ -59,10 +59,10 @@
   --bed-lining-front: #ad783f;
   --bed-lining-side: #996332;
   /* SVG surroundings reuse the existing garden illustration palette. */
-  --farm-grass: #6f9150;
-  --farm-grass-light: #a9c278;
-  --farm-leaf: #6e9440;
-  --farm-leaf-light: #a3bf6c;
+  --farm-grass: #5B8A48;
+  --farm-grass-light: #A7C77A;
+  --farm-leaf: #5B8A48;
+  --farm-leaf-light: #A7C77A;
   --farm-leaf-dark: #5d8236;
   --farm-wood: #b07a43;
   --farm-wood-light: #e2af6e;
@@ -73,17 +73,18 @@
   --farm-roof-shade: #b9653b;
   --farm-path: #e7dcc0;
   --farm-stone: #b8b3a3;
-  --farm-soil: #66402a;
-  --farm-water: #8fb8c4;
+  --farm-soil: #7C4D31;
+  --farm-soil-light: #C18A5A;
+  --farm-water: #69B9D5;
   --farm-water-light: #d9eaf0;
   --farm-water-shade: #5c8592;
-  --farm-cream: #fff6c8;
+  --farm-cream: #F7F3E7;
   --farm-ink: #331e12;
-  --farm-fruit: #e08a5a;
+  --farm-fruit: #D85D54;
   --farm-shadow: #26331a;
   --radius: 0.875rem;
-  --background: oklch(0.966 0.018 92);
-  --paper: oklch(0.985 0.01 92);
+  --background: #F7F3E7;
+  --paper: #F7F3E7;
   --foreground: oklch(0.27 0.012 70);
   --card: oklch(0.985 0.01 92);
   --card-foreground: oklch(0.27 0.012 70);
@@ -102,13 +103,13 @@
   --border: oklch(0.88 0.025 90);
   --input: oklch(0.86 0.025 90);
   --ring: oklch(0.6 0.14 140);
-  --leaf: oklch(0.64 0.15 138);
-  --leaf-soft: oklch(0.92 0.06 135);
-  --terracotta: oklch(0.6 0.13 42);
+  --leaf: #5B8A48;
+  --leaf-soft: #A7C77A;
+  --terracotta: #D85D54;
   --terracotta-soft: oklch(0.92 0.045 50);
-  --honey: oklch(0.76 0.13 75);
+  --honey: #E7B95D;
   --honey-soft: oklch(0.94 0.05 85);
-  --sky: oklch(0.6 0.1 235);
+  --sky: #69B9D5;
   --sky-soft: oklch(0.93 0.035 230);
   --success: oklch(0.55 0.13 145);
   --warning: oklch(0.66 0.14 65);

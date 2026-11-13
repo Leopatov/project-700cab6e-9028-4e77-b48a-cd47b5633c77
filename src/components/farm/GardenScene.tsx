@@ -514,7 +514,7 @@ export function GardenScene({
         )}
         {/* dry cracks */}
         {band === "dry" && growing && (
-          <g stroke="#B88B5F" strokeWidth={1.2} fill="none" opacity={0.8}>
+          <g stroke="var(--farm-soil-light)" strokeWidth={1.2} fill="none" opacity={0.8}>
             {(
               [
                 [1.2, 1.1],
