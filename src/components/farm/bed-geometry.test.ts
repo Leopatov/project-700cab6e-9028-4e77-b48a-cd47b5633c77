@@ -10,6 +10,11 @@ import {
   PLANK_GAP,
   POST,
   POST_WALL_OVERLAP,
+  POST_BRACE_INSET,
+  POST_BRACE_Z0,
+  POST_BRACE_Z1,
+  postBraceQuad,
+  postBraceRivetPoints,
   SOIL_GAP,
   SOIL_HEIGHT,
   SOIL_JOIN_OVERLAP,
@@ -58,6 +63,41 @@ describe("bed frame geometry", () => {
     expect(CORNER_POSTS[1]?.faces).toEqual(["front", "side"]);
     expect(CORNER_POSTS[2]?.faces).toEqual(["front", "side"]);
     expect(CORNER_POSTS[3]?.faces).toEqual(["front", "side"]);
+  });
+
+  it("keeps each metal corner strap and its rivets inside the matching post face", () => {
+    for (const { x, y } of CORNER_POSTS) {
+      const front = postBraceQuad(x, y, "front");
+      const side = postBraceQuad(x, y, "side");
+      const frontRivets = postBraceRivetPoints(x, y, "front");
+      const sideRivets = postBraceRivetPoints(x, y, "side");
+
+      expect(front).toHaveLength(4);
+      expect(side).toHaveLength(4);
+      expect(front.every((p) => p[1] === y && p[0] > x - POST && p[0] < x)).toBe(true);
+      expect(side.every((p) => p[0] === x && p[1] > y - POST && p[1] < y)).toBe(true);
+      expect(front.map((p) => p[2])).toEqual([
+        POST_BRACE_Z1,
+        POST_BRACE_Z1,
+        POST_BRACE_Z0,
+        POST_BRACE_Z0,
+      ]);
+      expect(side.map((p) => p[2])).toEqual([
+        POST_BRACE_Z1,
+        POST_BRACE_Z1,
+        POST_BRACE_Z0,
+        POST_BRACE_Z0,
+      ]);
+      expect(frontRivets).toHaveLength(2);
+      expect(sideRivets).toHaveLength(2);
+      expect(frontRivets.every((p) => p[1] === y && p[0] > x - POST + POST_BRACE_INSET && p[0] < x - POST_BRACE_INSET)).toBe(true);
+      expect(sideRivets.every((p) => p[0] === x && p[1] > y - POST + POST_BRACE_INSET && p[1] < y - POST_BRACE_INSET + POST - 2 * POST_BRACE_INSET)).toBe(true);
+    }
+    expect(POST_BRACE_Z0).toBeGreaterThan(0);
+    expect(POST_BRACE_Z1).toBeGreaterThan(POST_BRACE_Z0);
+    expect(POST_BRACE_Z1).toBeLessThan(H + 6);
+    expect(POST_BRACE_INSET).toBeGreaterThan(0);
+    expect(POST_BRACE_INSET * 2).toBeLessThan(POST);
   });
 
   it("tucks the rear and left wall ends underneath the far corner post", () => {
