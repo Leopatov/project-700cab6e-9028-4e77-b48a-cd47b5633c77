@@ -90,8 +90,16 @@ describe("bed frame geometry", () => {
       ]);
       expect(frontRivets).toHaveLength(2);
       expect(sideRivets).toHaveLength(2);
-      expect(frontRivets.every((p) => p[1] === y && p[0] > x - POST + POST_BRACE_INSET && p[0] < x - POST_BRACE_INSET)).toBe(true);
-      expect(sideRivets.every((p) => p[0] === x && p[1] > y - POST + POST_BRACE_INSET && p[1] < y - POST_BRACE_INSET + POST - 2 * POST_BRACE_INSET)).toBe(true);
+      expect(
+        frontRivets.every(
+          (p) => p[1] === y && p[0] > x - POST + POST_BRACE_INSET && p[0] < x - POST_BRACE_INSET,
+        ),
+      ).toBe(true);
+      expect(
+        sideRivets.every(
+          (p) => p[0] === x && p[1] > y - POST + POST_BRACE_INSET && p[1] < y - POST_BRACE_INSET,
+        ),
+      ).toBe(true);
     }
     expect(POST_BRACE_Z0).toBeGreaterThan(0);
     expect(POST_BRACE_Z1).toBeGreaterThan(POST_BRACE_Z0);
