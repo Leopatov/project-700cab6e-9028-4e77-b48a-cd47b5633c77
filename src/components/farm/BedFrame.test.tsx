@@ -18,23 +18,35 @@ describe("structural frame rendering", () => {
     );
     expect(posts).toHaveLength(4);
     expect(container.querySelector('[data-layer="rear"] [data-post]')).toBeNull();
+    const expectedFaces: Record<string, string[]> = {
+      "0.32-0.32": [],
+      "0.32-3": ["front"],
+      "6.4-0.32": ["side"],
+      "6.4-3": ["front", "side"],
+    };
     posts.forEach((post) => {
-      expect(
-        post.querySelectorAll('[data-post-face="front"], [data-post-face="side"]'),
-      ).toHaveLength(2);
-      const braces = post.querySelectorAll("[data-post-brace-face]");
-      expect(braces).toHaveLength(2);
+      const position = post.getAttribute("data-post") ?? "";
+      const expected = expectedFaces[position];
+      expect(expected).toBeDefined();
+      const renderedFaces = Array.from(post.querySelectorAll("[data-post-face]")).map((face) =>
+        face.getAttribute("data-post-face"),
+      );
+      expect(renderedFaces).toEqual(expected);
+      const braces = Array.from(post.querySelectorAll("[data-post-brace-face]"));
+      expect(braces.map((brace) => brace.getAttribute("data-post-brace-face"))).toEqual(expected);
       braces.forEach((brace) => {
         expect(brace.querySelector("[data-post-brace]")).not.toBeNull();
         expect(brace.querySelectorAll("[data-brace-rivet]")).toHaveLength(2);
       });
     });
-    expect(container.querySelectorAll("[data-post-brace]")).toHaveLength(8);
-    expect(container.querySelectorAll("[data-brace-rivet]")).toHaveLength(16);
+    expect(container.querySelectorAll("[data-post-brace]")).toHaveLength(4);
+    expect(container.querySelectorAll("[data-brace-rivet]")).toHaveLength(8);
     const leftPost = container.querySelector('[data-post="0.32-3"]');
     const rightPost = container.querySelector('[data-post="6.4-0.32"]');
-    expect(leftPost?.querySelector('[data-post-face="side"]')).not.toBeNull();
-    expect(rightPost?.querySelector('[data-post-face="front"]')).not.toBeNull();
+    expect(leftPost?.querySelector('[data-post-face="front"]')).not.toBeNull();
+    expect(leftPost?.querySelector('[data-post-face="side"]')).toBeNull();
+    expect(rightPost?.querySelector('[data-post-face="side"]')).not.toBeNull();
+    expect(rightPost?.querySelector('[data-post-face="front"]')).toBeNull();
     expect(
       container.querySelectorAll(
         '[data-layer="rear"] [data-inner-wall], [data-layer="interior"] [data-inner-wall]',
