@@ -8,6 +8,7 @@ export const OX = 306;
 export const OY = 150;
 export const PLANKS = 3; // horizontal boards per visible wall
 export const POST = T; // corner posts must match the rim thickness exactly
+export const REAR_POST_MITER_INSET = 0.08; // pull the two rear cap mitres outward along the far post diagonal
 export const POST_RISE = 6; // posts stand slightly above the rim
 export const POST_BRACE_INSET = 0.045; // leave a small timber reveal around each metal plate
 export const POST_BRACE_Z0 = 14;
@@ -40,12 +41,12 @@ export function rimQuad(edge: Edge, z = H): P3[] {
       [0, 0],
       [L, 0],
       [L - POST, POST],
-      [POST, POST],
+      [POST - REAR_POST_MITER_INSET, POST - REAR_POST_MITER_INSET],
     ],
     left: [
       [0, W],
       [0, 0],
-      [POST, POST],
+      [POST - REAR_POST_MITER_INSET, POST - REAR_POST_MITER_INSET],
       [POST, W - POST],
     ],
     side: [
@@ -107,10 +108,11 @@ export function postBraceRivetPoints(x: number, y: number, face: PostBraceFace):
 }
 
 export function soilQuad(extraInset = 0, z = SOIL_HEIGHT): P3[] {
-  // Keep the soil just inside the now-aligned rear miter, under every inner wall.
+  // Keep the soil tucked just inside the shortened rear miter and under every inner wall.
   const d = POST - SOIL_JOIN_OVERLAP + extraInset;
+  const rearD = POST - REAR_POST_MITER_INSET - SOIL_JOIN_OVERLAP + extraInset;
   return [
-    [d, d, z],
+    [rearD, rearD, z],
     [L - d, d, z],
     [L - d, W - d, z],
     [d, W - d, z],
