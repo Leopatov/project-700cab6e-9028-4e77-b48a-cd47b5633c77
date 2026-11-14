@@ -188,7 +188,7 @@ describe("bed frame geometry", () => {
     expect(weeds[2]).toBe(SOIL_HEIGHT);
   });
 
-  it("aligns every rim mitre with the matching corner post diagonal", () => {
+  it("aligns both cap ends at all four corner post diagonals", () => {
     const back = rimQuad("back");
     const left = rimQuad("left");
     const side = rimQuad("side");
@@ -196,18 +196,37 @@ describe("bed frame geometry", () => {
     const xy = (point: (typeof back)[number] | undefined) =>
       point ? [point[0], point[1]] : null;
 
+    // Far corner: back cap and left cap share the post's outer-to-inner diagonal.
     expect([xy(back[0]), xy(back[3])]).toEqual([
       [0, 0],
       [POST, POST],
     ]);
+    expect([xy(left[1]), xy(left[2])]).toEqual([
+      [0, 0],
+      [POST, POST],
+    ]);
+
+    // Left corner: left cap and front cap share the same 45-degree post diagonal.
     expect([xy(left[0]), xy(left[3])]).toEqual([
       [0, W],
       [POST, W - POST],
     ]);
+    expect([xy(front[1]), xy(front[2])]).toEqual([
+      [0, W],
+      [POST, W - POST],
+    ]);
+
+    // Right corner: back cap and side cap share the same 45-degree post diagonal.
     expect([xy(back[1]), xy(back[2])]).toEqual([
       [L, 0],
       [L - POST, POST],
     ]);
+    expect([xy(side[0]), xy(side[3])]).toEqual([
+      [L, 0],
+      [L - POST, POST],
+    ]);
+
+    // Near corner: side cap and front cap share the same 45-degree post diagonal.
     expect([xy(side[1]), xy(side[2])]).toEqual([
       [L, W],
       [L - POST, W - POST],
