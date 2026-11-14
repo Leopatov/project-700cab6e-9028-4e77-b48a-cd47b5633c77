@@ -147,11 +147,16 @@ describe("reduced-motion action feedback", () => {
   const reducedMotion = styles.split("@media (prefers-reduced-motion: reduce) {").at(-1) ?? "";
 
   it("keeps one-shot action feedback visible without animating it", () => {
-    const staticParticles = /\\.fx-fall,\\s*\\.fx-pop,\\s*\\.fx-puff\\s*\\{[^}]*opacity:\\s*1;/s;
-    const staticWateringCan = /\\.fx-can\\s*\\{[^}]*opacity:\\s*1;[^}]*transform:\\s*rotate\\(-22deg\\);/s;
-
     expect(reducedMotion).toContain("animation: none !important;");
-    expect(reducedMotion).toMatch(staticParticles);
-    expect(reducedMotion).toMatch(staticWateringCan);
+    expect(reducedMotion).toContain(`.fx-fall,
+  .fx-pop,
+  .fx-puff {
+    opacity: 1;
+    transform: none;
+  }`);
+    expect(reducedMotion).toContain(`.fx-can {
+    opacity: 1;
+    transform: rotate(-22deg);
+  }`);
   });
 });
