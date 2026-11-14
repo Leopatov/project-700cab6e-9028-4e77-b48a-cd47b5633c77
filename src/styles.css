@@ -316,9 +316,13 @@
   }
   .fx-fall,
   .fx-pop,
-  .fx-puff,
+  .fx-puff {
+    opacity: 1;
+    transform: none;
+  }
   .fx-can {
-    opacity: 0;
+    opacity: 1;
+    transform: rotate(-22deg);
   }
   .weeds-layer {
     transition: none;
