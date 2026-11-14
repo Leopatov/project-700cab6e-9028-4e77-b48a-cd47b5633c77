@@ -110,13 +110,21 @@ describe("bed frame geometry", () => {
     expect(POST_BRACE_INSET * 2).toBeLessThan(POST);
   });
 
-  it("tucks the rear and left wall ends underneath the far corner post", () => {
+  it("joins both rear wall ends on the far post diagonal and shifts them outward", () => {
     const back = innerWallQuad("back");
     const left = innerWallQuad("left");
-    expect(back[0]?.[0]).toBeCloseTo(POST - POST_WALL_OVERLAP);
-    expect(back[0]?.[1]).toBe(POST);
-    expect(left[1]?.[0]).toBe(POST);
-    expect(left[1]?.[1]).toBeCloseTo(POST - POST_WALL_OVERLAP);
+    const backJoin = back[0];
+    const leftJoin = left[1];
+
+    expect(POST_WALL_OVERLAP).toBeGreaterThan(0);
+    expect(POST_WALL_OVERLAP).toBeLessThan(POST);
+    expect(backJoin).toEqual(leftJoin);
+    expect(backJoin?.[0]).toBeCloseTo(POST - POST_WALL_OVERLAP);
+    expect(backJoin?.[1]).toBeCloseTo(POST - POST_WALL_OVERLAP);
+    // The point stays on the far post's outer-to-inner 45-degree diagonal.
+    expect(backJoin?.[0]).toBeCloseTo(backJoin?.[1] ?? NaN);
+    expect(backJoin?.[0]).toBeLessThan(POST);
+    expect(backJoin?.[1]).toBeLessThan(POST);
   });
 
   it("joins the visible inner wall tops exactly to the inside edges of the corner posts", () => {
@@ -148,9 +156,7 @@ describe("bed frame geometry", () => {
         const matches = EDGES.filter((other) => other !== edge)
           .flatMap(innerWallQuad)
           .filter((v) => v[0] === p[0] && v[1] === p[1] && v[2] === H);
-        const tuckedUnderFarPost =
-          (edge === "back" && index === 0) || (edge === "left" && index === 1);
-        expect(matches).toHaveLength(tuckedUnderFarPost ? 0 : 1);
+        expect(matches).toHaveLength(1);
       }
     }
     expect(FLOOR_HEIGHT).toBeLessThan(SOIL_HEIGHT);
@@ -161,7 +167,11 @@ describe("bed frame geometry", () => {
     expect(SOIL_JOIN_OVERLAP).toBeGreaterThan(0);
     expect(SOIL_JOIN_OVERLAP).toBeLessThan(T);
     const surface = soilQuad();
-    expect(surface[0]).toEqual([T - SOIL_JOIN_OVERLAP, T - SOIL_JOIN_OVERLAP, SOIL_HEIGHT]);
+    expect(surface[0]).toEqual([
+      POST - POST_WALL_OVERLAP - SOIL_JOIN_OVERLAP,
+      POST - POST_WALL_OVERLAP - SOIL_JOIN_OVERLAP,
+      SOIL_HEIGHT,
+    ]);
     expect(surface[1]?.[0]).toBeCloseTo(L - T + SOIL_JOIN_OVERLAP);
     expect(surface[2]?.[1]).toBeCloseTo(W - T + SOIL_JOIN_OVERLAP);
   });
@@ -174,12 +184,64 @@ describe("bed frame geometry", () => {
     const weedInset = detailInset + WEED_SAFE_INSET;
     const detail = soilQuad(detailInset)[0]!;
     const weeds = soilQuad(weedInset)[0]!;
-    expect(detail[0]).toBeCloseTo(T + SOIL_GAP + DECOR_INSET);
-    expect(detail[1]).toBeCloseTo(T + SOIL_GAP + DECOR_INSET);
+    expect(detail[0]).toBeCloseTo(POST - POST_WALL_OVERLAP + SOIL_GAP + DECOR_INSET);
+    expect(detail[1]).toBeCloseTo(POST - POST_WALL_OVERLAP + SOIL_GAP + DECOR_INSET);
     expect(detail[2]).toBe(SOIL_HEIGHT);
-    expect(weeds[0]).toBeCloseTo(T + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET);
-    expect(weeds[1]).toBeCloseTo(T + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET);
+    expect(weeds[0]).toBeCloseTo(
+      POST - POST_WALL_OVERLAP + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET,
+    );
+    expect(weeds[1]).toBeCloseTo(
+      POST - POST_WALL_OVERLAP + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET,
+    );
     expect(weeds[2]).toBe(SOIL_HEIGHT);
+  });
+
+  it("aligns both cap ends at all four corner post diagonals", () => {
+    const back = rimQuad("back");
+    const left = rimQuad("left");
+    const side = rimQuad("side");
+    const front = rimQuad("front");
+    const xy = (point: (typeof back)[number] | undefined) => (point ? [point[0], point[1]] : null);
+
+    // Far corner: back cap and left cap share the post's outer-to-inner diagonal.
+    expect([xy(back[0]), xy(back[3])]).toEqual([
+      [0, 0],
+      [POST, POST],
+    ]);
+    expect([xy(left[1]), xy(left[2])]).toEqual([
+      [0, 0],
+      [POST, POST],
+    ]);
+
+    // Left corner: left cap and front cap share the same 45-degree post diagonal.
+    expect([xy(left[0]), xy(left[3])]).toEqual([
+      [0, W],
+      [POST, W - POST],
+    ]);
+    expect([xy(front[1]), xy(front[2])]).toEqual([
+      [0, W],
+      [POST, W - POST],
+    ]);
+
+    // Right corner: back cap and side cap share the same 45-degree post diagonal.
+    expect([xy(back[1]), xy(back[2])]).toEqual([
+      [L, 0],
+      [L - POST, POST],
+    ]);
+    expect([xy(side[0]), xy(side[3])]).toEqual([
+      [L, 0],
+      [L - POST, POST],
+    ]);
+
+    // Near corner: side cap and front cap share the same 45-degree post diagonal.
+    expect([xy(side[1]), xy(side[2])]).toEqual([
+      [L, W],
+      [L - POST, W - POST],
+    ]);
+    expect([xy(front[0]), xy(front[3])]).toEqual([
+      [L, W],
+      [L - POST, W - POST],
+    ]);
   });
 
   it("all four rim boards share exact 45 degree mitres and tile the perimeter", () => {
