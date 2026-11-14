@@ -167,7 +167,11 @@ describe("bed frame geometry", () => {
     expect(SOIL_JOIN_OVERLAP).toBeGreaterThan(0);
     expect(SOIL_JOIN_OVERLAP).toBeLessThan(T);
     const surface = soilQuad();
-    expect(surface[0]).toEqual([T - SOIL_JOIN_OVERLAP, T - SOIL_JOIN_OVERLAP, SOIL_HEIGHT]);
+    expect(surface[0]).toEqual([
+      POST - POST_WALL_OVERLAP - SOIL_JOIN_OVERLAP,
+      POST - POST_WALL_OVERLAP - SOIL_JOIN_OVERLAP,
+      SOIL_HEIGHT,
+    ]);
     expect(surface[1]?.[0]).toBeCloseTo(L - T + SOIL_JOIN_OVERLAP);
     expect(surface[2]?.[1]).toBeCloseTo(W - T + SOIL_JOIN_OVERLAP);
   });
@@ -180,11 +184,15 @@ describe("bed frame geometry", () => {
     const weedInset = detailInset + WEED_SAFE_INSET;
     const detail = soilQuad(detailInset)[0]!;
     const weeds = soilQuad(weedInset)[0]!;
-    expect(detail[0]).toBeCloseTo(T + SOIL_GAP + DECOR_INSET);
-    expect(detail[1]).toBeCloseTo(T + SOIL_GAP + DECOR_INSET);
+    expect(detail[0]).toBeCloseTo(POST - POST_WALL_OVERLAP + SOIL_GAP + DECOR_INSET);
+    expect(detail[1]).toBeCloseTo(POST - POST_WALL_OVERLAP + SOIL_GAP + DECOR_INSET);
     expect(detail[2]).toBe(SOIL_HEIGHT);
-    expect(weeds[0]).toBeCloseTo(T + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET);
-    expect(weeds[1]).toBeCloseTo(T + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET);
+    expect(weeds[0]).toBeCloseTo(
+      POST - POST_WALL_OVERLAP + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET,
+    );
+    expect(weeds[1]).toBeCloseTo(
+      POST - POST_WALL_OVERLAP + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET,
+    );
     expect(weeds[2]).toBe(SOIL_HEIGHT);
   });
 
