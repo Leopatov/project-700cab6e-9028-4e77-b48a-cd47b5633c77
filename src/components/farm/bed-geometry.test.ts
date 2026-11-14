@@ -59,10 +59,12 @@ describe("bed frame geometry", () => {
       [L, POST],
       [L, W],
     ]);
-    expect(CORNER_POSTS[0]?.faces).toEqual(["front", "side"]);
-    expect(CORNER_POSTS[1]?.faces).toEqual(["front", "side"]);
-    expect(CORNER_POSTS[2]?.faces).toEqual(["front", "side"]);
-    expect(CORNER_POSTS[3]?.faces).toEqual(["front", "side"]);
+    expect(CORNER_POSTS.map(({ faces }) => [...faces])).toEqual([
+      [],
+      ["front"],
+      ["side"],
+      ["front", "side"],
+    ]);
   });
 
   it("keeps each metal corner strap and its rivets inside the matching post face", () => {
