@@ -8,7 +8,7 @@ export const OX = 306;
 export const OY = 150;
 export const PLANKS = 3; // horizontal boards per visible wall
 export const POST = T; // corner posts must match the rim thickness exactly
-export const POST_WALL_OVERLAP = 0.04; // rear walls tuck beneath the far post to hide raster seams
+export const POST_WALL_OVERLAP = 0.08; // set both rear wall ends farther out along the far post's diagonal
 export const POST_RISE = 6; // posts stand slightly above the rim
 export const POST_BRACE_INSET = 0.045; // leave a small timber reveal around each metal plate
 export const POST_BRACE_Z0 = 14;
@@ -34,46 +34,52 @@ export const CORNER_POSTS = [
 ] as const;
 export const EDGES: Edge[] = ["back", "left", "side", "front"];
 
-/** Clockwise mitred caps: neighbouring caps share the full diagonal, not overlapping patches. */
+/** Clockwise mitred caps: neighbouring caps share the exact diagonal of each corner post. */
 export function rimQuad(edge: Edge, z = H): P3[] {
   const corners: Record<Edge, [number, number][]> = {
     back: [
       [0, 0],
       [L, 0],
-      [L - T, T],
-      [T, T],
+      [L - POST, POST],
+      [POST, POST],
     ],
     left: [
       [0, W],
       [0, 0],
-      [T, T],
-      [T, W - T],
+      [POST, POST],
+      [POST, W - POST],
     ],
     side: [
       [L, 0],
       [L, W],
-      [L - T, W - T],
-      [L - T, T],
+      [L - POST, W - POST],
+      [L - POST, POST],
     ],
     front: [
       [L, W],
       [0, W],
-      [T, W - T],
-      [L - T, W - T],
+      [POST, W - POST],
+      [L - POST, W - POST],
     ],
   };
   return corners[edge].map(([x, y]) => [x, y, z]);
 }
 
-/** Every lining meets its neighbours at exactly the same inner corner. */
+/** Both rear lining ends meet on one point along the far post's 45-degree diagonal. */
 export function innerWallQuad(edge: Edge): P3[] {
   const q = rimQuad(edge);
   const a = q[3];
   const b = q[2];
   if (!a || !b) return [];
-  // Hide the very end of each rear wall beneath the far post instead of relying on a zero-width seam.
-  const start: P3 = edge === "back" ? [a[0] - POST_WALL_OVERLAP, a[1], a[2]] : a;
-  const end: P3 = edge === "left" ? [b[0], b[1] - POST_WALL_OVERLAP, b[2]] : b;
+  // Move the two rear edges outward by the same amount in both axes. They now
+  // meet at one shared point on the post diagonal instead of stopping at offset points.
+  const rearJoint: P3 = [
+    POST - POST_WALL_OVERLAP,
+    POST - POST_WALL_OVERLAP,
+    H,
+  ];
+  const start: P3 = edge === "back" ? rearJoint : a;
+  const end: P3 = edge === "left" ? rearJoint : b;
   return [start, end, [end[0], end[1], FLOOR_HEIGHT], [start[0], start[1], FLOOR_HEIGHT]];
 }
 
