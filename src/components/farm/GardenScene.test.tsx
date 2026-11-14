@@ -141,7 +141,6 @@ describe("GardenScene soil clipping", () => {
   });
 });
 
-
 describe("reduced-motion action feedback", () => {
   const styles = readFileSync(new URL("../../styles.css", import.meta.url), "utf8");
   const reducedMotion = styles.split("@media (prefers-reduced-motion: reduce) {").at(-1) ?? "";
