@@ -88,7 +88,8 @@ describe("structural frame rendering", () => {
     expect(farPost).not.toBeNull();
     expect(
       farPost?.querySelectorAll('[data-post-face="front"], [data-post-face="side"]'),
-    ).toHaveLength(2);
+    ).toHaveLength(0);
+    expect(farPost?.querySelectorAll("polygon")).toHaveLength(1);
     expect(follows(rear, front)).toBe(true);
     expect(follows(front, postLayer)).toBe(true);
   });
