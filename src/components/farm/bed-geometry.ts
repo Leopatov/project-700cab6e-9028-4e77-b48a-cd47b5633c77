@@ -10,6 +10,9 @@ export const PLANKS = 3; // horizontal boards per visible wall
 export const POST = T; // corner posts must match the rim thickness exactly
 export const POST_WALL_OVERLAP = 0.04; // rear walls tuck beneath the far post to hide raster seams
 export const POST_RISE = 6; // posts stand slightly above the rim
+export const POST_BRACE_INSET = 0.045; // leave a small timber reveal around each metal plate
+export const POST_BRACE_Z0 = 14;
+export const POST_BRACE_Z1 = 22;
 export const SOIL_HEIGHT = H - 16; // visibly below the upper rim
 export const FLOOR_HEIGHT = SOIL_HEIGHT - 5;
 export const SOIL_GAP = 0.12; // breathing room for soil details, not for the soil surface
@@ -69,6 +72,39 @@ export function innerWallQuad(edge: Edge): P3[] {
   const start: P3 = edge === "back" ? [a[0] - POST_WALL_OVERLAP, a[1], a[2]] : a;
   const end: P3 = edge === "left" ? [b[0], b[1] - POST_WALL_OVERLAP, b[2]] : b;
   return [start, end, [end[0], end[1], FLOOR_HEIGHT], [start[0], start[1], FLOOR_HEIGHT]];
+}
+
+export type PostBraceFace = "front" | "side";
+
+/** A slim metal strap fitted flush to one of the two camera-facing post faces. */
+export function postBraceQuad(x: number, y: number, face: PostBraceFace): P3[] {
+  const x0 = x - POST;
+  const y0 = y - POST;
+  if (face === "front") {
+    return [
+      [x0 + POST_BRACE_INSET, y, POST_BRACE_Z1],
+      [x - POST_BRACE_INSET, y, POST_BRACE_Z1],
+      [x - POST_BRACE_INSET, y, POST_BRACE_Z0],
+      [x0 + POST_BRACE_INSET, y, POST_BRACE_Z0],
+    ];
+  }
+  return [
+    [x, y0 + POST_BRACE_INSET, POST_BRACE_Z1],
+    [x, y - POST_BRACE_INSET, POST_BRACE_Z1],
+    [x, y - POST_BRACE_INSET, POST_BRACE_Z0],
+    [x, y0 + POST_BRACE_INSET, POST_BRACE_Z0],
+  ];
+}
+
+/** Two countersunk rivets on each strap, positioned inside the plate margins. */
+export function postBraceRivetPoints(x: number, y: number, face: PostBraceFace): P3[] {
+  const span = POST - 2 * POST_BRACE_INSET;
+  const z = (POST_BRACE_Z0 + POST_BRACE_Z1) / 2;
+  return [0.24, 0.76].map((t) =>
+    face === "front"
+      ? [x - POST + POST_BRACE_INSET + span * t, y, z]
+      : [x, y - POST + POST_BRACE_INSET + span * t, z],
+  );
 }
 
 export function soilQuad(extraInset = 0, z = SOIL_HEIGHT): P3[] {
