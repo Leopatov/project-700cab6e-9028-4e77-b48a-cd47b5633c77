@@ -100,11 +100,10 @@ export function postBraceQuad(x: number, y: number, face: PostBraceFace): P3[] {
 export function postBraceRivetPoints(x: number, y: number, face: PostBraceFace): P3[] {
   const span = POST - 2 * POST_BRACE_INSET;
   const z = (POST_BRACE_Z0 + POST_BRACE_Z1) / 2;
-  return [0.24, 0.76].map(
-    (t): P3 =>
-      face === "front"
-        ? [x - POST + POST_BRACE_INSET + span * t, y, z]
-        : [x, y - POST + POST_BRACE_INSET + span * t, z],
+  return [0.24, 0.76].map((t): P3 =>
+    face === "front"
+      ? [x - POST + POST_BRACE_INSET + span * t, y, z]
+      : [x, y - POST + POST_BRACE_INSET + span * t, z],
   );
 }
 
