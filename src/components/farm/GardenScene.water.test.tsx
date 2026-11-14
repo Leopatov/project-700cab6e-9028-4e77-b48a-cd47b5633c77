@@ -82,10 +82,10 @@ describe("GardenScene watering gesture", () => {
   });
 
   it("exposes the watering zone as a keyboard-operable control", () => {
-    const { container, zone, onStroke, onShort } = setup();
+    const { zone, onStroke, onShort } = setup();
     expect(zone).toHaveAttribute("role", "button");
     expect(zone).toHaveAttribute("tabindex", "0");
-    expect(container.querySelector("svg")).toHaveAttribute("role", "group");
+    expect(zone.closest("svg")).toHaveAttribute("role", "group");
 
     fireEvent.keyDown(zone, { key: "Enter" });
     fireEvent.keyDown(zone, { key: " " });
