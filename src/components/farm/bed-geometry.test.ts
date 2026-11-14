@@ -264,7 +264,8 @@ describe("bed frame geometry", () => {
         [q[1], q[2]],
       ].entries()) {
         if (!outer || !inner) throw new Error("Missing mitre endpoint");
-        const isFarPostJoint = (edge === "back" && pairIndex === 0) || (edge === "left" && pairIndex === 1);
+        const isFarPostJoint =
+          (edge === "back" && pairIndex === 0) || (edge === "left" && pairIndex === 1);
         const expectedMitreSpan = isFarPostJoint ? POST - REAR_POST_MITER_INSET : POST;
         expect(Math.abs(outer[0] - inner[0])).toBeCloseTo(expectedMitreSpan);
         expect(Math.abs(outer[1] - inner[1])).toBeCloseTo(expectedMitreSpan);
