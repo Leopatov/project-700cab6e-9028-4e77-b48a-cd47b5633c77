@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -137,5 +138,17 @@ describe("GardenScene soil clipping", () => {
     for (const g of groupsClippedTo(container, "soilInset")) {
       expect(g.querySelector(SHADE_SELECTOR)).toBeNull();
     }
+  });
+});
+
+
+describe("reduced-motion action feedback", () => {
+  const styles = readFileSync(new URL("../../styles.css", import.meta.url), "utf8");
+  const reducedMotion = styles.split("@media (prefers-reduced-motion: reduce) {").at(-1) ?? "";
+
+  it("keeps one-shot action feedback visible without animating it", () => {
+    expect(reducedMotion).toContain("animation: none !important;");
+    expect(reducedMotion).toMatch(/\.fx-fall,\s*\.fx-pop,\s*\.fx-puff\s*\{[^}]*opacity:\s*1;/s);
+    expect(reducedMotion).toMatch(/\.fx-can\s*\{[^}]*opacity:\s*1;[^}]*transform:\s*rotate\(-22deg\);/s);
   });
 });
