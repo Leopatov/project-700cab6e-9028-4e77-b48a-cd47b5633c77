@@ -113,10 +113,11 @@ export function postBraceRivetPoints(x: number, y: number, face: PostBraceFace):
 }
 
 export function soilQuad(extraInset = 0, z = SOIL_HEIGHT): P3[] {
-  // The soil plane tucks just under the inner wall faces so no green background can show through.
-  const d = T - SOIL_JOIN_OVERLAP + extraInset;
+  // Follow the outward-mitred rear corner and tuck the soil underneath every inner wall.
+  const d = POST - SOIL_JOIN_OVERLAP + extraInset;
+  const rearD = POST - POST_WALL_OVERLAP - SOIL_JOIN_OVERLAP + extraInset;
   return [
-    [d, d, z],
+    [rearD, rearD, z],
     [L - d, d, z],
     [L - d, W - d, z],
     [d, W - d, z],
