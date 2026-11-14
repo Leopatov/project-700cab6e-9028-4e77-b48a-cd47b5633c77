@@ -9,7 +9,7 @@ import {
   PLANKS,
   PLANK_GAP,
   POST,
-  POST_WALL_OVERLAP,
+  REAR_POST_MITER_INSET,
   POST_BRACE_INSET,
   POST_BRACE_Z0,
   POST_BRACE_Z1,
@@ -110,18 +110,22 @@ describe("bed frame geometry", () => {
     expect(POST_BRACE_INSET * 2).toBeLessThan(POST);
   });
 
-  it("joins both rear wall ends on the far post diagonal and shifts them outward", () => {
+  it("moves both visible rear cap mitres outward to one shared point across the far post", () => {
     const back = innerWallQuad("back");
     const left = innerWallQuad("left");
+    const backCap = rimQuad("back");
+    const leftCap = rimQuad("left");
     const backJoin = back[0];
     const leftJoin = left[1];
 
-    expect(POST_WALL_OVERLAP).toBeGreaterThan(0);
-    expect(POST_WALL_OVERLAP).toBeLessThan(POST);
+    expect(REAR_POST_MITER_INSET).toBeGreaterThan(0);
+    expect(REAR_POST_MITER_INSET).toBeLessThan(POST);
     expect(backJoin).toEqual(leftJoin);
-    expect(backJoin?.[0]).toBeCloseTo(POST - POST_WALL_OVERLAP);
-    expect(backJoin?.[1]).toBeCloseTo(POST - POST_WALL_OVERLAP);
-    // The point stays on the far post's outer-to-inner 45-degree diagonal.
+    expect(backJoin).toEqual(backCap[3]);
+    expect(leftJoin).toEqual(leftCap[2]);
+    expect(backJoin?.[0]).toBeCloseTo(POST - REAR_POST_MITER_INSET);
+    expect(backJoin?.[1]).toBeCloseTo(POST - REAR_POST_MITER_INSET);
+    // The common endpoint stays on the far post's outer-to-inner 45-degree diagonal.
     expect(backJoin?.[0]).toBeCloseTo(backJoin?.[1] ?? NaN);
     expect(backJoin?.[0]).toBeLessThan(POST);
     expect(backJoin?.[1]).toBeLessThan(POST);
@@ -168,8 +172,8 @@ describe("bed frame geometry", () => {
     expect(SOIL_JOIN_OVERLAP).toBeLessThan(T);
     const surface = soilQuad();
     expect(surface[0]).toEqual([
-      POST - POST_WALL_OVERLAP - SOIL_JOIN_OVERLAP,
-      POST - POST_WALL_OVERLAP - SOIL_JOIN_OVERLAP,
+      POST - REAR_POST_MITER_INSET - SOIL_JOIN_OVERLAP,
+      POST - REAR_POST_MITER_INSET - SOIL_JOIN_OVERLAP,
       SOIL_HEIGHT,
     ]);
     expect(surface[1]?.[0]).toBeCloseTo(L - T + SOIL_JOIN_OVERLAP);
@@ -184,14 +188,14 @@ describe("bed frame geometry", () => {
     const weedInset = detailInset + WEED_SAFE_INSET;
     const detail = soilQuad(detailInset)[0]!;
     const weeds = soilQuad(weedInset)[0]!;
-    expect(detail[0]).toBeCloseTo(POST - POST_WALL_OVERLAP + SOIL_GAP + DECOR_INSET);
-    expect(detail[1]).toBeCloseTo(POST - POST_WALL_OVERLAP + SOIL_GAP + DECOR_INSET);
+    expect(detail[0]).toBeCloseTo(POST - REAR_POST_MITER_INSET + SOIL_GAP + DECOR_INSET);
+    expect(detail[1]).toBeCloseTo(POST - REAR_POST_MITER_INSET + SOIL_GAP + DECOR_INSET);
     expect(detail[2]).toBe(SOIL_HEIGHT);
     expect(weeds[0]).toBeCloseTo(
-      POST - POST_WALL_OVERLAP + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET,
+      POST - REAR_POST_MITER_INSET + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET,
     );
     expect(weeds[1]).toBeCloseTo(
-      POST - POST_WALL_OVERLAP + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET,
+      POST - REAR_POST_MITER_INSET + SOIL_GAP + DECOR_INSET + WEED_SAFE_INSET,
     );
     expect(weeds[2]).toBe(SOIL_HEIGHT);
   });
@@ -206,11 +210,11 @@ describe("bed frame geometry", () => {
     // Far corner: back cap and left cap share the post's outer-to-inner diagonal.
     expect([xy(back[0]), xy(back[3])]).toEqual([
       [0, 0],
-      [POST, POST],
+      [POST - REAR_POST_MITER_INSET, POST - REAR_POST_MITER_INSET],
     ]);
     expect([xy(left[1]), xy(left[2])]).toEqual([
       [0, 0],
-      [POST, POST],
+      [POST - REAR_POST_MITER_INSET, POST - REAR_POST_MITER_INSET],
     ]);
 
     // Left corner: left cap and front cap share the same 45-degree post diagonal.
@@ -255,13 +259,16 @@ describe("bed frame geometry", () => {
             return next ? sum + p[0] * next[1] - next[0] * p[1] : sum;
           }, 0),
         ) / 2;
-      for (const [outer, inner] of [
+      for (const [pairIndex, [outer, inner]] of [
         [q[0], q[3]],
         [q[1], q[2]],
-      ]) {
+      ].entries()) {
         if (!outer || !inner) throw new Error("Missing mitre endpoint");
-        expect(Math.abs(outer[0] - inner[0])).toBeCloseTo(T);
-        expect(Math.abs(outer[1] - inner[1])).toBeCloseTo(T);
+        const isFarPostJoint =
+          (edge === "back" && pairIndex === 0) || (edge === "left" && pairIndex === 1);
+        const expectedMitreSpan = isFarPostJoint ? POST - REAR_POST_MITER_INSET : POST;
+        expect(Math.abs(outer[0] - inner[0])).toBeCloseTo(expectedMitreSpan);
+        expect(Math.abs(outer[1] - inner[1])).toBeCloseTo(expectedMitreSpan);
         expect(
           EDGES.filter((e) => e !== edge)
             .map((e) => rimQuad(e))
@@ -273,6 +280,8 @@ describe("bed frame geometry", () => {
         ).toHaveLength(1);
       }
     }
-    expect(area).toBeCloseTo(L * W - (L - 2 * T) * (W - 2 * T));
+    const rectangularRimArea = L * W - (L - 2 * T) * (W - 2 * T);
+    const rearJointAreaReduction = ((L + W - 4 * POST) * REAR_POST_MITER_INSET) / 2;
+    expect(area).toBeCloseTo(rectangularRimArea - rearJointAreaReduction);
   });
 });

@@ -8,7 +8,7 @@ export const OX = 306;
 export const OY = 150;
 export const PLANKS = 3; // horizontal boards per visible wall
 export const POST = T; // corner posts must match the rim thickness exactly
-export const POST_WALL_OVERLAP = 0.08; // set both rear wall ends farther out along the far post's diagonal
+export const REAR_POST_MITER_INSET = 0.08; // pull the two rear cap mitres outward along the far post diagonal
 export const POST_RISE = 6; // posts stand slightly above the rim
 export const POST_BRACE_INSET = 0.045; // leave a small timber reveal around each metal plate
 export const POST_BRACE_Z0 = 14;
@@ -41,12 +41,12 @@ export function rimQuad(edge: Edge, z = H): P3[] {
       [0, 0],
       [L, 0],
       [L - POST, POST],
-      [POST, POST],
+      [POST - REAR_POST_MITER_INSET, POST - REAR_POST_MITER_INSET],
     ],
     left: [
       [0, W],
       [0, 0],
-      [POST, POST],
+      [POST - REAR_POST_MITER_INSET, POST - REAR_POST_MITER_INSET],
       [POST, W - POST],
     ],
     side: [
@@ -65,18 +65,13 @@ export function rimQuad(edge: Edge, z = H): P3[] {
   return corners[edge].map(([x, y]) => [x, y, z]);
 }
 
-/** Both rear lining ends meet on one point along the far post's 45-degree diagonal. */
+/** Inner walls reuse the exact miter endpoints of their rim caps, so both rear joints coincide. */
 export function innerWallQuad(edge: Edge): P3[] {
   const q = rimQuad(edge);
   const a = q[3];
   const b = q[2];
   if (!a || !b) return [];
-  // Move the two rear edges outward by the same amount in both axes. They now
-  // meet at one shared point on the post diagonal instead of stopping at offset points.
-  const rearJoint: P3 = [POST - POST_WALL_OVERLAP, POST - POST_WALL_OVERLAP, H];
-  const start: P3 = edge === "back" ? rearJoint : a;
-  const end: P3 = edge === "left" ? rearJoint : b;
-  return [start, end, [end[0], end[1], FLOOR_HEIGHT], [start[0], start[1], FLOOR_HEIGHT]];
+  return [a, b, [b[0], b[1], FLOOR_HEIGHT], [a[0], a[1], FLOOR_HEIGHT]];
 }
 
 export type PostBraceFace = "front" | "side";
@@ -113,9 +108,9 @@ export function postBraceRivetPoints(x: number, y: number, face: PostBraceFace):
 }
 
 export function soilQuad(extraInset = 0, z = SOIL_HEIGHT): P3[] {
-  // Follow the outward-mitred rear corner and tuck the soil underneath every inner wall.
+  // Keep the soil tucked just inside the shortened rear miter and under every inner wall.
   const d = POST - SOIL_JOIN_OVERLAP + extraInset;
-  const rearD = POST - POST_WALL_OVERLAP - SOIL_JOIN_OVERLAP + extraInset;
+  const rearD = POST - REAR_POST_MITER_INSET - SOIL_JOIN_OVERLAP + extraInset;
   return [
     [rearD, rearD, z],
     [L - d, d, z],
