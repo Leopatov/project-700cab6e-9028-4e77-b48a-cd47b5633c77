@@ -1,4 +1,10 @@
-import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { moistureBand, stageIndex, isGrowing, type GameState } from "@/game/logic";
 import type { Fx } from "@/game/store";
 import { Plant, Radish as RadishIcon, Carrot } from "./Plant";
@@ -104,6 +110,13 @@ export function GardenScene({
     else watering.onShort();
   };
 
+  // Keyboard activation is the accessible equivalent of a completed drag gesture.
+  const onWaterKeyDown = (e: ReactKeyboardEvent<SVGPolygonElement>) => {
+    if (!watering || stroke.current || e.repeat || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault();
+    watering.onStroke();
+  };
+
   const Radish = state.crop === "carrot" ? Carrot : RadishIcon;
   const band = moistureBand(state.moisture, state.crop);
   const idx = stageIndex(state.stage);
@@ -157,8 +170,12 @@ export function GardenScene({
       ref={svgRef}
       viewBox="-85 -155 970 825"
       className="h-auto w-full"
-      role="img"
-      aria-label={`Ферма: домик, сарай, загон с овцами, пруд с мостиком, сад и три грядки. Основная культура — ${state.crop === "carrot" ? "морковь" : "редис"}. Стадия: ${state.stage}`}
+      role={watering ? "group" : "img"}
+      aria-label={
+        watering
+          ? "Игровая сцена. Для полива проведите по грядке или сфокусируйте её и нажмите Enter или Пробел."
+          : `Ферма: домик, сарай, загон с овцами, пруд с мостиком, сад и три грядки. Основная культура — ${state.crop === "carrot" ? "морковь" : "редис"}. Стадия: ${state.stage}`
+      }
     >
       <title>Ферма на ладони — изометрический сад</title>
       <defs>
@@ -694,6 +711,10 @@ export function GardenScene({
           <polygon
             points={soilPoly}
             className="water-zone"
+            role="button"
+            tabIndex={0}
+            aria-label="Полить грядку"
+            onKeyDown={onWaterKeyDown}
             fill="#8EC5E8"
             fillOpacity={0.12}
             stroke="#8EC5E8"
