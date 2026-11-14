@@ -1,9 +1,9 @@
+import { readFileSync } from "node:fs";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { GameState } from "@/game/logic";
 import { GardenScene } from "./GardenScene";
-import styles from "../../styles.css?raw";
 
 const baseState: GameState = {
   version: 1,
@@ -142,6 +142,7 @@ describe("GardenScene soil clipping", () => {
 });
 
 describe("reduced-motion action feedback", () => {
+  const styles = readFileSync("src/styles.css", "utf8");
   const reducedMotion = styles.split("@media (prefers-reduced-motion: reduce) {").at(-1) ?? "";
 
   it("keeps one-shot action feedback visible without animating it", () => {
