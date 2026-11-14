@@ -162,7 +162,8 @@ function Farm() {
               className="rise-in flex items-center justify-between gap-3 rounded-xl bg-sky-soft px-4 py-3 text-sm"
             >
               <span>
-                <b>Проведите по грядке</b> или сфокусируйте её и нажмите Enter / Пробел — {WATER_METHODS[method].name.toLowerCase()}, {liters} л.
+                <b>Проведите по грядке</b> или сфокусируйте её и нажмите Enter / Пробел —{" "}
+                {WATER_METHODS[method].name.toLowerCase()}, {liters} л.
               </span>
               <button
                 onClick={() => setWateringOn(false)}
