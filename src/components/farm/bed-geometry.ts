@@ -73,11 +73,7 @@ export function innerWallQuad(edge: Edge): P3[] {
   if (!a || !b) return [];
   // Move the two rear edges outward by the same amount in both axes. They now
   // meet at one shared point on the post diagonal instead of stopping at offset points.
-  const rearJoint: P3 = [
-    POST - POST_WALL_OVERLAP,
-    POST - POST_WALL_OVERLAP,
-    H,
-  ];
+  const rearJoint: P3 = [POST - POST_WALL_OVERLAP, POST - POST_WALL_OVERLAP, H];
   const start: P3 = edge === "back" ? rearJoint : a;
   const end: P3 = edge === "left" ? rearJoint : b;
   return [start, end, [end[0], end[1], FLOOR_HEIGHT], [start[0], start[1], FLOOR_HEIGHT]];
