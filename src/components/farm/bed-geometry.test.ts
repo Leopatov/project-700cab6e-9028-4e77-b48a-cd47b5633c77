@@ -193,8 +193,7 @@ describe("bed frame geometry", () => {
     const left = rimQuad("left");
     const side = rimQuad("side");
     const front = rimQuad("front");
-    const xy = (point: (typeof back)[number] | undefined) =>
-      point ? [point[0], point[1]] : null;
+    const xy = (point: (typeof back)[number] | undefined) => (point ? [point[0], point[1]] : null);
 
     // Far corner: back cap and left cap share the post's outer-to-inner diagonal.
     expect([xy(back[0]), xy(back[3])]).toEqual([
