@@ -14,7 +14,10 @@ import {
   iso,
   plankBands,
   plankQuad,
+  postBraceQuad,
+  postBraceRivetPoints,
   pts,
+  type PostBraceFace,
   type Wall,
 } from "./bed-geometry";
 
@@ -98,6 +101,60 @@ function Board({ wall, i, z0, z1 }: { wall: Wall; i: number; z0: number; z1: num
 
 type PostFace = "back" | "left" | "front" | "side";
 
+const METAL = {
+  face: "#625B50",
+  edge: "#39352F",
+  highlight: "#C8B99B",
+  rivet: "#C0B18F",
+  rivetShade: "#3F3931",
+};
+
+function PostBrace({ x, y, face }: { x: number; y: number; face: PostBraceFace }) {
+  const quad = postBraceQuad(x, y, face);
+  const rivets = postBraceRivetPoints(x, y, face);
+  return (
+    <g data-post-brace-face={face}>
+      <polygon
+        data-post-brace
+        points={pts(quad)}
+        fill={METAL.face}
+        stroke={METAL.edge}
+        strokeWidth={0.8}
+        strokeLinejoin="round"
+      />
+      <polyline
+        points={pts([quad[0]!, quad[1]!])}
+        fill="none"
+        stroke={METAL.highlight}
+        strokeWidth={0.9}
+        opacity={0.8}
+      />
+      {rivets.map(([wx, wy, wz], index) => {
+        const [cx, cy] = iso(wx, wy, wz ?? 0);
+        return (
+          <g key={index} data-brace-rivet>
+            <circle cx={cx} cy={cy + 0.6} r={1.7} fill={METAL.rivetShade} opacity={0.55} />
+            <circle
+              cx={cx}
+              cy={cy}
+              r={1.35}
+              fill={METAL.rivet}
+              stroke={METAL.edge}
+              strokeWidth={0.45}
+            />
+            <path
+              d={`M${cx - 0.55} ${cy + 0.35} L${cx + 0.45} ${cy - 0.4}`}
+              stroke={METAL.rivetShade}
+              strokeWidth={0.5}
+              strokeLinecap="round"
+            />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 function Post({ x, y, faces }: { x: number; y: number; faces: readonly PostFace[] }) {
   const top = H + POST_RISE;
   const x0 = x - POST;
@@ -173,6 +230,11 @@ function Post({ x, y, faces }: { x: number; y: number; faces: readonly PostFace[
         strokeWidth={0.7}
         opacity={0.55}
       />
+      {(["front", "side"] as const)
+        .filter((face) => faces.includes(face))
+        .map((face) => (
+          <PostBrace key={face} x={x} y={y} face={face} />
+        ))}
     </g>
   );
 }
