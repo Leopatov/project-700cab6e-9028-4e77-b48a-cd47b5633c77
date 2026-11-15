@@ -15,6 +15,7 @@ import {
 import { AppShell, Modal } from "@/components/farm/AppShell";
 import { GardenScene, type WateringMode } from "@/components/farm/GardenScene";
 import { WaterMethodPicker } from "@/components/farm/WaterMethodPicker";
+import { CropGuide } from "@/components/farm/CropGuide";
 import { useGame } from "@/game/store";
 import {
   canDo,
@@ -234,7 +235,7 @@ function Farm() {
                   </button>
                 ))}
               </div>
-              <p className="mt-1.5 text-xs text-muted-foreground">{CROPS[state.crop].care}</p>
+              <CropGuide crop={state.crop} />
             </div>
             <Meter
               label="Рост"

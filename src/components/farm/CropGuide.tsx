@@ -1,0 +1,43 @@
+import { CROPS, type CropId } from "@/game/logic";
+
+const REAL_GROWTH_TIME: Record<CropId, string> = {
+  radish: "~3–5 недель",
+  carrot: "~2–4 месяца",
+};
+
+export function CropGuide({ crop }: { crop: CropId }) {
+  const info = CROPS[crop];
+  const gameDays = Object.values(info.stageDays).reduce((total, days) => total + (days ?? 0), 0);
+
+  return (
+    <section
+      aria-labelledby={`crop-guide-${crop}`}
+      className="rounded-xl border border-leaf/25 bg-leaf-soft/45 p-3"
+    >
+      <h3 id={`crop-guide-${crop}`} className="text-sm font-semibold text-primary">
+        Перед посевом
+      </h3>
+      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{info.care}</p>
+      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
+        <div className="min-w-0">
+          <dt className="text-xs text-muted-foreground">Цикл в игре</dt>
+          <dd className="text-sm font-semibold">~{gameDays} игровых дней</dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="text-xs text-muted-foreground">В реальности</dt>
+          <dd className="text-sm font-semibold">{REAL_GROWTH_TIME[crop]}</dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="text-xs text-muted-foreground">Комфортная влажность</dt>
+          <dd className="text-sm font-semibold">
+            {info.bands.low}–{info.bands.good}%
+          </dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="text-xs text-muted-foreground">Штраф от сорняков</dt>
+          <dd className="text-sm font-semibold">−{info.weedPenalty} здоровья/день</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
