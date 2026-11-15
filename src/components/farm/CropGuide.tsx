@@ -7,10 +7,7 @@ const REAL_GROWTH_TIME: Record<CropId, string> = {
 
 export function CropGuide({ crop }: { crop: CropId }) {
   const info = CROPS[crop];
-  const gameDays = Object.values(info.stageDays).reduce(
-    (total, days) => total + (days ?? 0),
-    0,
-  );
+  const gameDays = Object.values(info.stageDays).reduce((total, days) => total + (days ?? 0), 0);
 
   return (
     <section
