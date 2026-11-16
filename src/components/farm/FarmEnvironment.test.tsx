@@ -68,7 +68,9 @@ describe("FarmEnvironment", () => {
       expect(tree.querySelectorAll("[data-foliage-mass]").length).toBeGreaterThanOrEqual(4);
     });
 
-    const fruitBearingTrees = trees.filter((tree) => tree.querySelectorAll("[data-fruit]").length > 0);
+    const fruitBearingTrees = trees.filter(
+      (tree) => tree.querySelectorAll("[data-fruit]").length > 0,
+    );
     expect(fruitBearingTrees).toHaveLength(4);
     fruitBearingTrees.forEach((tree) => {
       expect(tree.querySelectorAll("[data-fruit]")).toHaveLength(4);
