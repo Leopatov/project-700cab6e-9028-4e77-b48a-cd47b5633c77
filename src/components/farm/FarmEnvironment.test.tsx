@@ -53,6 +53,7 @@ describe("FarmEnvironment", () => {
     expect(styles).toContain("animation: pond-ripple 5.2s ease-in-out infinite;");
     expect(reducedMotion).toMatch(/\.pond-ripple\s*\{[^}]*animation:\s*none !important;[^}]*\}/s);
   });
+
   it("renders layered tree canopies and preserves the existing fruit markers", () => {
     const { container } = render(
       <svg>
@@ -73,5 +74,4 @@ describe("FarmEnvironment", () => {
       expect(tree.querySelectorAll("[data-fruit]")).toHaveLength(4);
     });
   });
-
 });
