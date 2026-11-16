@@ -55,13 +55,13 @@ function Tree({
       {/* Upper crown catches the light and sits slightly behind the side masses. */}
       <path
         data-foliage-mass
-        d="M-28 -86 C-36 -99 -26 -115 -11 -117 C-4 -127 15 -128 26 -116 C39 -103 31 -86 17 -80 C1 -73 -18 -74 -28 -86Z"
+        d="M-28 -86 C-36 -99 -26 -115 -11 -117 C-4 -126 15 -127 26 -116 C39 -103 31 -86 17 -80 C1 -73 -18 -74 -28 -86Z"
         fill={c.leaf}
       />
       {/* Right crown overlaps the centre to give the tree a rounded, asymmetric silhouette. */}
       <path
         data-foliage-mass
-        d="M-4 -66 C1 -79 12 -88 25 -84 C30 -99 45 -102 55 -90 C67 -76 59 -59 43 -51 C27 -44 7 -51 -4 -66Z"
+        d="M-4 -66 C1 -79 12 -88 25 -84 C30 -99 45 -102 55 -90 C65 -76 59 -59 43 -51 C27 -44 7 -51 -4 -66Z"
         fill={c.leaf}
       />
       <path
