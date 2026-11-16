@@ -53,4 +53,27 @@ describe("FarmEnvironment", () => {
     expect(styles).toContain("animation: pond-ripple 5.2s ease-in-out infinite;");
     expect(reducedMotion).toMatch(/\.pond-ripple\s*\{[^}]*animation:\s*none !important;[^}]*\}/s);
   });
+
+  it("renders layered tree canopies and preserves the existing fruit markers", () => {
+    const { container } = render(
+      <svg>
+        <FarmEnvironment layer="background" />
+        <FarmEnvironment layer="foreground" />
+      </svg>,
+    );
+
+    const trees = Array.from(container.querySelectorAll('[data-scenery="tree"]'));
+    expect(trees).toHaveLength(5);
+    trees.forEach((tree) => {
+      expect(tree.querySelectorAll("[data-foliage-mass]").length).toBeGreaterThanOrEqual(4);
+    });
+
+    const fruitBearingTrees = trees.filter(
+      (tree) => tree.querySelectorAll("[data-fruit]").length > 0,
+    );
+    expect(fruitBearingTrees).toHaveLength(4);
+    fruitBearingTrees.forEach((tree) => {
+      expect(tree.querySelectorAll("[data-fruit]")).toHaveLength(4);
+    });
+  });
 });
