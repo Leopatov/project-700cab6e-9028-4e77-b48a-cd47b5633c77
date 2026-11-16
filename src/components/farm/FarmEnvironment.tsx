@@ -75,7 +75,11 @@ function Tree({
         <path d="M-38 -91 C-34 -104 -20 -111 -7 -106" strokeWidth={7} opacity={0.48} />
         <path d="M6 -116 C17 -123 29 -115 30 -104" strokeWidth={5} opacity={0.42} />
         <path d="M30 -79 C39 -87 50 -82 52 -73" strokeWidth={4} opacity={0.34} />
-        <path d="M-26 -72 Q-19 -80 -11 -82 M17 -68 Q25 -75 34 -76" strokeWidth={1.6} opacity={0.42} />
+        <path
+          d="M-26 -72 Q-19 -80 -11 -82 M17 -68 Q25 -75 34 -76"
+          strokeWidth={1.6}
+          opacity={0.42}
+        />
       </g>
       {fruit &&
         (
