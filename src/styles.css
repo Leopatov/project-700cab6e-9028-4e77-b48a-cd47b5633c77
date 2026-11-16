@@ -244,6 +244,17 @@
     transform: rotate(1.6deg);
   }
 }
+@keyframes pond-ripple {
+  0%,
+  100% {
+    opacity: 0.48;
+    transform: scaleX(0.94) translateY(0);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scaleX(1.06) translateY(-1.25px);
+  }
+}
 @keyframes rise-in {
   from {
     transform: translateY(6px);
@@ -286,6 +297,11 @@
   transform-box: fill-box;
   transform-origin: center bottom;
 }
+.pond-ripple {
+  animation: pond-ripple 5.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
 .weeds-layer {
   transition:
     opacity 0.6s ease,
@@ -326,6 +342,11 @@
   }
   .weeds-layer {
     transition: none;
+  }
+  .pond-ripple {
+    animation: none !important;
+    opacity: 0.72;
+    transform: none;
   }
 }
 

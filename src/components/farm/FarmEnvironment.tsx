@@ -291,14 +291,21 @@ function Pond() {
         d="M-57 -15 C-67 -37 -37 -45 -13 -36 C24 -54 65 -29 61 -10 C77 15 33 33 7 25 C-27 35 -68 13 -57 -15Z"
         fill={c.water}
       />
-      <path
-        className="pond-ripple"
-        d="M-41 -22 Q-24 -28 -9 -21 M23 14 Q40 9 52 15 M-37 12 Q-21 17 -9 13"
-        stroke={c.waterLight}
-        strokeWidth={3}
-        fill="none"
-        strokeLinecap="round"
-      />
+      {["M-41 -22 Q-24 -28 -9 -21", "M23 14 Q40 9 52 15", "M-37 12 Q-21 17 -9 13"].map(
+        (d, index) => (
+          <path
+            key={d}
+            className="pond-ripple"
+            data-ripple-index={index}
+            d={d}
+            stroke={c.waterLight}
+            strokeWidth={3}
+            fill="none"
+            strokeLinecap="round"
+            style={{ animationDelay: `${index * 1.2}s` }}
+          />
+        ),
+      )}
       {[
         [-44, 27],
         [45, -31],
