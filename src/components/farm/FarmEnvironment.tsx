@@ -36,23 +36,47 @@ function Tree({
   fruit?: boolean;
 }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    <g data-scenery="tree" transform={`translate(${x} ${y}) scale(${scale})`}>
       <ellipse cy={10} rx={48} ry={15} fill={c.shadow} opacity={0.18} />
       <path d="M-7 5 L-5 -58 L8 -60 L7 5 Z" fill={c.woodDark} />
       <path d="M0 -28 L-20 -48 M2 -38 L22 -64" stroke={c.wood} strokeWidth={7} fill="none" />
+      {/* Deep underside keeps the canopy connected while the smaller masses add volume. */}
       <path
+        data-foliage-mass
         d="M-43 -45 C-64 -65 -44 -94 -27 -95 C-25 -124 18 -127 31 -103 C63 -100 65 -60 39 -48 C24 -29 -25 -28 -43 -45Z"
         fill={c.leafDark}
       />
-      <ellipse cx={-15} cy={-84} rx={33} ry={30} fill={c.leaf} />
-      <ellipse cx={22} cy={-78} rx={28} ry={26} fill={c.leaf} />
+      {/* Left crown: an irregular overlapping mass, not a single flat circle. */}
       <path
-        d="M-36 -86 C-39 -107 -5 -115 9 -99"
-        fill="none"
-        stroke={c.leafLight}
-        strokeWidth={12}
-        strokeLinecap="round"
+        data-foliage-mass
+        d="M-43 -56 C-57 -62 -62 -76 -54 -88 C-48 -99 -35 -101 -25 -93 C-22 -108 -8 -114 5 -107 C17 -100 17 -86 8 -76 C-3 -63 -28 -48 -43 -56Z"
+        fill={c.leaf}
       />
+      {/* Upper crown catches the light and sits slightly behind the side masses. */}
+      <path
+        data-foliage-mass
+        d="M-28 -86 C-36 -99 -26 -115 -11 -117 C-4 -127 15 -128 26 -116 C39 -103 31 -86 17 -80 C1 -73 -18 -74 -28 -86Z"
+        fill={c.leaf}
+      />
+      {/* Right crown overlaps the centre to give the tree a rounded, asymmetric silhouette. */}
+      <path
+        data-foliage-mass
+        d="M-4 -66 C1 -79 12 -88 25 -84 C30 -99 45 -102 55 -90 C67 -76 59 -59 43 -51 C27 -44 7 -51 -4 -66Z"
+        fill={c.leaf}
+      />
+      <path
+        data-foliage-mass
+        d="M-22 -73 C-14 -88 1 -95 15 -89 C29 -84 31 -68 18 -59 C4 -50 -14 -57 -22 -73Z"
+        fill={c.leafDark}
+        opacity={0.32}
+      />
+      {/* Restrained canopy highlights follow the curved leaf masses. */}
+      <g fill="none" stroke={c.leafLight} strokeLinecap="round">
+        <path d="M-38 -91 C-34 -104 -20 -111 -7 -106" strokeWidth={7} opacity={0.48} />
+        <path d="M6 -116 C17 -123 29 -115 30 -104" strokeWidth={5} opacity={0.42} />
+        <path d="M30 -79 C39 -87 50 -82 52 -73" strokeWidth={4} opacity={0.34} />
+        <path d="M-26 -72 Q-19 -80 -11 -82 M17 -68 Q25 -75 34 -76" strokeWidth={1.6} opacity={0.42} />
+      </g>
       {fruit &&
         (
           [
@@ -62,7 +86,7 @@ function Tree({
             [-2, -49],
           ] as [number, number][]
         ).map(([fx, fy], i) => (
-          <g key={i}>
+          <g key={i} data-fruit>
             <circle cx={fx} cy={fy} r={6} fill={c.fruit} />
             <path d={`M${fx} ${fy - 5} l2 -4`} stroke={c.woodDark} strokeWidth={2} />
           </g>
