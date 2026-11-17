@@ -245,6 +245,15 @@ function Pen() {
   return (
     <g data-scenery="animal-pen" transform="translate(722 267)">
       <polygon
+        data-scenery-shadow="animal-pen"
+        points="-66,-19 13,-58 113,-10 33,35"
+        transform="translate(3 8)"
+        fill={c.shadow}
+        opacity={0.18}
+        filter="url(#farm-environment-contact-shadow)"
+      />
+      <polygon
+        data-scenery-surface="animal-pen-ground"
         points="-66,-19 13,-58 113,-10 33,35"
         fill={c.grassLight}
         stroke={c.grass}
@@ -306,6 +315,15 @@ function Pond() {
   return (
     <g data-scenery="pond" transform="translate(18 391)">
       <path
+        data-scenery-shadow="pond-bank"
+        d="M-70 -11 C-96 -43 -58 -74 -17 -60 C15 -77 82 -48 84 -13 C105 17 63 56 22 45 C-27 65 -91 29 -70 -11Z"
+        transform="translate(3 7)"
+        fill={c.shadow}
+        opacity={0.16}
+        filter="url(#farm-environment-contact-shadow)"
+      />
+      <path
+        data-scenery-surface="pond-bank"
         d="M-70 -11 C-96 -43 -58 -74 -17 -60 C15 -77 82 -48 84 -13 C105 17 63 56 22 45 C-27 65 -91 29 -70 -11Z"
         fill={c.grassLight}
       />
@@ -346,7 +364,19 @@ function Pond() {
       ))}
       <g data-scenery="bridge" transform="translate(-6 -7)">
         {/* All edges and joints use the same arch, translated across the deck. */}
-        <path d="M-62 5 Q-13 -28 54 -14 L68 -7 L68 5 Q19 -9 -48 24 L-62 17Z" fill={c.woodDark} />
+        <path
+          data-scenery-shadow="bridge-deck"
+          d="M-62 5 Q-13 -28 54 -14 L68 -7 L68 5 Q19 -9 -48 24 L-62 17Z"
+          transform="translate(0 4)"
+          fill={c.shadow}
+          opacity={0.22}
+          filter="url(#farm-environment-contact-shadow)"
+        />
+        <path
+          data-scenery-surface="bridge-underdeck"
+          d="M-62 5 Q-13 -28 54 -14 L68 -7 L68 5 Q19 -9 -48 24 L-62 17Z"
+          fill={c.woodDark}
+        />
         <path d="M-48 12 Q1 -21 68 -7 L68 5 Q1 -9 -48 24Z" fill={c.wood} />
         <path d="M-62 5 Q-13 -28 54 -14 L68 -7 Q1 -21 -48 12Z" fill={c.woodLight} />
         {Array.from({ length: 9 }, (_, i) => (
@@ -443,6 +473,11 @@ export function FarmEnvironment({ layer }: { layer: "background" | "foreground" 
     );
   return (
     <g aria-hidden="true" pointerEvents="none">
+      <defs>
+        <filter id="farm-environment-contact-shadow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.5" />
+        </filter>
+      </defs>
       <path
         data-scenery="winding-path"
         d="M161 95 C110 144 168 178 151 218 S75 270 103 316 S187 425 275 444 S460 461 649 409 S777 373 822 349 M105 324 C72 346 34 369 -42 399 M274 444 C252 499 382 499 375 545 S381 620 420 666 M624 63 C680 111 706 164 739 220"
