@@ -76,4 +76,58 @@ describe("FarmEnvironment", () => {
       expect(tree.querySelectorAll("[data-fruit]")).toHaveLength(4);
     });
   });
+
+  it("grounds the animal pen, pond bank, and bridge with soft contact shadows", () => {
+    const { container } = render(
+      <svg>
+        <FarmEnvironment layer="background" />
+      </svg>,
+    );
+
+    const filter = container.querySelector("#farm-environment-contact-shadow");
+    expect(filter?.querySelector("feGaussianBlur")?.getAttribute("stdDeviation")).toBe("3.5");
+
+    const cases = [
+      {
+        owner: '[data-scenery="animal-pen"]',
+        shadow: '[data-scenery-shadow="animal-pen"]',
+        surface: '[data-scenery-surface="animal-pen-ground"]',
+        offset: "translate(3 8)",
+      },
+      {
+        owner: '[data-scenery="pond"]',
+        shadow: '[data-scenery-shadow="pond-bank"]',
+        surface: '[data-scenery-surface="pond-bank"]',
+        offset: "translate(3 7)",
+      },
+      {
+        owner: '[data-scenery="bridge"]',
+        shadow: '[data-scenery-shadow="bridge-deck"]',
+        surface: '[data-scenery-surface="bridge-underdeck"]',
+        offset: "translate(0 4)",
+      },
+    ];
+
+    cases.forEach((testCase) => {
+      const {
+        owner: ownerSelector,
+        shadow: shadowSelector,
+        surface: surfaceSelector,
+        offset,
+      } = testCase;
+      const owner = container.querySelector(ownerSelector);
+      const shadow = owner?.querySelector(shadowSelector);
+      const surface = owner?.querySelector(surfaceSelector);
+
+      expect(shadow).not.toBeNull();
+      expect(surface).not.toBeNull();
+      expect(owner?.firstElementChild).toBe(shadow);
+      expect(shadow?.nextElementSibling).toBe(surface);
+      expect(shadow?.getAttribute("fill")).toBe("var(--farm-shadow)");
+      expect(shadow?.getAttribute("filter")).toBe("url(#farm-environment-contact-shadow)");
+      expect(shadow?.getAttribute("transform")).toBe(offset);
+      expect(Number(shadow?.getAttribute("opacity"))).toBeGreaterThan(0);
+      expect(Number(shadow?.getAttribute("opacity"))).toBeLessThanOrEqual(0.22);
+    });
+  });
 });
