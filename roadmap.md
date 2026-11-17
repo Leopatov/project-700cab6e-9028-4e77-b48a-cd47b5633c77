@@ -1,5 +1,5 @@
 # Scene improvement
-- [x] Add soft lower-right contact shadows beneath the animal pen, pond bank and bridge; preserve scene layering and static motion behavior.
+- [ ] Add soft lower-right contact shadows beneath the animal pen, pond bank and bridge; preserve scene layering and static motion behavior.
 - [x] Complete four-corner frame, mitred caps, continuous inner lining and inset soil; verify tests and desktop/mobile corners.
 - [x] Expand the SVG environment without modifying game mechanics.
 - [x] Check tests, lint, automatic build output, and desktop/mobile preview with cultivation actions.
