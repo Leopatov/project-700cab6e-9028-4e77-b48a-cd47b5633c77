@@ -109,7 +109,12 @@ describe("FarmEnvironment", () => {
     ];
 
     cases.forEach((testCase) => {
-      const { owner: ownerSelector, shadow: shadowSelector, surface: surfaceSelector, offset } = testCase;
+      const {
+        owner: ownerSelector,
+        shadow: shadowSelector,
+        surface: surfaceSelector,
+        offset,
+      } = testCase;
       const owner = container.querySelector(ownerSelector);
       const shadow = owner?.querySelector(shadowSelector);
       const surface = owner?.querySelector(surfaceSelector);
