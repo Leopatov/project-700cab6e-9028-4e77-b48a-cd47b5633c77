@@ -86,14 +86,14 @@ describe("FarmEnvironment", () => {
       </svg>,
     );
 
-    expect(
-      container.querySelector('[data-scenery="tree"] [data-foliage-mass]')?.getAttribute("fill"),
-    ).toBe("url(#farm-canopy-volume)");
+    const gradient = container.querySelector("#farm-canopy-volume");
     expect(gradient?.querySelectorAll("stop")).toHaveLength(4);
     expect(gradient?.querySelector("stop")?.getAttribute("stop-color")).toBe(
       "var(--farm-leaf-light)",
     );
-    expect(container.querySelector('[data-scenery="tree"] [data-foliage-mass]')?.getAttribute("fill")).toBe("url(#farm-canopy-volume)");
+    expect(
+      container.querySelector('[data-scenery="tree"] [data-foliage-mass]')?.getAttribute("fill"),
+    ).toBe("url(#farm-canopy-volume)");
   });
 
   it("grounds the animal pen, pond bank, and bridge with soft contact shadows", () => {
