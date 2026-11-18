@@ -66,6 +66,8 @@ describe("FarmEnvironment", () => {
     expect(trees).toHaveLength(5);
     trees.forEach((tree) => {
       expect(tree.querySelectorAll("[data-foliage-mass]").length).toBeGreaterThanOrEqual(4);
+      expect(tree.querySelectorAll("[data-foliage-cluster]")).toHaveLength(8);
+      expect(tree.querySelectorAll("[data-foliage-detail] path").length).toBeGreaterThanOrEqual(5);
     });
 
     const fruitBearingTrees = trees.filter(
@@ -75,6 +77,23 @@ describe("FarmEnvironment", () => {
     fruitBearingTrees.forEach((tree) => {
       expect(tree.querySelectorAll("[data-fruit]")).toHaveLength(4);
     });
+  });
+
+  it("uses a shared directional gradient to give tree canopies consistent volume", () => {
+    const { container } = render(
+      <svg>
+        <FarmEnvironment layer="background" />
+      </svg>,
+    );
+
+    const gradient = container.querySelector("#farm-canopy-volume");
+    expect(gradient?.querySelectorAll("stop")).toHaveLength(4);
+    expect(gradient?.querySelector("stop")?.getAttribute("stop-color")).toBe(
+      "var(--farm-leaf-light)",
+    );
+    expect(
+      container.querySelector('[data-scenery="tree"] [data-foliage-mass]')?.getAttribute("fill"),
+    ).toBe("url(#farm-canopy-volume)");
   });
 
   it("grounds the animal pen, pond bank, and bridge with soft contact shadows", () => {

@@ -17,6 +17,7 @@
 - [ ] Verify that the screenshot corresponds to the current main revision in the live preview.
 - [ ] Review contact-shadow visibility and overlap at desktop and mobile widths.
 - [ ] Improve the visual grounding and depth consistency of trees, buildings, animals and small scenery details while preserving the existing palette and isometric camera.
+- [ ] Review the refined tree canopy silhouette, eight overlapping foliage clusters and leaf-spray details in the live preview at desktop and mobile widths; confirm the result stays soft and natural.
 - [ ] Clarify the role of the two lower decorative beds relative to the active central bed.
 - [ ] Reassess the central bed's interaction affordances: individual planting cells should read as actionable rather than only decorative.
 - [ ] Run visual regression checks after the first scene change; do not mark visual acceptance complete from code tests alone.
