@@ -44,7 +44,7 @@ function Tree({
       <path
         data-foliage-mass
         d="M-43 -45 C-64 -65 -44 -94 -27 -95 C-25 -124 18 -127 31 -103 C63 -100 65 -60 39 -48 C24 -29 -25 -28 -43 -45Z"
-        fill={c.leafDark}
+        fill="url(#farm-canopy-volume)"
       />
       {/* Left crown: an irregular overlapping mass, not a single flat circle. */}
       <path
@@ -474,6 +474,11 @@ export function FarmEnvironment({ layer }: { layer: "background" | "foreground" 
   return (
     <g aria-hidden="true" pointerEvents="none">
       <defs>
+        <linearGradient id="farm-canopy-volume" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="var(--farm-leaf-light)" />
+          <stop offset="48%" stopColor="var(--farm-leaf)" />
+          <stop offset="100%" stopColor="var(--farm-leaf-dark)" />
+        </linearGradient>
         <filter id="farm-environment-contact-shadow" x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation="3.5" />
         </filter>
