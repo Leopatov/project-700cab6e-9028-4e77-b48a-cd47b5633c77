@@ -44,36 +44,25 @@ function Tree({
       <path
         data-foliage-mass
         d="M-43 -45 C-64 -65 -44 -94 -27 -95 C-25 -124 18 -127 31 -103 C63 -100 65 -60 39 -48 C24 -29 -25 -28 -43 -45Z"
-        fill="url(#farm-canopy-volume)"
+        fill={c.leafDark}
       />
-      {/* Small overlapping lobes break the canopy outline into natural leaf clusters. */}
-      <g data-foliage-clusters fill="url(#farm-canopy-volume)">
-        <circle data-foliage-cluster cx="-51" cy="-70" r="15" />
-        <circle data-foliage-cluster cx="-39" cy="-96" r="14" />
-        <circle data-foliage-cluster cx="-14" cy="-119" r="13" />
-        <circle data-foliage-cluster cx="14" cy="-119" r="14" />
-        <circle data-foliage-cluster cx="43" cy="-96" r="15" />
-        <circle data-foliage-cluster cx="57" cy="-72" r="13" />
-        <circle data-foliage-cluster cx="34" cy="-49" r="14" />
-        <circle data-foliage-cluster cx="-26" cy="-48" r="13" />
-      </g>
       {/* Left crown: an irregular overlapping mass, not a single flat circle. */}
       <path
         data-foliage-mass
         d="M-43 -56 C-57 -62 -62 -76 -54 -88 C-48 -99 -35 -101 -25 -93 C-22 -108 -8 -114 5 -107 C17 -100 17 -86 8 -76 C-3 -63 -28 -48 -43 -56Z"
-        fill="url(#farm-canopy-volume)"
+        fill={c.leaf}
       />
       {/* Upper crown catches the light and sits slightly behind the side masses. */}
       <path
         data-foliage-mass
         d="M-28 -86 C-36 -99 -26 -115 -11 -117 C-4 -126 15 -127 26 -116 C39 -103 31 -86 17 -80 C1 -73 -18 -74 -28 -86Z"
-        fill="url(#farm-canopy-volume)"
+        fill={c.leaf}
       />
       {/* Right crown overlaps the centre to give the tree a rounded, asymmetric silhouette. */}
       <path
         data-foliage-mass
         d="M-4 -66 C1 -79 12 -88 25 -84 C30 -99 45 -102 55 -90 C65 -76 59 -59 43 -51 C27 -44 7 -51 -4 -66Z"
-        fill="url(#farm-canopy-volume)"
+        fill={c.leaf}
       />
       <path
         data-foliage-mass
@@ -81,21 +70,6 @@ function Tree({
         fill={c.leafDark}
         opacity={0.32}
       />
-      {/* Tiny leaf sprays add readable texture without turning the canopy noisy. */}
-      <g
-        data-foliage-detail
-        fill="none"
-        stroke={c.leafLight}
-        strokeWidth={2.4}
-        strokeLinecap="round"
-        opacity={0.72}
-      >
-        <path d="M-34 -79 q-8 -9 -13 -7 m13 7 q-1 -12 5 -16" />
-        <path d="M-4 -104 q-7 -8 -13 -6 m13 6 q1 -10 8 -13" />
-        <path d="M29 -91 q7 -9 14 -7 m-14 7 q1 -10 -5 -14" />
-        <path d="M37 -64 q8 -6 14 -3 m-14 3 q-1 -8 -7 -10" />
-        <path d="M-17 -61 q-7 -6 -13 -3" />
-      </g>
       {/* Restrained canopy highlights follow the curved leaf masses. */}
       <g fill="none" stroke={c.leafLight} strokeLinecap="round">
         <path d="M-38 -91 C-34 -104 -20 -111 -7 -106" strokeWidth={7} opacity={0.48} />
@@ -500,12 +474,6 @@ export function FarmEnvironment({ layer }: { layer: "background" | "foreground" 
   return (
     <g aria-hidden="true" pointerEvents="none">
       <defs>
-        <linearGradient id="farm-canopy-volume" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="var(--farm-leaf-light)" />
-          <stop offset="38%" stopColor="var(--farm-leaf)" />
-          <stop offset="76%" stopColor="var(--farm-leaf-dark)" />
-          <stop offset="100%" stopColor="var(--farm-leaf-dark)" />
-        </linearGradient>
         <filter id="farm-environment-contact-shadow" x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation="3.5" />
         </filter>
