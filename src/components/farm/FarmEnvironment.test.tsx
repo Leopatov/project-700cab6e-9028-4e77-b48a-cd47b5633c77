@@ -86,9 +86,13 @@ describe("FarmEnvironment", () => {
       </svg>,
     );
 
-    const gradient = container.querySelector("#farm-canopy-volume");
+    expect(
+      container.querySelector('[data-scenery="tree"] [data-foliage-mass]')?.getAttribute("fill"),
+    ).toBe("url(#farm-canopy-volume)");
     expect(gradient?.querySelectorAll("stop")).toHaveLength(4);
-    expect(gradient?.querySelector("stop")?.getAttribute("stop-color")).toBe("var(--farm-leaf-light)");
+    expect(gradient?.querySelector("stop")?.getAttribute("stop-color")).toBe(
+      "var(--farm-leaf-light)",
+    );
     expect(container.querySelector('[data-scenery="tree"] [data-foliage-mass]')?.getAttribute("fill")).toBe("url(#farm-canopy-volume)");
   });
 
