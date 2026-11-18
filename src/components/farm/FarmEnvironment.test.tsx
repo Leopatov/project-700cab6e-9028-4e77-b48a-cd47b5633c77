@@ -130,4 +130,21 @@ describe("FarmEnvironment", () => {
       expect(Number(shadow?.getAttribute("opacity"))).toBeLessThanOrEqual(0.22);
     });
   });
+
+  it("defines the contact-shadow filter once across both environment layers", () => {
+    const { container } = render(
+      <svg>
+        <FarmEnvironment layer="background" />
+        <FarmEnvironment layer="foreground" />
+      </svg>,
+    );
+
+    expect(container.querySelectorAll("filter#farm-environment-contact-shadow")).toHaveLength(1);
+
+    const shadows = container.querySelectorAll("[data-scenery-shadow]");
+    expect(shadows).toHaveLength(3);
+    shadows.forEach((shadow) => {
+      expect(shadow.getAttribute("filter")).toBe("url(#farm-environment-contact-shadow)");
+    });
+  });
 });
