@@ -10,3 +10,19 @@
 - [x] Add compact stage-aware method cards without changing balance or saves.
 - [x] Verify stage recommendations, equal method effects, lint, automatic TypeScript/build checks, and desktop/mobile selection.
 - [x] Report changed files and exact verification results; do not publish.
+
+
+# Visual review — 2026-11-18
+- [x] Review the user-provided desktop preview screenshot (2048×1199); record findings without claiming a live browser inspection.
+- [ ] Verify that the screenshot corresponds to the current main revision in the live preview.
+- [ ] Review contact-shadow visibility and overlap at desktop and mobile widths.
+- [ ] Improve the visual grounding and depth consistency of trees, buildings, animals and small scenery details while preserving the existing palette and isometric camera.
+- [ ] Clarify the role of the two lower decorative beds relative to the active central bed.
+- [ ] Reassess the central bed's interaction affordances: individual planting cells should read as actionable rather than only decorative.
+- [ ] Run visual regression checks after the first scene change; do not mark visual acceptance complete from code tests alone.
+
+## Screenshot findings
+- Strengths: coherent warm/olive palette, strong central raised-bed silhouette, readable right-hand crop information panel, and a clear path connecting the scene elements.
+- Issues to investigate: tree canopies and several props still read as flat cut-out illustrations at the displayed scale; lighting/contact grounding is less consistent outside the central bed; the two lower beds look decorative and their gameplay role is unclear; planting-cell affordances are not immediately obvious from the screenshot.
+- Limitation: this review is based on the user-uploaded desktop screenshot only. Mobile layout, current live preview state, animation behavior and interactive hit areas have not been visually verified.
+- Tool block: Lovable agent invocation returned a workspace-out-of-credits error. No Lovable code edits were made in this cycle.
