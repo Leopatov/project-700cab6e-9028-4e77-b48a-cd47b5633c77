@@ -77,7 +77,6 @@ describe("FarmEnvironment", () => {
     });
   });
 
-
   it("grounds the animal pen, pond bank, and bridge with soft contact shadows", () => {
     const { container } = render(
       <svg>
