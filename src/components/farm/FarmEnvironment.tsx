@@ -82,7 +82,14 @@ function Tree({
         opacity={0.32}
       />
       {/* Tiny leaf sprays add readable texture without turning the canopy noisy. */}
-      <g data-foliage-detail fill="none" stroke={c.leafLight} strokeWidth={2.4} strokeLinecap="round" opacity={0.72}>
+      <g
+        data-foliage-detail
+        fill="none"
+        stroke={c.leafLight}
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        opacity={0.72}
+      >
         <path d="M-34 -79 q-8 -9 -13 -7 m13 7 q-1 -12 5 -16" />
         <path d="M-4 -104 q-7 -8 -13 -6 m13 6 q1 -10 8 -13" />
         <path d="M29 -91 q7 -9 14 -7 m-14 7 q1 -10 -5 -14" />
