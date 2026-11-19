@@ -77,6 +77,38 @@ describe("FarmEnvironment", () => {
     });
   });
 
+  it("keeps tree crowns restrained, layered, and grounded", () => {
+    const { container } = render(
+      <svg>
+        <FarmEnvironment layer="background" />
+        <FarmEnvironment layer="foreground" />
+      </svg>,
+    );
+
+    const trees = Array.from(container.querySelectorAll('[data-scenery="tree"]'));
+    expect(trees).toHaveLength(5);
+
+    trees.forEach((tree) => {
+      expect(tree.querySelectorAll("[data-foliage-mass]")).toHaveLength(5);
+      expect(tree.querySelectorAll("[data-foliage-cluster], [data-foliage-detail]")).toHaveLength(0);
+
+      const groundShadow = tree.querySelector("ellipse");
+      expect(groundShadow?.getAttribute("cy")).toBe("10");
+      expect(groundShadow?.getAttribute("rx")).toBe("48");
+      expect(groundShadow?.getAttribute("ry")).toBe("15");
+      expect(groundShadow?.getAttribute("fill")).toBe("var(--farm-shadow)");
+
+      expect(tree.querySelector('path[fill="var(--farm-wood-dark)"]')).not.toBeNull();
+      expect(tree.querySelector('path[stroke="var(--farm-wood)"]')).not.toBeNull();
+
+      const highlights = tree.querySelector('g[stroke="var(--farm-leaf-light)"]');
+      expect(highlights?.querySelectorAll("path")).toHaveLength(4);
+    });
+
+    const source = readFileSync("src/components/farm/FarmEnvironment.tsx", "utf8");
+    expect(source).not.toContain("farm-canopy-volume");
+  });
+
   it("grounds the animal pen, pond bank, and bridge with soft contact shadows", () => {
     const { container } = render(
       <svg>
