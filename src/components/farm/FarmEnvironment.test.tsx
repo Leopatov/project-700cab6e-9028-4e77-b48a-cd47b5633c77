@@ -90,9 +90,10 @@ describe("FarmEnvironment", () => {
 
     trees.forEach((tree) => {
       expect(tree.querySelectorAll("[data-foliage-mass]")).toHaveLength(5);
-      expect(
-        tree.querySelectorAll("[data-foliage-cluster], [data-foliage-detail]"),
-      ).toHaveLength(0);
+      const rejectedDecorations = tree.querySelectorAll(
+        "[data-foliage-cluster], [data-foliage-detail]",
+      );
+      expect(rejectedDecorations).toHaveLength(0);
 
       const groundShadow = tree.querySelector("ellipse");
       expect(groundShadow?.getAttribute("cy")).toBe("10");
