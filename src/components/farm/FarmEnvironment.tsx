@@ -37,7 +37,16 @@ function Tree({
 }) {
   return (
     <g data-scenery="tree" transform={`translate(${x} ${y}) scale(${scale})`}>
-      <ellipse cy={10} rx={48} ry={15} fill={c.shadow} opacity={0.18} />
+      <ellipse
+        data-scenery-shadow="tree"
+        cy={10}
+        rx={48}
+        ry={15}
+        fill={c.shadow}
+        opacity={0.18}
+        filter="url(#farm-environment-contact-shadow)"
+        transform="translate(3 6)"
+      />
       <path d="M-7 5 L-5 -58 L8 -60 L7 5 Z" fill={c.woodDark} />
       <path d="M0 -28 L-20 -48 M2 -38 L22 -64" stroke={c.wood} strokeWidth={7} fill="none" />
       {/* Deep underside keeps the canopy connected while the smaller masses add volume. */}
@@ -115,7 +124,17 @@ function Building({ barn = false }: { barn?: boolean }) {
       data-scenery={barn ? "barn" : "cottage"}
       transform={barn ? "translate(570 10) scale(.9)" : "translate(175 12)"}
     >
-      <ellipse cx={12} cy={58} rx={111} ry={28} fill={c.shadow} opacity={0.18} />
+      <ellipse
+        data-scenery-shadow={barn ? "barn" : "cottage"}
+        cx={12}
+        cy={58}
+        rx={111}
+        ry={28}
+        fill={c.shadow}
+        opacity={0.18}
+        filter="url(#farm-environment-contact-shadow)"
+        transform="translate(4 7)"
+      />
       <polygon points="-87,-13 5,29 5,87 -87,45" fill={barn ? c.roofShade : c.wall} />
       <polygon points="5,29 44,-59.5 83,-8 83,48 5,87" fill={barn ? c.roof : c.wallShade} />
       {!barn && (

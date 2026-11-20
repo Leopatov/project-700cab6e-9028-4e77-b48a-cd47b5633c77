@@ -112,6 +112,52 @@ describe("FarmEnvironment", () => {
     expect(source).not.toContain("farm-canopy-volume");
   });
 
+  it("grounds tree trunks and building bases with the shared contact shadow", () => {
+    const { container } = render(
+      <svg>
+        <FarmEnvironment layer="background" />
+        <FarmEnvironment layer="foreground" />
+      </svg>,
+    );
+
+    const cases = [
+      {
+        owner: '[data-scenery="tree"]',
+        shadow: '[data-scenery-shadow="tree"]',
+        count: 5,
+        offset: "translate(3 6)",
+      },
+      {
+        owner: '[data-scenery="cottage"]',
+        shadow: '[data-scenery-shadow="cottage"]',
+        count: 1,
+        offset: "translate(4 7)",
+      },
+      {
+        owner: '[data-scenery="barn"]',
+        shadow: '[data-scenery-shadow="barn"]',
+        count: 1,
+        offset: "translate(4 7)",
+      },
+    ];
+
+    cases.forEach(({ owner: ownerSelector, shadow: shadowSelector, count, offset }) => {
+      const owners = Array.from(container.querySelectorAll(ownerSelector));
+      expect(owners).toHaveLength(count);
+
+      owners.forEach((owner) => {
+        const shadow = owner.querySelector(shadowSelector);
+        expect(shadow).not.toBeNull();
+        expect(owner.firstElementChild).toBe(shadow);
+        expect(shadow?.getAttribute("fill")).toBe("var(--farm-shadow)");
+        expect(shadow?.getAttribute("filter")).toBe("url(#farm-environment-contact-shadow)");
+        expect(shadow?.getAttribute("transform")).toBe(offset);
+        expect(Number(shadow?.getAttribute("opacity"))).toBeGreaterThan(0);
+        expect(Number(shadow?.getAttribute("opacity"))).toBeLessThanOrEqual(0.22);
+      });
+    });
+  });
+
   it("grounds the animal pen, pond bank, and bridge with soft contact shadows", () => {
     const { container } = render(
       <svg>
@@ -177,7 +223,7 @@ describe("FarmEnvironment", () => {
     expect(container.querySelectorAll("filter#farm-environment-contact-shadow")).toHaveLength(1);
 
     const shadows = container.querySelectorAll("[data-scenery-shadow]");
-    expect(shadows).toHaveLength(3);
+    expect(shadows).toHaveLength(10);
     shadows.forEach((shadow) => {
       expect(shadow.getAttribute("filter")).toBe("url(#farm-environment-contact-shadow)");
     });
