@@ -24,6 +24,9 @@ import {
 
 const KEY = "ferma-na-ladoni:v1";
 
+export const ACTION_FX_LIFETIME_MS = 1600;
+export const WATER_FX_LIFETIME_MS = 2400;
+
 export interface Feedback {
   key: number;
   message: string;
@@ -84,7 +87,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!fx) return;
-    const t = setTimeout(() => setFx(null), 1600);
+    const lifetime = fx.type === "water" ? WATER_FX_LIFETIME_MS : ACTION_FX_LIFETIME_MS;
+    const t = setTimeout(() => setFx(null), lifetime);
     return () => clearTimeout(t);
   }, [fx]);
 
