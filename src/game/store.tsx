@@ -21,11 +21,10 @@ import {
   type GameState,
   type Tone,
 } from "./logic";
+import { ACTION_FX_LIFETIME_MS, WATER_FX_LIFETIME_MS } from "./fx-timing";
 
 const KEY = "ferma-na-ladoni:v1";
 
-export const ACTION_FX_LIFETIME_MS = 1600;
-export const WATER_FX_LIFETIME_MS = 2400;
 
 export interface Feedback {
   key: number;
