@@ -21,6 +21,7 @@ import {
   type GameState,
   type Tone,
 } from "./logic";
+import { ACTION_FX_LIFETIME_MS, WATER_FX_LIFETIME_MS } from "./fx-timing";
 
 const KEY = "ferma-na-ladoni:v1";
 
@@ -84,7 +85,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!fx) return;
-    const t = setTimeout(() => setFx(null), 1600);
+    const lifetime = fx.type === "water" ? WATER_FX_LIFETIME_MS : ACTION_FX_LIFETIME_MS;
+    const t = setTimeout(() => setFx(null), lifetime);
     return () => clearTimeout(t);
   }, [fx]);
 

@@ -222,11 +222,11 @@
     transform: rotate(0deg) translateY(-10px);
     opacity: 0;
   }
-  15% {
+  12% {
     opacity: 1;
   }
-  30%,
-  75% {
+  22%,
+  90% {
     transform: rotate(-22deg);
     opacity: 1;
   }
@@ -288,7 +288,7 @@
   transform-origin: center;
 }
 .fx-can {
-  animation: fx-can 1.5s ease-in-out both;
+  animation: fx-can 2.3s ease-in-out both;
   transform-box: fill-box;
   transform-origin: 20% 60%;
 }

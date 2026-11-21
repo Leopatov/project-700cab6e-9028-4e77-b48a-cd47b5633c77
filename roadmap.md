@@ -38,5 +38,13 @@
 # Scene contact-shadow consistency — 2026-11-20
 - [x] Reuse the existing soft contact-shadow filter beneath all five tree bases and both buildings; preserve their geometry, scale, paint order and foliage.
 - [ ] Visually verify shadow softness and overlap in the refreshed desktop and mobile preview before accepting the scene change.
-- Limitation: the Figma account is connected on a Starter plan with a View seat, but no project-specific Figma file URL/key or node reference is available in this context. No Figma layers or assets were inspected or edited.
-- Limitation: the current Lovable project is ready, but the hosted preview has not yet been visually inspected in this cycle.
+- Figma inspection: file `Y0ObzhL9AFxB5Rs99zHgYc`, page `0:1`; metadata identifies `2:2` (01 — Главная ферма Desktop, 1440×900), `2:1028` (06 — UI Kit, 900×900), and `27:1444` (Willowbrook · A morning on the farm, 1600×1000). The account is Starter with a View seat. Screenshot and motion-context calls were blocked by the Figma MCP Starter rate limit; no animation tracks or editable layers were retrieved and no Figma edits were made.
+- Limitation: Lovable reports the project ready at `1f6ff8e`, but a read-only preview review was rejected with `Your workspace is out of credits, so Lovable can't send this message.` The screenshot URL could not be fetched in this runtime, so no live visual inspection was completed.
+
+
+# Watering FX continuity — 2026-11-21
+- [x] Match the watering-can tilt/fade animation to the staggered water-drop timeline; keep the can visible through 90% of its 2.3s motion.
+- [x] Keep only watering FX mounted for 2.4s so the latest shower drop (1.16s delay + 1.1s fall) is not removed early; other action FX retain their 1.6s lifetime.
+- [x] Add regression coverage for the rendered can, CSS animation durations, and FX lifetime.
+- [ ] Verify the animation in the live Lovable preview at desktop and mobile widths.
+- Limitation: Figma's Starter MCP rate limit blocked screenshots and motion tracks after metadata inspection; Lovable's workspace is out of credits. Code-level timing analysis and automated tests are the available verification path for this cycle.
