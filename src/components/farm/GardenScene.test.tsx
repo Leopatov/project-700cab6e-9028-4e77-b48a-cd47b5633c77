@@ -142,7 +142,6 @@ describe("GardenScene soil clipping", () => {
   });
 });
 
-
 describe("watering FX timing", () => {
   it("keeps the watering can and its last staggered drops mounted through the full animation", () => {
     const { container } = render(
