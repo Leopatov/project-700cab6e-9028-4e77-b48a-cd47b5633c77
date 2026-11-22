@@ -48,3 +48,11 @@
 - [x] Add regression coverage for the rendered can, CSS animation durations, and FX lifetime.
 - [ ] Verify the animation in the live Lovable preview at desktop and mobile widths.
 - Limitation: Figma's Starter MCP rate limit blocked screenshots and motion tracks after metadata inspection; Lovable's workspace is out of credits. Code-level timing analysis and automated tests are the available verification path for this cycle.
+
+
+# Planting-cell affordance — 2026-11-22
+- [x] Reuse the existing 3 × 6 plant-position grid to show 18 shallow seed pockets only after composting, when sowing is the next valid action.
+- [x] Align the pockets to the isometric furrow direction, clip them to the soil inset, and keep them non-interactive so they do not intercept watering or other gestures.
+- [x] Add an accessible scene description and regression coverage for count, unique positions, clipping, and visibility by growth stage.
+- [ ] Visually review pocket size, contrast and overlap against the Figma main-farm frame and the live Lovable preview on desktop/mobile.
+- Limitation: Figma MCP calls are still blocked by the Starter plan rate limit (confirmed by whoami: Starter tier, View seat). Lovable preview and screenshot URLs are inaccessible to the available browser/download path. Implementation uses the existing crop-position grid, soil palette and furrow geometry; no new image assets or external design dependencies were introduced.
