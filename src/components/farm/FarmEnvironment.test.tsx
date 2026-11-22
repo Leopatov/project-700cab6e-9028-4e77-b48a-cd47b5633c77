@@ -26,7 +26,20 @@ describe("FarmEnvironment", () => {
     );
 
     expect(container.querySelector('[data-scenery="pond"]')).toBeNull();
-    expect(container.querySelectorAll('[data-scenery="additional-bed"]')).toHaveLength(2);
+    const beds = Array.from(container.querySelectorAll('[data-scenery="additional-bed"]'));
+    expect(beds).toHaveLength(2);
+    expect(beds.map((bed) => bed.getAttribute("data-purpose"))).toEqual([
+      "seedlings",
+      "pollinator-garden",
+    ]);
+    expect(beds.map((bed) => bed.querySelector("[data-bed-sign]")?.textContent?.trim())).toEqual([
+      "РАССАДА",
+      "ЦВЕТНИК",
+    ]);
+    beds.forEach((bed) => {
+      expect(bed.querySelector('[role], [onclick], [onClick]')).toBeNull();
+    });
+    expect(container.querySelector('g[aria-hidden="true"][pointer-events="none"]')).not.toBeNull();
   });
 
   it("renders three staggered water ripples", () => {
