@@ -174,7 +174,7 @@ export function GardenScene({
       aria-label={
         watering
           ? "Игровая сцена. Для полива проведите по грядке или сфокусируйте её и нажмите Enter или Пробел."
-          : `Ферма: домик, сарай, загон с овцами, пруд с мостиком, сад и три грядки. Основная культура — ${state.crop === "carrot" ? "морковь" : "редис"}. Стадия: ${state.stage}`
+          : `Ферма: домик, сарай, загон с овцами, пруд с мостиком, сад и три грядки. Основная культура — ${state.crop === "carrot" ? "морковь" : "редис"}. Стадия: ${state.stage}${state.stage === "composted" ? ". На грядке отмечено 18 посадочных мест, она готова к посеву." : ""}`
       }
     >
       <title>Ферма на ладони — изометрический сад</title>
@@ -551,6 +551,34 @@ export function GardenScene({
       <g clipPath="url(#soilClip)">
         <polygon points={soilPoly} fill="url(#soilShade)" />
       </g>
+
+      {/* Empty seed pockets appear only after composting, when sowing is the next valid action. */}
+      {state.stage === "composted" && (
+        <g
+          data-testid="planting-cell-markers"
+          data-cell-count={plants.length}
+          clipPath="url(#soilInset)"
+          pointerEvents="none"
+          aria-hidden="true"
+        >
+          {plants.map((p, i) => {
+            const [x, y] = iso(p.x, p.y, HS + 3);
+            return (
+              <g
+                key={`planting-cell-${i}`}
+                data-testid="planting-cell-marker"
+                data-world-x={p.x}
+                data-world-y={p.y}
+                transform={`translate(${x} ${y}) rotate(27)`}
+              >
+                <ellipse cy={1.1} rx={7.2} ry={3.3} fill={soil.dark} opacity={0.48} />
+                <ellipse cy={-0.15} rx={5.3} ry={2.3} fill={soil.light} opacity={0.58} />
+                <ellipse cy={0.55} rx={2.8} ry={1.2} fill={soil.dark} opacity={0.55} />
+              </g>
+            );
+          })}
+        </g>
+      )}
 
       {/* Harvest holes */}
       {state.stage === "harvested" && (
