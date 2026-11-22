@@ -433,47 +433,73 @@ function Pond() {
   );
 }
 
-function ExtraBed({ x, y, flowers = false }: { x: number; y: number; flowers?: boolean }) {
+function ExtraBed({
+  x,
+  y,
+  purpose,
+}: {
+  x: number;
+  y: number;
+  purpose: "seedlings" | "pollinator-garden";
+}) {
+  const isFlowerGarden = purpose === "pollinator-garden";
+
   return (
-    <g data-scenery="additional-bed" transform={`translate(${x} ${y})`}>
-      <polygon
-        points="-101,-8 18,-67 116,-20 -4,40"
-        fill={c.shadow}
-        opacity={0.18}
-        transform="translate(0 8)"
-      />
+    <g
+      data-scenery="additional-bed"
+      data-purpose={purpose}
+      transform={`translate(${x} ${y})`}
+    >
+      <polygon points="-101,-8 18,-67 116,-20 -4,40" fill={c.shadow} opacity={0.18} transform="translate(0 8)" />
       <polygon points="-101,-15 18,-74 116,-27 -4,33" fill={c.woodLight} />
       <polygon points="-101,-15 -4,33 -4,45 -101,-3" fill={c.wood} />
       <polygon points="-4,33 116,-27 116,-15 -4,45" fill={c.woodDark} />
       <polygon points="-87,-15 18,-66 102,-27 -4,24" fill={c.soil} />
+
       {[0, 1, 2].map((row) => (
         <g key={row}>
-          <path
-            d={`M${-68 + row * 27} ${-23 + row * 13} l88 -43`}
-            stroke={c.woodDark}
-            strokeWidth={5}
-          />
-          {[0, 1, 2, 3, 4].map((col) => (
-            <g
-              key={col}
-              transform={`translate(${-65 + row * 27 + col * 19} ${-24 + row * 13 - col * 9})`}
-            >
-              <ellipse cy={2} rx={9} ry={4} fill={c.shadow} opacity={0.3} />
-              <path
-                d="M0 0 C-20 -3 -14 -17 -3 -8 C-8 -27 9 -24 5 -8 C20 -18 24 -2 0 0Z"
-                fill={row % 2 ? c.leafLight : c.leaf}
-              />
-              <path d="M0 -1 L1 -12" stroke={c.leafDark} strokeWidth={2} />
-              {flowers && (
-                <>
-                  <circle cy={-15} r={5} fill={c.fruit} />
-                  <circle cy={-15} r={2} fill={c.cream} />
-                </>
-              )}
-            </g>
-          ))}
+          <path d={`M${-68 + row * 27} ${-23 + row * 13} l88 -43`} stroke={c.woodDark} strokeWidth={4} opacity={isFlowerGarden ? 0.75 : 0.55} />
+          {[0, 1, 2, 3].map((col) => {
+            const px = (isFlowerGarden ? -59 : -61) + row * 27 + col * 23;
+            const py = -24 + row * 13 - col * 11;
+            if (isFlowerGarden) {
+              const height = 10 + ((row + col) % 2) * 4;
+              return (
+                <g key={col} transform={`translate(${px} ${py})`}>
+                  <ellipse cy={3} rx={7} ry={3} fill={c.shadow} opacity={0.28} />
+                  <path d={`M0 1 Q-2 -${height / 2} 0 -${height}`} stroke={c.leafDark} strokeWidth={2} fill="none" />
+                  <path d="M0 -5 Q-10 -12 -8 -5 Q-4 0 0 -3Z" fill={c.leaf} />
+                  <path d="M0 -8 Q8 -15 9 -8 Q6 -3 0 -5Z" fill={c.leafLight} />
+                  <g transform={`translate(0 -${height})`}>
+                    <circle r={4.5} fill={c.fruit} />
+                    <circle cy={-5} r={3.2} fill={c.fruit} />
+                    <circle cx={5} cy={-1} r={3.2} fill={c.fruit} />
+                    <circle cx={3} cy={4} r={3.2} fill={c.fruit} />
+                    <circle cx={-4} cy={3} r={3.2} fill={c.fruit} />
+                    <circle r={2} fill={c.cream} />
+                  </g>
+                </g>
+              );
+            }
+            return (
+              <g key={col} transform={`translate(${px} ${py})`}>
+                <ellipse cy={2} rx={7} ry={3} fill={c.shadow} opacity={0.28} />
+                <path d="M0 1 C-2 -8 -9 -12 -7 -18 C0 -17 3 -11 1 -5Z" fill={c.leaf} />
+                <path d="M1 1 C3 -8 10 -11 9 -17 C3 -17 -1 -10 0 -5Z" fill={c.leafLight} />
+                <path d="M0 0 L1 -15" stroke={c.leafDark} strokeWidth={1.5} />
+              </g>
+            );
+          })}
         </g>
       ))}
+
+      <g data-bed-sign transform="translate(43 -13)">
+        <path d="M0 0 L0 22" stroke={c.woodDark} strokeWidth={3} />
+        <path d="M-13 -23 L20 -39 L36 -31 L3 -15Z" fill={c.woodLight} stroke={c.wood} strokeWidth={1} />
+        <text x={11} y={-26} textAnchor="middle" fontSize={7} fontWeight={700} letterSpacing={0.45} fill={c.ink} transform="rotate(-26 11 -26)">
+          {isFlowerGarden ? "ЦВЕТНИК" : "РАССАДА"}
+        </text>
+      </g>
     </g>
   );
 }
@@ -482,8 +508,8 @@ export function FarmEnvironment({ layer }: { layer: "background" | "foreground" 
   if (layer === "foreground")
     return (
       <g aria-hidden="true" pointerEvents="none">
-        <ExtraBed x={283} y={538} />
-        <ExtraBed x={524} y={587} flowers />
+        <ExtraBed x={283} y={538} purpose="seedlings" />
+        <ExtraBed x={524} y={587} purpose="pollinator-garden" />
         <g data-scenery="orchard">
           <Tree x={755} y={529} fruit />
           <Tree x={119} y={584} scale={0.72} fruit />
