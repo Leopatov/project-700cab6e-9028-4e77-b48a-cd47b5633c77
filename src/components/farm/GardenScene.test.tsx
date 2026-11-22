@@ -158,9 +158,7 @@ describe("GardenScene soil clipping", () => {
     ).toHaveLength(0);
 
     const sown = render(<GardenScene state={{ ...baseState, stage: "sown" }} fx={null} />);
-    expect(
-      sown.container.querySelectorAll('[data-testid="planting-cell-marker"]'),
-    ).toHaveLength(0);
+    expect(sown.container.querySelectorAll('[data-testid="planting-cell-marker"]')).toHaveLength(0);
   });
 
   it("clips harvest holes to the inset clip", () => {
