@@ -130,11 +130,13 @@ describe("GardenScene soil clipping", () => {
       <GardenScene
         state={{ ...baseState, stage: "composted", weeds: false, compost: 2 }}
         fx={null}
-      />
+      />,
     );
 
     const markerGroup = ready.container.querySelector('[data-testid="planting-cell-markers"]');
-    const markers = Array.from(ready.container.querySelectorAll('[data-testid="planting-cell-marker"]'));
+    const markers = Array.from(
+      ready.container.querySelectorAll('[data-testid="planting-cell-marker"]'),
+    );
     const positions = new Set(
       markers.map((marker) =>
         [marker.getAttribute("data-world-x"), marker.getAttribute("data-world-y")].join(":"),
@@ -150,15 +152,15 @@ describe("GardenScene soil clipping", () => {
       "18 посадочных мест",
     );
 
-    const loosened = render(
-      <GardenScene state={{ ...baseState, stage: "loosened" }} fx={null} />
-    );
-    expect(loosened.container.querySelectorAll('[data-testid="planting-cell-marker"]')).toHaveLength(0);
+    const loosened = render(<GardenScene state={{ ...baseState, stage: "loosened" }} fx={null} />);
+    expect(
+      loosened.container.querySelectorAll('[data-testid="planting-cell-marker"]'),
+    ).toHaveLength(0);
 
-    const sown = render(
-      <GardenScene state={{ ...baseState, stage: "sown" }} fx={null} />
-    );
-    expect(sown.container.querySelectorAll('[data-testid="planting-cell-marker"]')).toHaveLength(0);
+    const sown = render(<GardenScene state={{ ...baseState, stage: "sown" }} fx={null} />);
+    expect(
+      sown.container.querySelectorAll('[data-testid="planting-cell-marker"]'),
+    ).toHaveLength(0);
   });
 
   it("clips harvest holes to the inset clip", () => {
