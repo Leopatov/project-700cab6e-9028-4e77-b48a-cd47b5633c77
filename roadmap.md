@@ -56,3 +56,12 @@
 - [x] Add an accessible scene description and regression coverage for count, unique positions, clipping, and visibility by growth stage.
 - [ ] Visually review pocket size, contrast and overlap against the Figma main-farm frame and the live Lovable preview on desktop/mobile.
 - Limitation: Figma MCP calls are still blocked by the Starter plan rate limit (confirmed by whoami: Starter tier, View seat). Lovable preview and screenshot URLs are inaccessible to the available browser/download path. Implementation uses the existing crop-position grid, soil palette and furrow geometry; no new image assets or external design dependencies were introduced.
+
+
+# Distinct lower garden beds — 2026-11-22
+- [x] Give the two lower decorative beds distinct purposes: seedling nursery and pollinator flower garden.
+- [x] Preserve existing coordinates, raised-bed geometry, soil palette, foreground SVG layer and non-interactive behavior.
+- [x] Add small perspective-aligned wooden labels ("РАССАДА" and "ЦВЕТНИК") and differentiate plant silhouettes without external image assets.
+- [x] Add regression coverage for unique purposes, Russian labels, and absence of interactive roles/handlers.
+- [ ] Visually inspect the updated scene in the Lovable preview at desktop and mobile widths; compare sign legibility, plant density and composition with the visual reference.
+- Limitation: implemented through GitHub because Lovable AI credits are unavailable. Figma was not used; visual acceptance remains pending and is not inferred from code tests.
