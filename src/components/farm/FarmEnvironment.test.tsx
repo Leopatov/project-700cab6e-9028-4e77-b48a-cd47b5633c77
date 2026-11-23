@@ -37,7 +37,7 @@ describe("FarmEnvironment", () => {
       "ЦВЕТНИК",
     ]);
     beds.forEach((bed) => {
-      expect(bed.querySelector('[role], [onclick], [onClick]')).toBeNull();
+      expect(bed.querySelector("[role], [onclick], [onClick]")).toBeNull();
     });
     expect(container.querySelector('g[aria-hidden="true"][pointer-events="none"]')).not.toBeNull();
   });
