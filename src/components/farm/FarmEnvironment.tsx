@@ -445,12 +445,13 @@ function ExtraBed({
   const isFlowerGarden = purpose === "pollinator-garden";
 
   return (
-    <g
-      data-scenery="additional-bed"
-      data-purpose={purpose}
-      transform={`translate(${x} ${y})`}
-    >
-      <polygon points="-101,-8 18,-67 116,-20 -4,40" fill={c.shadow} opacity={0.18} transform="translate(0 8)" />
+    <g data-scenery="additional-bed" data-purpose={purpose} transform={`translate(${x} ${y})`}>
+      <polygon
+        points="-101,-8 18,-67 116,-20 -4,40"
+        fill={c.shadow}
+        opacity={0.18}
+        transform="translate(0 8)"
+      />
       <polygon points="-101,-15 18,-74 116,-27 -4,33" fill={c.woodLight} />
       <polygon points="-101,-15 -4,33 -4,45 -101,-3" fill={c.wood} />
       <polygon points="-4,33 116,-27 116,-15 -4,45" fill={c.woodDark} />
@@ -458,7 +459,12 @@ function ExtraBed({
 
       {[0, 1, 2].map((row) => (
         <g key={row}>
-          <path d={`M${-68 + row * 27} ${-23 + row * 13} l88 -43`} stroke={c.woodDark} strokeWidth={4} opacity={isFlowerGarden ? 0.75 : 0.55} />
+          <path
+            d={`M${-68 + row * 27} ${-23 + row * 13} l88 -43`}
+            stroke={c.woodDark}
+            strokeWidth={4}
+            opacity={isFlowerGarden ? 0.75 : 0.55}
+          />
           {[0, 1, 2, 3].map((col) => {
             const px = (isFlowerGarden ? -59 : -61) + row * 27 + col * 23;
             const py = -24 + row * 13 - col * 11;
@@ -467,7 +473,12 @@ function ExtraBed({
               return (
                 <g key={col} transform={`translate(${px} ${py})`}>
                   <ellipse cy={3} rx={7} ry={3} fill={c.shadow} opacity={0.28} />
-                  <path d={`M0 1 Q-2 -${height / 2} 0 -${height}`} stroke={c.leafDark} strokeWidth={2} fill="none" />
+                  <path
+                    d={`M0 1 Q-2 -${height / 2} 0 -${height}`}
+                    stroke={c.leafDark}
+                    strokeWidth={2}
+                    fill="none"
+                  />
                   <path d="M0 -5 Q-10 -12 -8 -5 Q-4 0 0 -3Z" fill={c.leaf} />
                   <path d="M0 -8 Q8 -15 9 -8 Q6 -3 0 -5Z" fill={c.leafLight} />
                   <g transform={`translate(0 -${height})`}>
@@ -495,8 +506,22 @@ function ExtraBed({
 
       <g data-bed-sign transform="translate(43 -13)">
         <path d="M0 0 L0 22" stroke={c.woodDark} strokeWidth={3} />
-        <path d="M-13 -23 L20 -39 L36 -31 L3 -15Z" fill={c.woodLight} stroke={c.wood} strokeWidth={1} />
-        <text x={11} y={-26} textAnchor="middle" fontSize={7} fontWeight={700} letterSpacing={0.45} fill={c.ink} transform="rotate(-26 11 -26)">
+        <path
+          d="M-13 -23 L20 -39 L36 -31 L3 -15Z"
+          fill={c.woodLight}
+          stroke={c.wood}
+          strokeWidth={1}
+        />
+        <text
+          x={11}
+          y={-26}
+          textAnchor="middle"
+          fontSize={7}
+          fontWeight={700}
+          letterSpacing={0.45}
+          fill={c.ink}
+          transform="rotate(-26 11 -26)"
+        >
           {isFlowerGarden ? "ЦВЕТНИК" : "РАССАДА"}
         </text>
       </g>
