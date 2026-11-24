@@ -1,13 +1,13 @@
-import { CROPS, type CropId } from "@/game/logic";
+import { CROPS, stageIndex, type CropId, type Stage } from "@/game/logic";
 
 const REAL_GROWTH_TIME: Record<CropId, string> = {
   radish: "~3–5 недель",
   carrot: "~2–4 месяца",
 };
 
-export function CropGuide({ crop }: { crop: CropId }) {
+export function CropGuide({ crop, stage }: { crop: CropId; stage: Stage }) {
   const info = CROPS[crop];
-  const gameDays = Object.values(info.stageDays).reduce((total, days) => total + (days ?? 0), 0);
+  const gameDays = Object.values(info.stageDays).reduce((total, days) => total + (days ?? 0), 0);\n  const heading =\n    stage === "harvested"\n      ? "О культуре"\n      : stageIndex(stage) < stageIndex("sown")\n        ? "Перед посевом"\n        : "Уход за культурой";
 
   return (
     <section
@@ -15,7 +15,7 @@ export function CropGuide({ crop }: { crop: CropId }) {
       className="rounded-xl border border-leaf/25 bg-leaf-soft/45 p-3"
     >
       <h3 id={`crop-guide-${crop}`} className="text-sm font-semibold text-primary">
-        Перед посевом
+        {heading}
       </h3>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{info.care}</p>
       <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
