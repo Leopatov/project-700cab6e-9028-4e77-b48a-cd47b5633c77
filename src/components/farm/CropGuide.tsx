@@ -7,7 +7,13 @@ const REAL_GROWTH_TIME: Record<CropId, string> = {
 
 export function CropGuide({ crop, stage }: { crop: CropId; stage: Stage }) {
   const info = CROPS[crop];
-  const gameDays = Object.values(info.stageDays).reduce((total, days) => total + (days ?? 0), 0);\n  const heading =\n    stage === "harvested"\n      ? "О культуре"\n      : stageIndex(stage) < stageIndex("sown")\n        ? "Перед посевом"\n        : "Уход за культурой";
+  const gameDays = Object.values(info.stageDays).reduce((total, days) => total + (days ?? 0), 0);
+  const heading =
+    stage === "harvested"
+      ? "О культуре"
+      : stageIndex(stage) < stageIndex("sown")
+        ? "Перед посевом"
+        : "Уход за культурой";
 
   return (
     <section
