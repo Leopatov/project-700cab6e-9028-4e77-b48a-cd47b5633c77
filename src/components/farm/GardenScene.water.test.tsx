@@ -40,9 +40,7 @@ beforeAll(() => {
   };
 });
 
-const setup = (
-  bounds = { left: 0, top: 0, width: 970, height: 825 },
-) => {
+const setup = (bounds = { left: 0, top: 0, width: 970, height: 825 }) => {
   svgBounds = bounds;
   const onStroke = vi.fn();
   const onShort = vi.fn();
