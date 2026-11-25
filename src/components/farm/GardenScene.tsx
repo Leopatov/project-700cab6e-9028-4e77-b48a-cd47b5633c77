@@ -79,15 +79,19 @@ export function GardenScene({
     const oy = (r.height - VB.h * k) / 2;
     return [VB.x + (e.clientX - r.left - ox) / k, VB.y + (e.clientY - r.top - oy) / k];
   };
-  const onDown = (e: ReactPointerEvent<SVGPolygonElement>) => {
+  const onDown = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (!watering || stroke.current) return;
+    // Start only on the soil hit area, but capture the gesture on the root SVG.
+    // This keeps pointermove/up delivery stable when a touch leaves the polygon.
+    const target = e.target as Element | null;
+    if (!target?.closest(".water-zone")) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture?.(e.pointerId);
     const p = toSvg(e);
     stroke.current = { id: e.pointerId, len: 0, last: p };
     setTrail([p]);
   };
-  const onMove = (e: ReactPointerEvent<SVGPolygonElement>) => {
+  const onMove = (e: ReactPointerEvent<SVGSVGElement>) => {
     const st = stroke.current;
     if (!st || st.id !== e.pointerId) return;
     const p = toSvg(e);
@@ -95,7 +99,7 @@ export function GardenScene({
     st.last = p;
     setTrail((t) => [...t, p].slice(-80));
   };
-  const finish = (e: ReactPointerEvent<SVGPolygonElement>, cancelled: boolean) => {
+  const finish = (e: ReactPointerEvent<SVGSVGElement>, cancelled: boolean) => {
     const st = stroke.current;
     if (!st || st.id !== e.pointerId) return;
     stroke.current = null;
@@ -170,6 +174,12 @@ export function GardenScene({
       ref={svgRef}
       viewBox="-85 -155 970 825"
       className="h-auto w-full"
+      style={watering ? { touchAction: "none" } : undefined}
+      onPointerDown={watering ? onDown : undefined}
+      onPointerMove={watering ? onMove : undefined}
+      onPointerUp={watering ? (e) => finish(e, false) : undefined}
+      onPointerCancel={watering ? (e) => finish(e, true) : undefined}
+      onLostPointerCapture={watering ? (e) => finish(e, true) : undefined}
       role={watering ? "group" : "img"}
       aria-label={
         watering
@@ -748,13 +758,9 @@ export function GardenScene({
             stroke="#8EC5E8"
             strokeDasharray="8 6"
             strokeWidth={2}
-            style={{ touchAction: "none", cursor: "crosshair" }}
+            pointerEvents="all"
+            style={{ cursor: "crosshair" }}
             data-testid="water-zone"
-            onPointerDown={onDown}
-            onPointerMove={onMove}
-            onPointerUp={(e) => finish(e, false)}
-            onPointerCancel={(e) => finish(e, true)}
-            onLostPointerCapture={(e) => finish(e, true)}
           />
           {trail.length > 1 && (
             <g clipPath="url(#soilClip)" pointerEvents="none" data-testid="water-trail">
