@@ -4,88 +4,194 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createInitialState } from "@/game/logic";
 import { GardenScene } from "./GardenScene";
 
+let svgBounds = { left: 0, top: 0, width: 970, height: 825 };
+
 beforeAll(() => {
-  // jsdom lacks PointerEvent; MouseEvent carries clientX/Y and pointerId via init.
+  // jsdom lacks PointerEvent; MouseEvent carries client coordinates and the pointer fields used here.
   if (!("PointerEvent" in window)) {
     class PE extends MouseEvent {
       pointerId: number;
-      constructor(t: string, i: PointerEventInit = {}) {
-        super(t, i);
-        this.pointerId = i.pointerId ?? 1;
+      pointerType: string;
+      isPrimary: boolean;
+
+      constructor(type: string, init: PointerEventInit = {}) {
+        super(type, init);
+        this.pointerId = init.pointerId ?? 1;
+        this.pointerType = init.pointerType ?? "mouse";
+        this.isPrimary = init.isPrimary ?? true;
       }
     }
     Object.assign(window, { PointerEvent: PE });
   }
-  // 1:1 mapping from client to viewBox space (viewBox origin -85,-155).
+
+  // The viewBox is 970×825; tests can change the CSS box to exercise meet letterboxing.
   SVGElement.prototype.getBoundingClientRect = function () {
+    const { left, top, width, height } = svgBounds;
     return {
-      left: 0,
-      top: 0,
-      width: 970,
-      height: 825,
-      right: 970,
-      bottom: 825,
-      x: 0,
-      y: 0,
+      left,
+      top,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height,
+      x: left,
+      y: top,
     } as DOMRect;
   };
 });
 
-const setup = () => {
+const setup = (
+  bounds = { left: 0, top: 0, width: 970, height: 825 },
+) => {
+  svgBounds = bounds;
   const onStroke = vi.fn();
   const onShort = vi.fn();
   const { getByTestId } = render(
     <GardenScene state={createInitialState()} fx={null} watering={{ onStroke, onShort }} />,
   );
-  return { zone: getByTestId("water-zone"), onStroke, onShort };
+  const zone = getByTestId("water-zone");
+  const svg = zone.closest("svg") as SVGSVGElement;
+  const captured = new Set<number>();
+  const setPointerCapture = vi.fn((id: number) => {
+    captured.add(id);
+  });
+  const hasPointerCapture = vi.fn((id: number) => captured.has(id));
+  const releasePointerCapture = vi.fn((id: number) => {
+    captured.delete(id);
+  });
+
+  // jsdom does not implement native pointer capture; model the root-SVG contract explicitly.
+  Object.defineProperties(svg, {
+    setPointerCapture: { configurable: true, value: setPointerCapture },
+    hasPointerCapture: { configurable: true, value: hasPointerCapture },
+    releasePointerCapture: { configurable: true, value: releasePointerCapture },
+  });
+
+  return {
+    zone,
+    svg,
+    captured,
+    setPointerCapture,
+    releasePointerCapture,
+    onStroke,
+    onShort,
+  };
 };
-const at = (x: number, y = 300) => ({ clientX: x, clientY: y, pointerId: 1 });
+
+const at = (x: number, y = 300, pointerType = "touch"): PointerEventInit => ({
+  clientX: x,
+  clientY: y,
+  pointerId: 1,
+  pointerType,
+  isPrimary: true,
+});
 
 describe("GardenScene watering gesture", () => {
-  it("a long drag waters exactly once", () => {
-    const { zone, onStroke, onShort } = setup();
+  it("captures a long touch drag on the root SVG and waters exactly once", () => {
+    const { zone, svg, captured, setPointerCapture, releasePointerCapture, onStroke, onShort } =
+      setup();
+
+    expect(svg.style.touchAction).toBe("none");
+    expect(zone.getAttribute("pointer-events")).toBe("all");
+
     fireEvent.pointerDown(zone, at(300));
-    for (let x = 320; x <= 500; x += 20) fireEvent.pointerMove(zone, at(x));
-    fireEvent.pointerUp(zone, at(500));
-    fireEvent.pointerUp(zone, at(500));
+    expect(setPointerCapture).toHaveBeenCalledWith(1);
+    expect(captured.has(1)).toBe(true);
+
+    // Captured pointer events target the SVG root even after leaving the soil polygon.
+    for (let x = 320; x <= 500; x += 20) fireEvent.pointerMove(svg, at(x));
+    fireEvent.pointerUp(svg, at(500));
+    fireEvent.lostPointerCapture(svg, at(500));
+    fireEvent.pointerUp(svg, at(500));
+
+    expect(releasePointerCapture).toHaveBeenCalledWith(1);
+    expect(captured.has(1)).toBe(false);
     expect(onStroke).toHaveBeenCalledTimes(1);
     expect(onShort).not.toHaveBeenCalled();
   });
 
-  it("a tap or short move does not water", () => {
-    const { zone, onStroke, onShort } = setup();
+  it("a touch tap or short move does not water", () => {
+    const { zone, svg, onStroke, onShort } = setup();
+
     fireEvent.pointerDown(zone, at(300));
-    fireEvent.pointerUp(zone, at(300));
+    fireEvent.pointerUp(svg, at(300));
     fireEvent.pointerDown(zone, at(300));
-    fireEvent.pointerMove(zone, at(380));
-    fireEvent.pointerUp(zone, at(380));
+    fireEvent.pointerMove(svg, at(380));
+    fireEvent.pointerUp(svg, at(380));
+
     expect(onStroke).not.toHaveBeenCalled();
     expect(onShort).toHaveBeenCalledTimes(2);
   });
 
+  it("preserves mouse dragging on desktop", () => {
+    const { zone, svg, onStroke, onShort } = setup();
+
+    fireEvent.pointerDown(zone, at(300, 300, "mouse"));
+    fireEvent.pointerMove(svg, at(420, 300, "mouse"));
+    fireEvent.pointerUp(svg, at(420, 300, "mouse"));
+
+    expect(onStroke).toHaveBeenCalledTimes(1);
+    expect(onShort).not.toHaveBeenCalled();
+  });
+
   it("pointerup alone extends the stroke and waters once", () => {
-    const { zone, onStroke, onShort } = setup();
+    const { zone, svg, onStroke, onShort } = setup();
+
     fireEvent.pointerDown(zone, at(300));
-    fireEvent.pointerUp(zone, at(450));
+    fireEvent.pointerUp(svg, at(450));
+
     expect(onStroke).toHaveBeenCalledTimes(1);
     expect(onShort).not.toHaveBeenCalled();
   });
 
   it("pointercancel does not water", () => {
-    const { zone, onStroke, onShort } = setup();
+    const { zone, svg, onStroke, onShort } = setup();
+
     fireEvent.pointerDown(zone, at(300));
-    for (let x = 320; x <= 500; x += 20) fireEvent.pointerMove(zone, at(x));
-    fireEvent.pointerCancel(zone, at(500));
-    fireEvent.pointerUp(zone, at(500));
+    for (let x = 320; x <= 500; x += 20) fireEvent.pointerMove(svg, at(x));
+    fireEvent.pointerCancel(svg, at(500));
+    fireEvent.pointerUp(svg, at(500));
+
     expect(onStroke).not.toHaveBeenCalled();
     expect(onShort).not.toHaveBeenCalled();
   });
 
+  it("lost pointer capture cancels an unfinished stroke", () => {
+    const { zone, svg, captured, onStroke, onShort } = setup();
+
+    fireEvent.pointerDown(zone, at(300));
+    for (let x = 320; x <= 500; x += 20) fireEvent.pointerMove(svg, at(x));
+    captured.delete(1); // The browser has already released capture before this event.
+    fireEvent.lostPointerCapture(svg, at(500));
+    fireEvent.pointerUp(svg, at(500));
+
+    expect(onStroke).not.toHaveBeenCalled();
+    expect(onShort).not.toHaveBeenCalled();
+  });
+
+  it("converts a letterboxed mobile viewport to SVG units before applying the stroke threshold", () => {
+    const { zone, svg, onStroke, onShort } = setup({
+      left: 20,
+      top: 40,
+      width: 600,
+      height: 600,
+    });
+
+    // The 970×825 viewBox is letterboxed vertically in this square CSS box.
+    // An 80px screen drag is about 129 SVG units, just over MIN_WATER_STROKE.
+    fireEvent.pointerDown(zone, at(80, 300));
+    fireEvent.pointerUp(svg, at(160, 300));
+
+    expect(onStroke).toHaveBeenCalledTimes(1);
+    expect(onShort).not.toHaveBeenCalled();
+  });
+
   it("exposes the watering zone as a keyboard-operable control", () => {
-    const { zone, onStroke, onShort } = setup();
+    const { zone, svg, onStroke, onShort } = setup();
+
     expect(zone).toHaveAttribute("role", "button");
     expect(zone).toHaveAttribute("tabindex", "0");
-    expect(zone.closest("svg")).toHaveAttribute("role", "group");
+    expect(svg).toHaveAttribute("role", "group");
 
     fireEvent.keyDown(zone, { key: "Enter" });
     fireEvent.keyDown(zone, { key: " " });
