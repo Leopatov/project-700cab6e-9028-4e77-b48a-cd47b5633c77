@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fireEvent, render } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -107,6 +108,40 @@ describe("GardenScene watering tool visibility", () => {
     expect(effect).toBeInTheDocument();
     expect(effect.querySelector(".fx-can")).toBeNull();
     expect(effect.querySelector(".fx-fall")?.getAttribute("d")).toContain("M759 375");
+
+    const tilt = getByTestId("watering-can-tilt");
+    expect(tilt).toHaveClass("watering-can-pouring");
+    expect(tilt.querySelector("path")).not.toBeNull();
+  });
+
+  it("tilts the same can only for the watering-can method and respects reduced motion", () => {
+    const { getByTestId, rerender } = render(
+      <GardenScene
+        state={createInitialState()}
+        fx={{ type: "water", key: 100, water: { liters: 4, method: "can" } }}
+      />,
+    );
+
+    const tilt = getByTestId("watering-can-tilt");
+    expect(tilt).toHaveClass("watering-can-pouring");
+
+    rerender(
+      <GardenScene
+        state={createInitialState()}
+        fx={{ type: "water", key: 101, water: { liters: 4, method: "shower" } }}
+      />,
+    );
+    expect(getByTestId("watering-can-tilt")).not.toHaveClass("watering-can-pouring");
+
+    rerender(<GardenScene state={createInitialState()} fx={null} />);
+    expect(getByTestId("watering-can-tilt")).not.toHaveClass("watering-can-pouring");
+
+    const styles = readFileSync("src/styles.css", "utf8");
+    expect(styles).toContain("@keyframes watering-can-pour");
+    expect(styles).toContain("transform: rotate(22deg)");
+    expect(styles).toContain("transform-origin: 94% 19%");
+    const reducedMotion = styles.slice(styles.indexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(reducedMotion).toContain("watering-can-pouring");
   });
 });
 

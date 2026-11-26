@@ -110,3 +110,13 @@
 - [x] Add tests for valid restoration, legacy defaults, malformed values, unsafe log entries, nextId collisions and unknown properties.
 - [ ] Verify restore and write failure behavior in a real browser with corrupted/blocked localStorage; automated unit tests alone do not prove browser storage quota behavior.
 - Figma is not used in this workflow and no Figma files or integrations were accessed or changed.
+
+
+# Watering can tilt and mature crop clearance — 2026-11-26
+- [x] Animate the one permanent watering can by rotating its body around the spout tip during can-based water FX; keep the stream origin anchored and do not render a duplicate can.
+- [x] Keep the tilt inactive for shower watering and outside the water FX window.
+- [x] Respect prefers-reduced-motion for the can animation.
+- [x] Move the 18 planting positions inward and clip mature foliage to a dedicated inset soil polygon so leaves cannot overlap the inner timber walls.
+- [x] Add regression coverage for can tilt activation, watering method, reduced-motion CSS and all 18 protected planting positions.
+- [ ] Verify the actual tilt direction, timing and crop/wall clearance in the live mobile preview; automated tests do not replace visual review.
+- Figma is not used in this workflow.
