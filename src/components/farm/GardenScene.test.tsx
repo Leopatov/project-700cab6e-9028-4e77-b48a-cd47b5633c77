@@ -53,7 +53,22 @@ describe("GardenScene soil clipping", () => {
 
     const scales = cells.map((cell) => Number(cell.getAttribute("data-plant-scale")));
     expect(Math.min(...scales)).toBeGreaterThanOrEqual(0.78);
-    expect(Math.max(...scales)).toBeLessThanOrEqual(0.86);
+    expect(Math.max(...scales)).toBeLessThanOrEqual(0.95);
+    expect(Math.max(...scales) - Math.min(...scales)).toBeGreaterThan(0.1);
+
+    const middleRow = cells.filter((cell) => Number(cell.getAttribute("data-world-y")) === 1.5);
+    const edgeCanopies = middleRow.filter((cell) => {
+      const x = Number(cell.getAttribute("data-world-x"));
+      return x === 1.1 || x === 5.3;
+    });
+    const fullerCanopies = middleRow.filter((cell) => {
+      const x = Number(cell.getAttribute("data-world-x"));
+      return x === 2.78 || x === 3.62;
+    });
+    const averageScale = (group: Element[]) =>
+      group.reduce((sum, cell) => sum + Number(cell.getAttribute("data-plant-scale")), 0) /
+      group.length;
+    expect(averageScale(fullerCanopies)).toBeGreaterThan(averageScale(edgeCanopies));
   });
 
   it("keeps ground grass behind the rear frame, soil inside the frame, and front timber above the soil", () => {
