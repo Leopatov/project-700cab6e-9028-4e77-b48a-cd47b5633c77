@@ -49,6 +49,7 @@ const setup = (bounds = { left: 0, top: 0, width: 970, height: 825 }) => {
   );
   const zone = getByTestId("water-zone");
   const svg = zone.closest("svg") as SVGSVGElement;
+  const gestureSurface = svg.parentElement as HTMLDivElement;
   const captured = new Set<number>();
   const setPointerCapture = vi.fn((id: number) => {
     captured.add(id);
@@ -58,8 +59,8 @@ const setup = (bounds = { left: 0, top: 0, width: 970, height: 825 }) => {
     captured.delete(id);
   });
 
-  // jsdom does not implement native pointer capture; model the root-SVG contract explicitly.
-  Object.defineProperties(svg, {
+  // jsdom does not implement native pointer capture; model the HTML gesture-surface contract.
+  Object.defineProperties(gestureSurface, {
     setPointerCapture: { configurable: true, value: setPointerCapture },
     hasPointerCapture: { configurable: true, value: hasPointerCapture },
     releasePointerCapture: { configurable: true, value: releasePointerCapture },
@@ -68,6 +69,7 @@ const setup = (bounds = { left: 0, top: 0, width: 970, height: 825 }) => {
   return {
     zone,
     svg,
+    gestureSurface,
     captured,
     setPointerCapture,
     releasePointerCapture,
@@ -85,11 +87,11 @@ const at = (x: number, y = 300, pointerType = "touch"): PointerEventInit => ({
 });
 
 describe("GardenScene watering gesture", () => {
-  it("captures a long touch drag on the root SVG and waters exactly once", () => {
+  it("captures a long touch drag on the HTML gesture surface and waters exactly once", () => {
     const { zone, svg, captured, setPointerCapture, releasePointerCapture, onStroke, onShort } =
       setup();
 
-    expect(svg.style.touchAction).toBe("none");
+    expect(gestureSurface.style.touchAction).toBe("none");
     expect(zone.getAttribute("pointer-events")).toBe("all");
 
     fireEvent.pointerDown(zone, at(300));
@@ -97,9 +99,9 @@ describe("GardenScene watering gesture", () => {
     expect(captured.has(1)).toBe(true);
 
     // Captured pointer events target the SVG root even after leaving the soil polygon.
-    for (let x = 320; x <= 500; x += 20) fireEvent.pointerMove(svg, at(x));
-    fireEvent.pointerUp(svg, at(500));
-    fireEvent.lostPointerCapture(svg, at(500));
+    for (let x = 320; x <= 500; x += 20) fireEvent.pointerMove(gestureSurface, at(x));
+    fireEvent.pointerUp(gestureSurface, at(500));
+    fireEvent.lostPointerCapture(gestureSurface, at(500));
     fireEvent.pointerUp(svg, at(500));
 
     expect(releasePointerCapture).toHaveBeenCalledWith(1);
@@ -112,10 +114,10 @@ describe("GardenScene watering gesture", () => {
     const { zone, svg, onStroke, onShort } = setup();
 
     fireEvent.pointerDown(zone, at(300));
-    fireEvent.pointerUp(svg, at(300));
+    fireEvent.pointerUp(gestureSurface, at(300));
     fireEvent.pointerDown(zone, at(300));
-    fireEvent.pointerMove(svg, at(380));
-    fireEvent.pointerUp(svg, at(380));
+    fireEvent.pointerMove(gestureSurface, at(380));
+    fireEvent.pointerUp(gestureSurface, at(380));
 
     expect(onStroke).not.toHaveBeenCalled();
     expect(onShort).toHaveBeenCalledTimes(2);
