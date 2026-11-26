@@ -678,11 +678,7 @@ export function GardenScene({
         <BedFrame layer="far-post-overlay" />
 
         {/* Watering can (decor, front right) */}
-        <g
-          transform="translate(700 400)"
-          opacity={fx?.type === "water" ? 0 : 1}
-          style={{ transition: "opacity .3s" }}
-        >
+        <g transform="translate(700 400)" data-testid="watering-can">
           <WateringCan />
         </g>
 
@@ -840,17 +836,14 @@ function WaterFx({
   const count = Math.round((drops.length * liters) / 6);
   const wave = liters >= 6 ? drops : [];
   if (method === "can") {
-    const [sx, sy] = [560 + 74, 120 - 31];
+    // The permanent can is at (700, 400); its spout tip is near (759, 375).
+    // Keep the tool visible and animate only the stream and droplets during the water effect.
+    const [sx, sy] = [759, 375];
     return (
       <g data-testid="fx-water-can" data-liters={liters}>
-        <g transform="translate(560 120)">
-          <g className="fx-can">
-            <WateringCan big />
-          </g>
-        </g>
         <path
           className="fx-fall"
-          d={`M${sx} ${sy} Q ${sx + 20} ${sy + 60} ${sx - 10} ${sy + 150}`}
+          d={`M${sx} ${sy} Q 720 425 650 465`}
           stroke="#8EC5E8"
           strokeWidth={2 + liters / 2}
           strokeLinecap="round"
