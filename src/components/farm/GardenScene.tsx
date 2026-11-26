@@ -38,7 +38,7 @@ function rng(seed: number) {
 
 // Keep mature foliage away from the inner timber walls while retaining all 18 planting cells.
 const ROWS = [0.95, 1.5, 2.05];
-const COLS = Array.from({ length: 6 }, (_, i) => 0.95 + i * 0.9);
+const COLS = Array.from({ length: 6 }, (_, i) => 1.1 + i * 0.84);
 
 const SOIL = {
   compact: { base: "#8C6744", light: "#A47D57", dark: "#6E4E33" },
@@ -168,7 +168,7 @@ export function GardenScene({
   const soilInsetPoly = pts(soilQuad(SOIL_GAP + INSET + SOIL_JOIN_OVERLAP));
   // Weed stems/leaves are kept farther inside the bed than soil crumbs and furrows.
   const weedClipPoly = pts(soilQuad(SOIL_GAP + INSET + SOIL_JOIN_OVERLAP + WEED_SAFE_INSET));
-  // Mature leaves are clipped to a slightly inset soil polygon, never across the timber walls.
+  // Keep mature foliage un-clipped; use a compact canopy scale and inset planting grid to clear the timber.
   const fxKey = fx?.key;
   const canPouring = fx?.type === "water" && (fx.water?.method ?? "can") === "can";
 
@@ -601,6 +601,7 @@ export function GardenScene({
                   data-testid="planting-cell-marker"
                   data-world-x={p.x}
                   data-world-y={p.y}
+                  data-plant-scale={sc}
                   transform={`translate(${x} ${y}) rotate(27)`}
                 >
                   <ellipse cy={1.1} rx={7.2} ry={3.3} fill={soil.dark} opacity={0.48} />
@@ -627,7 +628,7 @@ export function GardenScene({
           <g data-testid="plant-canopies">
             {plants.map((p, i) => {
               const [x, y] = iso(p.x, p.y, HS + 4);
-              const sc = 0.9 + (p.x + p.y) * 0.025;
+              const sc = 0.76 + (p.x + p.y) * 0.012;
               return (
                 <g
                   key={`${state.stage}-${i}`}
