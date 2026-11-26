@@ -128,3 +128,12 @@
 - [x] Remove the now-unused plant clipping geometry and add regression coverage that all 18 plant groups render without a foliage clip.
 - [ ] Visually verify the mature crop stage on a phone; automated tests cannot confirm the final plant-to-rim height ratio or whether leaves overlap the timber in perspective.
 - The earlier crop-clip implementation was too aggressive and is superseded by this correction. Figma is not used.
+
+
+# Natural crop size variation — 2026-11-26
+- [x] Add deterministic per-plant canopy scale variation across the existing 18-cell grid.
+- [x] Keep plants nearest the timber compact and let plants toward the centre grow fuller, with subtle variation so rows do not look cloned.
+- [x] Keep foliage un-clipped and preserve the existing planting positions and watering behavior.
+- [x] Add regression coverage for scale range, variation, and larger centre plants than edge plants.
+- [ ] Visually verify mature plants on a phone; automated checks cannot prove the leaf-to-rim clearance in perspective.
+- Figma is not used.
