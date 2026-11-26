@@ -64,3 +64,12 @@
 - [ ] Verify a real touch gesture in iOS Safari and Android Chrome, including scrolling before and after watering mode.
 - Code review finding: the previous implementation placed touch-action and pointer capture on an SVG graphics child while all gesture listeners were attached to that child. The revised implementation owns the active gesture at the root SVG. This is a targeted compatibility fix; physical-device reproduction is still required to confirm the exact browser-specific failure.
 - Verification boundary: jsdom tests and GitHub Actions can verify event routing contracts and coordinate math, but cannot prove native iOS/Android touch behavior. Do not mark mobile visual/interaction acceptance complete until a real-device check is performed.
+
+
+# Lower garden bed roles — 2026-11-26
+- [x] Give the left lower bed the role of a seedling nursery and the right lower bed the role of a pollinator flower garden.
+- [x] Preserve the existing bed positions, isometric geometry, palette and non-interactive foreground layer.
+- [x] Add perspective-aligned Russian timber signs and distinct plant silhouettes.
+- [x] Add regression tests for purpose labels and non-interactive semantics.
+- [ ] Visually verify the two beds in the live preview on desktop and mobile; no visual acceptance is claimed until that check is completed.
+- Figma is not used in this project workflow. No Figma files, layers or integrations were accessed or changed.
