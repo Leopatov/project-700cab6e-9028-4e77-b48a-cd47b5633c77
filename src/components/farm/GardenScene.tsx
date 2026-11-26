@@ -39,7 +39,6 @@ function rng(seed: number) {
 // Keep mature foliage away from the inner timber walls while retaining all 18 planting cells.
 const ROWS = [0.95, 1.5, 2.05];
 const COLS = Array.from({ length: 6 }, (_, i) => 0.95 + i * 0.9);
-const PLANT_SAFE_INSET = 0.14;
 
 const SOIL = {
   compact: { base: "#8C6744", light: "#A47D57", dark: "#6E4E33" },
@@ -170,7 +169,6 @@ export function GardenScene({
   // Weed stems/leaves are kept farther inside the bed than soil crumbs and furrows.
   const weedClipPoly = pts(soilQuad(SOIL_GAP + INSET + SOIL_JOIN_OVERLAP + WEED_SAFE_INSET));
   // Mature leaves are clipped to a slightly inset soil polygon, never across the timber walls.
-  const plantClipPoly = pts(soilQuad(SOIL_GAP + INSET + SOIL_JOIN_OVERLAP + PLANT_SAFE_INSET));
   const fxKey = fx?.key;
   const canPouring = fx?.type === "water" && (fx.water?.method ?? "can") === "can";
 
@@ -263,9 +261,6 @@ export function GardenScene({
           </clipPath>
           <clipPath id="weedClip">
             <polygon points={weedClipPoly} />
-          </clipPath>
-          <clipPath id="plantClip">
-            <polygon points={plantClipPoly} />
           </clipPath>
         </defs>
 
