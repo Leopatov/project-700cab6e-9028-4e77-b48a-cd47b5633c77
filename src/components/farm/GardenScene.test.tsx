@@ -31,6 +31,31 @@ const groupsClippedTo = (container: HTMLElement, id: "soilClip" | "soilInset" | 
 const SHADE_SELECTOR = 'polygon[fill="url(#soilShade)"]';
 
 describe("GardenScene soil clipping", () => {
+  it("keeps all 18 mature plant canopies inside a safe inset from the timber walls", () => {
+    const { container } = render(
+      <GardenScene state={{ ...baseState, stage: "sprout" }} fx={null} />,
+    );
+
+    const canopy = container.querySelector('[data-testid="plant-canopy-clip"]');
+    const clip = container.querySelector("clipPath#plantClip polygon");
+    const soilInset = container.querySelector("clipPath#soilInset polygon");
+    const cells = Array.from(container.querySelectorAll("[data-plant-cell]"));
+
+    expect(canopy).not.toBeNull();
+    expect(canopy).toHaveAttribute("clip-path", "url(#plantClip)");
+    expect(clip).not.toBeNull();
+    expect(soilInset).not.toBeNull();
+    expect(clip?.getAttribute("points")).not.toBe(soilInset?.getAttribute("points"));
+    expect(cells).toHaveLength(18);
+
+    const xs = cells.map((cell) => Number(cell.getAttribute("data-world-x")));
+    const ys = cells.map((cell) => Number(cell.getAttribute("data-world-y")));
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(0.95);
+    expect(Math.max(...xs)).toBeLessThanOrEqual(5.45);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0.95);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(2.05);
+  });
+
   it("keeps ground grass behind the rear frame, soil inside the frame, and front timber above the soil", () => {
     const { container } = render(<GardenScene state={baseState} fx={null} />);
     const shadow = container.querySelector('[data-testid="bed-drop-shadow"]');
