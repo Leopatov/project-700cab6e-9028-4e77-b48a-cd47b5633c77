@@ -256,6 +256,26 @@
     box-shadow: 0 0 0 6px oklch(0.64 0.15 138 / 0%);
   }
 }
+/* The spout stays anchored while the can body tips forward to pour. */
+.watering-can-pouring {
+  transform-box: fill-box;
+  transform-origin: 94% 19%;
+  animation: watering-can-pour 1.15s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+@keyframes watering-can-pour {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  24% {
+    transform: rotate(22deg);
+  }
+  58% {
+    transform: rotate(22deg);
+  }
+}
+
 .fx-fall {
   animation: fx-fall 1.1s ease-in both;
 }
@@ -303,7 +323,8 @@
   .fx-puff,
   .plant-sway,
   .rise-in,
-  .glow-ring {
+  .glow-ring,
+  .watering-can-pouring {
     animation: none !important;
   }
   .fx-fall,
