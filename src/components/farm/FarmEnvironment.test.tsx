@@ -225,6 +225,31 @@ describe("FarmEnvironment", () => {
     });
   });
 
+  it("grounds both foreground garden beds with the shared soft contact shadow", () => {
+    const { container } = render(
+      <svg>
+        <FarmEnvironment layer="background" />
+        <FarmEnvironment layer="foreground" />
+      </svg>,
+    );
+
+    const beds = Array.from(container.querySelectorAll('[data-scenery="additional-bed"]'));
+    expect(beds).toHaveLength(2);
+
+    beds.forEach((bed) => {
+      const shadow = bed.querySelector('[data-scenery-shadow="additional-bed"]');
+      const surface = bed.querySelector('[data-scenery-surface="additional-bed-top"]');
+
+      expect(shadow).not.toBeNull();
+      expect(surface).not.toBeNull();
+      expect(bed.firstElementChild).toBe(shadow);
+      expect(shadow?.nextElementSibling).toBe(surface);
+      expect(shadow?.getAttribute("filter")).toBe("url(#farm-environment-contact-shadow)");
+      expect(shadow?.getAttribute("transform")).toBe("translate(2 10)");
+      expect(Number(shadow?.getAttribute("opacity"))).toBe(0.18);
+    });
+  });
+
   it("defines the contact-shadow filter once across both environment layers", () => {
     const { container } = render(
       <svg>
@@ -236,7 +261,7 @@ describe("FarmEnvironment", () => {
     expect(container.querySelectorAll("filter#farm-environment-contact-shadow")).toHaveLength(1);
 
     const shadows = container.querySelectorAll("[data-scenery-shadow]");
-    expect(shadows).toHaveLength(10);
+    expect(shadows).toHaveLength(12);
     shadows.forEach((shadow) => {
       expect(shadow.getAttribute("filter")).toBe("url(#farm-environment-contact-shadow)");
     });
