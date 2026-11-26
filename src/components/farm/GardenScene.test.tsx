@@ -56,7 +56,9 @@ describe("GardenScene soil clipping", () => {
     expect(Math.max(...scales)).toBeLessThanOrEqual(0.95);
     expect(Math.max(...scales) - Math.min(...scales)).toBeGreaterThan(0.1);
 
-    const middleRow = cells.filter((cell) => Number(cell.getAttribute("data-world-y")) === 1.5);
+    const middleRow = cells.filter(
+      (cell) => Number(cell.getAttribute("data-world-y")) === 1.5,
+    );
     const edgeCanopies = middleRow.filter((cell) => {
       const x = Number(cell.getAttribute("data-world-x"));
       return x === 1.1 || x === 5.3;
@@ -66,7 +68,10 @@ describe("GardenScene soil clipping", () => {
       return x === 2.78 || x === 3.62;
     });
     const averageScale = (group: Element[]) =>
-      group.reduce((sum, cell) => sum + Number(cell.getAttribute("data-plant-scale")), 0) / group.length;
+      group.reduce(
+        (sum, cell) => sum + Number(cell.getAttribute("data-plant-scale")),
+        0,
+      ) / group.length;
     expect(averageScale(fullerCanopies)).toBeGreaterThan(averageScale(edgeCanopies));
   });
 
