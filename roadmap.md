@@ -120,3 +120,11 @@
 - [x] Add regression coverage for can tilt activation, watering method, reduced-motion CSS and all 18 protected planting positions.
 - [ ] Verify the actual tilt direction, timing and crop/wall clearance in the live mobile preview; automated tests do not replace visual review.
 - Figma is not used in this workflow.
+
+
+# Restore mature crop height above bed rim — 2026-11-26
+- [x] Remove the foliage clip-path that cut the leaves at the projected soil plane and made mature plants appear lower than the timber walls.
+- [x] Preserve the inset 18-cell planting grid so roots stay clear of the inner walls without clipping the foliage.
+- [x] Remove the now-unused plant clipping geometry and add regression coverage that all 18 plant groups render without a foliage clip.
+- [ ] Visually verify the mature crop stage on a phone; automated tests cannot confirm the final plant-to-rim height ratio or whether leaves overlap the timber in perspective.
+- The earlier crop-clip implementation was too aggressive and is superseded by this correction. Figma is not used.

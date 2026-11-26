@@ -31,21 +31,17 @@ const groupsClippedTo = (container: HTMLElement, id: "soilClip" | "soilInset" | 
 const SHADE_SELECTOR = 'polygon[fill="url(#soilShade)"]';
 
 describe("GardenScene soil clipping", () => {
-  it("keeps all 18 mature plant canopies inside a safe inset from the timber walls", () => {
+  it("keeps all 18 mature plant canopies un-clipped so foliage can rise above the wooden rim", () => {
     const { container } = render(
       <GardenScene state={{ ...baseState, stage: "sprout" }} fx={null} />,
     );
 
-    const canopy = container.querySelector('[data-testid="plant-canopy-clip"]');
-    const clip = container.querySelector("clipPath#plantClip polygon");
-    const soilInset = container.querySelector("clipPath#soilInset polygon");
+    const canopies = container.querySelector('[data-testid="plant-canopies"]');
     const cells = Array.from(container.querySelectorAll("[data-plant-cell]"));
 
-    expect(canopy).not.toBeNull();
-    expect(canopy).toHaveAttribute("clip-path", "url(#plantClip)");
-    expect(clip).not.toBeNull();
-    expect(soilInset).not.toBeNull();
-    expect(clip?.getAttribute("points")).not.toBe(soilInset?.getAttribute("points"));
+    expect(canopies).not.toBeNull();
+    expect(canopies).not.toHaveAttribute("clip-path");
+    expect(container.querySelector("clipPath#plantClip")).toBeNull();
     expect(cells).toHaveLength(18);
 
     const xs = cells.map((cell) => Number(cell.getAttribute("data-world-x")));
