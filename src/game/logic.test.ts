@@ -8,6 +8,7 @@ import {
   nextDay,
   setCrop,
   daysLeft,
+  restore,
 } from "./logic";
 
 const run = (...acts: Parameters<typeof applyAction>[1][]) =>
@@ -111,5 +112,80 @@ describe("applyWater", () => {
 
   it("applyAction('water') still adds +28 (4 л)", () => {
     expect(applyAction(sown(), "water").state.moisture).toBe(48);
+  });
+});
+
+describe("save restoration", () => {
+  const validSave = {
+    ...createInitialState(),
+    day: 4,
+    crop: "carrot" as const,
+    stage: "sprout" as const,
+    moisture: 52,
+    log: [{ id: 8, day: 4, kind: "stage" as const, text: "Появились всходы." }],
+    nextId: 9,
+  };
+
+  it("restores a valid saved game without changing known fields", () => {
+    expect(restore(validSave)).toEqual(validSave);
+  });
+
+  it("fills fields missing from an older v1 save with safe defaults", () => {
+    const restored = restore({ version: 1, day: 3, stage: "cleared" });
+
+    expect(restored).not.toBeNull();
+    expect(restored).toMatchObject({
+      version: 1,
+      crop: "radish",
+      day: 3,
+      stage: "cleared",
+      moisture: 46,
+      health: 100,
+      testMode: false,
+    });
+  });
+
+  it.each([
+    null,
+    [],
+    "not a save",
+    {},
+    { ...validSave, version: 2 },
+    { ...validSave, day: 0 },
+    { ...validSave, day: 1.5 },
+    { ...validSave, stage: "unknown" },
+    { ...validSave, crop: "tomato" },
+    { ...validSave, moisture: 101 },
+    { ...validSave, health: -1 },
+    { ...validSave, compost: 3 },
+    { ...validSave, weeds: "false" },
+    { ...validSave, log: {} },
+  ])("rejects malformed top-level save data %#", (raw) => {
+    expect(restore(raw)).toBeNull();
+  });
+
+  it("drops malformed and duplicate log entries and prevents nextId collisions", () => {
+    const restored = restore({
+      ...validSave,
+      nextId: 2,
+      log: [
+        { id: 3, day: 4, kind: "stage", text: "Valid entry" },
+        { id: 3, day: 4, kind: "tip", text: "Duplicate id" },
+        { id: 4, day: 0, kind: "tip", text: "Invalid day" },
+        { id: 5, day: 4, kind: "unknown", text: "Invalid kind" },
+        { id: 6, day: 4, kind: "tip", text: "" },
+        { id: 7, day: 4, kind: "tip", text: "x".repeat(501) },
+      ],
+    });
+
+    expect(restored?.log).toEqual([{ id: 3, day: 4, kind: "stage", text: "Valid entry" }]);
+    expect(restored?.nextId).toBe(4);
+  });
+
+  it("ignores unknown properties instead of spreading them into game state", () => {
+    const restored = restore({ ...validSave, injected: { unsafe: true } });
+
+    expect(restored).not.toBeNull();
+    expect(restored).not.toHaveProperty("injected");
   });
 });
