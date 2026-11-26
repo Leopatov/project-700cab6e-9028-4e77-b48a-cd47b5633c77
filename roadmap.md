@@ -82,3 +82,12 @@
 - [x] Add regression tests for the three headings and the existing radish/carrot values.
 - [ ] Verify the changing heading in the live desktop/mobile preview; no visual acceptance is claimed before preview review.
 - Figma is not used in this workflow and no Figma files or integrations were accessed or changed.
+
+
+# Watering can visibility continuity — 2026-11-26
+- [x] Keep the permanent can at the front-right of the bed visible while watering FX is active.
+- [x] Remove the second animated can instance from the FX layer so the tool is not duplicated or moved to a detached position.
+- [x] Anchor the animated water stream to the visible can's spout; leave water volume, moisture calculation and pointer gesture logic unchanged.
+- [x] Add a regression test for persistent can visibility, single instance, and stream origin.
+- [ ] Verify can/stream alignment and motion on the live desktop/mobile preview; code tests do not establish visual acceptance.
+- Figma is not used in this workflow and no Figma files or integrations were accessed or changed.
