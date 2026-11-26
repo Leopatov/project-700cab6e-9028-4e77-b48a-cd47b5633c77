@@ -627,9 +627,9 @@ export function GardenScene({
           </g>
         )}
 
-        {/* Plants: roots stay on the planting grid; mature foliage is kept inside the bed walls. */}
+        {/* Plant roots sit on the soil; foliage must rise freely above the wooden rim. */}
         {growing && (
-          <g clipPath="url(#plantClip)" data-testid="plant-canopy-clip">
+          <g data-testid="plant-canopies">
             {plants.map((p, i) => {
               const [x, y] = iso(p.x, p.y, HS + 4);
               const sc = 0.9 + (p.x + p.y) * 0.025;
