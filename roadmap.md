@@ -91,3 +91,11 @@
 - [x] Add a regression test for persistent can visibility, single instance, and stream origin.
 - [ ] Verify can/stream alignment and motion on the live desktop/mobile preview; code tests do not establish visual acceptance.
 - Figma is not used in this workflow and no Figma files or integrations were accessed or changed.
+
+
+# Remove superseded watering-can animation code — 2026-11-26
+- [x] Remove the unused `.fx-can` keyframes, animation rule and reduced-motion override after moving to one persistent visible can.
+- [x] Simplify the remaining WateringCan component now that no enlarged animated duplicate is rendered.
+- [x] Keep the persistent can, stream/drop animations and 2.4s water-FX lifetime unchanged.
+- [x] Remove the obsolete reduced-motion CSS assertion; dedicated tests continue to guard one visible can and stream origin.
+- Figma is not used in this workflow. Live preview visual review remains pending.

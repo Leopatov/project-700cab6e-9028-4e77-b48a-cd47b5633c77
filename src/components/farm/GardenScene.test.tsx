@@ -215,9 +215,5 @@ describe("reduced-motion action feedback", () => {
     opacity: 1;
     transform: none;
   }`);
-    expect(reducedMotion).toContain(`.fx-can {
-    opacity: 1;
-    transform: rotate(-22deg);
-  }`);
   });
 });
