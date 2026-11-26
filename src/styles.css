@@ -217,24 +217,6 @@
     opacity: 0;
   }
 }
-@keyframes fx-can {
-  0% {
-    transform: rotate(0deg) translateY(-10px);
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  22%,
-  90% {
-    transform: rotate(-22deg);
-    opacity: 1;
-  }
-  100% {
-    transform: rotate(0deg);
-    opacity: 0;
-  }
-}
 @keyframes sway {
   0%,
   100% {
@@ -287,11 +269,6 @@
   transform-box: fill-box;
   transform-origin: center;
 }
-.fx-can {
-  animation: fx-can 2.3s ease-in-out both;
-  transform-box: fill-box;
-  transform-origin: 20% 60%;
-}
 .plant-sway {
   animation: sway 5s ease-in-out infinite;
   transform-box: fill-box;
@@ -324,7 +301,6 @@
   .fx-fall,
   .fx-pop,
   .fx-puff,
-  .fx-can,
   .plant-sway,
   .rise-in,
   .glow-ring {
@@ -335,10 +311,6 @@
   .fx-puff {
     opacity: 1;
     transform: none;
-  }
-  .fx-can {
-    opacity: 1;
-    transform: rotate(-22deg);
   }
   .weeds-layer {
     transition: none;
