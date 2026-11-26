@@ -179,7 +179,7 @@ export function GardenScene({
       onPointerCancel={watering ? (e) => finish(e, true) : undefined}
       onLostPointerCapture={watering ? (e) => finish(e, true) : undefined}
     >
-    <svg
+      <svg
         ref={svgRef}
         viewBox="-85 -155 970 825"
         className="h-auto w-full"
@@ -260,7 +260,7 @@ export function GardenScene({
             <polygon points={weedClipPoly} />
           </clipPath>
         </defs>
-  
+
         {/* Ground & environment */}
         <rect x={-85} y={-155} width={970} height={825} fill="url(#ground)" />
         {deco.grass.map((g, i) => (
@@ -276,7 +276,15 @@ export function GardenScene({
         <FarmEnvironment layer="background" />
         {/* Stone */}
         <g transform="translate(128 330)">
-          <ellipse cx={0} cy={14} rx={34} ry={10} fill="#3E4A2A" opacity={0.3} filter="url(#blur2)" />
+          <ellipse
+            cx={0}
+            cy={14}
+            rx={34}
+            ry={10}
+            fill="#3E4A2A"
+            opacity={0.3}
+            filter="url(#blur2)"
+          />
           <path
             d="M-30 10 C -32 -10, -8 -20, 10 -16 C 30 -12, 34 4, 28 12 C 10 20, -20 20, -30 10 Z"
             fill="#B8B3A3"
@@ -291,7 +299,15 @@ export function GardenScene({
         </g>
         {/* Crate with radish tops */}
         <g transform="translate(640 150)">
-          <ellipse cx={8} cy={42} rx={50} ry={12} fill="#2F3B1E" opacity={0.3} filter="url(#blur2)" />
+          <ellipse
+            cx={8}
+            cy={42}
+            rx={50}
+            ry={12}
+            fill="#2F3B1E"
+            opacity={0.3}
+            filter="url(#blur2)"
+          />
           <polygon points="-38,0 20,-14 56,6 -2,22" fill="#C9935A" />
           <polygon points="-38,0 -2,22 -2,48 -38,26" fill="#B07A43" />
           <polygon points="-2,22 56,6 56,32 -2,48" fill="#93602F" />
@@ -318,7 +334,7 @@ export function GardenScene({
           />
           <path d="M0 0 C 6 6, 18 6, 30 -6" stroke="#B9653B" strokeWidth={3} fill="none" />
         </g>
-  
+
         {/* Bed drop shadow */}
         <polygon
           data-testid="bed-drop-shadow"
@@ -381,7 +397,7 @@ export function GardenScene({
             opacity={0.22}
           />
         </g>
-  
+
         {/* Contact grass at the outer base, drawn before the box so it never covers it */}
         <g data-testid="bed-base-grass" pointerEvents="none">
           {Array.from({ length: 16 }, (_, i) => {
@@ -402,7 +418,7 @@ export function GardenScene({
         </g>
         <BedFrame layer="rear" />
         <BedFrame layer="interior" />
-  
+
         {/* Soil */}
         <polygon
           data-testid="bed-soil-surface"
@@ -559,12 +575,12 @@ export function GardenScene({
             </g>
           )}
         </g>
-  
+
         {/* Soil shade gradient spans the full soil outline. */}
         <g clipPath="url(#soilClip)">
           <polygon points={soilPoly} fill="url(#soilShade)" />
         </g>
-  
+
         {/* Empty seed pockets appear only after composting, when sowing is the next valid action. */}
         {state.stage === "composted" && (
           <g
@@ -592,7 +608,7 @@ export function GardenScene({
             })}
           </g>
         )}
-  
+
         {/* Harvest holes */}
         {state.stage === "harvested" && (
           <g clipPath="url(#soilInset)">
@@ -602,7 +618,7 @@ export function GardenScene({
             })}
           </g>
         )}
-  
+
         {/* Plants */}
         {growing &&
           plants.map((p, i) => {
@@ -616,7 +632,7 @@ export function GardenScene({
               </g>
             );
           })}
-  
+
         {/* Weeds */}
         <g
           className={`weeds-layer ${state.weeds ? "" : "weeds-gone"}`}
@@ -655,12 +671,12 @@ export function GardenScene({
             );
           })}
         </g>
-  
+
         {/* The far inside walls and back rim are the final occluder for any foliage near that edge. */}
         <BedFrame layer="rear-overlay" />
         <BedFrame layer="front" />
         <BedFrame layer="far-post-overlay" />
-  
+
         {/* Watering can (decor, front right) */}
         <g
           transform="translate(700 400)"
@@ -669,7 +685,7 @@ export function GardenScene({
         >
           <WateringCan />
         </g>
-  
+
         {/* Mature harvest pile */}
         {state.stage === "harvested" && (
           <g transform="translate(560 470)">
@@ -686,7 +702,7 @@ export function GardenScene({
             ))}
           </g>
         )}
-  
+
         {/* Action FX */}
         {fx && (
           <g key={fxKey} pointerEvents="none">
@@ -743,9 +759,9 @@ export function GardenScene({
               })}
           </g>
         )}
-  
+
         <FarmEnvironment layer="foreground" />
-  
+
         {/* Interactive watering zone: only present while watering mode is active */}
         {watering && (
           <g>
