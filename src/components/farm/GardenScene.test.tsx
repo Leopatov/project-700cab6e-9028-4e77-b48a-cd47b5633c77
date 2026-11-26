@@ -179,30 +179,27 @@ describe("GardenScene soil clipping", () => {
 });
 
 describe("watering FX timing", () => {
-  it("keeps the watering can and its last staggered drops mounted through the full animation", () => {
+  it("keeps the permanent can visible and the last staggered drops mounted", () => {
     const { container } = render(
       <GardenScene
         state={baseState}
         fx={{ type: "water", key: 1, water: { liters: 6, method: "can" } }}
       />,
     );
-    expect(container.querySelector('[data-testid="fx-water-can"] .fx-can')).not.toBeNull();
+
+    const can = container.querySelector('[data-testid="watering-can"]');
+    expect(can).not.toBeNull();
+    expect(can?.getAttribute("opacity")).not.toBe("0");
+    expect(container.querySelector('[data-testid="fx-water-can"] .fx-can')).toBeNull();
 
     const styles = readFileSync("src/styles.css", "utf8");
-    const canDuration = Number(
-      styles.match(/\.fx-can\s*\{\s*animation:\s*fx-can\s+([\d.]+)s/)?.[1],
-    );
     const dropDuration = Number(
       styles.match(/\.fx-fall\s*\{\s*animation:\s*fx-fall\s+([\d.]+)s/)?.[1],
     );
-    const canKeyframes = styles.match(/@keyframes fx-can\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
 
-    expect(canDuration).toBe(2.3);
     expect(dropDuration).toBe(1.1);
     // The latest shower drop is delayed 1.16s, then needs the full 1.1s fall animation.
     expect(WATER_FX_LIFETIME_MS).toBeGreaterThanOrEqual(1160 + dropDuration * 1000);
-    expect(WATER_FX_LIFETIME_MS).toBeGreaterThanOrEqual(canDuration * 1000);
-    expect(canKeyframes).toMatch(/90%\s*\{[^}]*opacity:\s*1/s);
   });
 });
 
