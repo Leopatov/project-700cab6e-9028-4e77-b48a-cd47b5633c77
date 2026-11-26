@@ -444,7 +444,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return prototype === Object.prototype || prototype === null;
 }
 
-function isSafeIntegerInRange(value: unknown, min: number, max = Number.MAX_SAFE_INTEGER): value is number {
+function isSafeIntegerInRange(
+  value: unknown,
+  min: number,
+  max = Number.MAX_SAFE_INTEGER,
+): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= min && value <= max;
 }
 
@@ -520,14 +524,12 @@ export function restore(raw: unknown): GameState | null {
       return true;
     })
     .slice(0, 80)
-    .map(
-      (entry): LogEntry => ({
-        id: entry.id as number,
-        day: entry.day as number,
-        kind: entry.kind as LogKind,
-        text: entry.text as string,
-      }),
-    );
+    .map((entry): LogEntry => ({
+      id: entry.id as number,
+      day: entry.day as number,
+      kind: entry.kind as LogKind,
+      text: entry.text as string,
+    }));
 
   const nextId = Math.max(suppliedNextId, ...log.map((entry) => entry.id + 1), initial.nextId);
 
