@@ -235,7 +235,7 @@ function Farm() {
                   </button>
                 ))}
               </div>
-              <CropGuide crop={state.crop} />
+              <CropGuide crop={state.crop} stage={state.stage} />
             </div>
             <Meter
               label="Рост"
