@@ -642,7 +642,12 @@ export function GardenScene({
                   transform={`translate(${x} ${y}) scale(${sc})`}
                 >
                   <g className="rise-in">
-                    <Plant crop={state.crop} stage={state.stage} band={band} health={state.health} />
+                    <Plant
+                      crop={state.crop}
+                      stage={state.stage}
+                      band={band}
+                      health={state.health}
+                    />
                   </g>
                 </g>
               );
