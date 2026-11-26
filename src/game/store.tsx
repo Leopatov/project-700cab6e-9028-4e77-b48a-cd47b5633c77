@@ -80,7 +80,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (hydrated) localStorage.setItem(KEY, JSON.stringify(state));
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
+      // Storage can be unavailable or full; keep the current session usable in memory.
+    }
   }, [state, hydrated]);
 
   useEffect(() => {
