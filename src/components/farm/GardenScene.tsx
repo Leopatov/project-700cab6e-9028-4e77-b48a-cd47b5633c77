@@ -81,7 +81,7 @@ export function GardenScene({
   };
   const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!watering || stroke.current) return;
-    // Start only on the soil hit area, but capture the gesture on the root SVG.
+    // Start only on the soil hit area, then capture the gesture on the HTML wrapper.
     // This keeps pointermove/up delivery stable when a touch leaves the polygon.
     const target = e.target as Element | null;
     if (!target?.closest(".water-zone")) return;
@@ -180,618 +180,618 @@ export function GardenScene({
       onLostPointerCapture={watering ? (e) => finish(e, true) : undefined}
     >
     <svg
-      ref={svgRef}
-      viewBox="-85 -155 970 825"
-      className="h-auto w-full"
-      role={watering ? "group" : "img"}
-      aria-label={
-        watering
-          ? "Игровая сцена. Для полива проведите по грядке или сфокусируйте её и нажмите Enter или Пробел."
-          : `Ферма: домик, сарай, загон с овцами, пруд с мостиком, сад и три грядки. Основная культура — ${state.crop === "carrot" ? "морковь" : "редис"}. Стадия: ${state.stage}${state.stage === "composted" ? ". На грядке отмечено 18 посадочных мест, она готова к посеву." : ""}`
-      }
-    >
-      <title>Ферма на ладони — изометрический сад</title>
-      <defs>
-        <radialGradient id="ground" cx="45%" cy="45%" r="65%">
-          <stop offset="0%" stopColor="#A9C278" />
-          <stop offset="60%" stopColor="#8EAE62" />
-          <stop offset="100%" stopColor="#6F9150" />
-        </radialGradient>
-        <linearGradient id="oakFront" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#D49A57" />
-          <stop offset="100%" stopColor="#A86F38" />
-        </linearGradient>
-        <linearGradient id="oakSide" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#B57B40" />
-          <stop offset="100%" stopColor="#8A5A2B" />
-        </linearGradient>
-        <linearGradient id="bed-board-front" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#E1B477" />
-          <stop offset="28%" stopColor="#D09A5A" />
-          <stop offset="100%" stopColor="#A96D38" />
-        </linearGradient>
-        <linearGradient id="bed-board-side" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#C58A4E" />
-          <stop offset="100%" stopColor="#80502B" />
-        </linearGradient>
-        <linearGradient id="bed-post-front" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#DFAE70" />
-          <stop offset="100%" stopColor="#A86C37" />
-        </linearGradient>
-        <linearGradient id="bed-post-side" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#B98249" />
-          <stop offset="100%" stopColor="#754722" />
-        </linearGradient>
-        <linearGradient id="bed-post-back" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#D2A06A" />
-          <stop offset="100%" stopColor="#986338" />
-        </linearGradient>
-        <linearGradient id="bed-post-left" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#B98049" />
-          <stop offset="100%" stopColor="#754923" />
-        </linearGradient>
-        <linearGradient id="leafShine" x1="0" y1="1" x2="0.4" y2="0">
-          <stop offset="0%" stopColor="#000" stopOpacity="0.25" />
-          <stop offset="70%" stopColor="#fff" stopOpacity="0.1" />
-          <stop offset="100%" stopColor="#FFF6C8" stopOpacity="0.45" />
-        </linearGradient>
-        <radialGradient id="sun" cx="15%" cy="0%" r="80%">
-          <stop offset="0%" stopColor="#FFF1B8" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#FFF1B8" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="soilShade" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#000" stopOpacity="0.35" />
-          <stop offset="18%" stopColor="#000" stopOpacity="0" />
-          <stop offset="100%" stopColor="#fff" stopOpacity="0.06" />
-        </linearGradient>
-        <filter id="blur6">
-          <feGaussianBlur stdDeviation="6" />
-        </filter>
-        <filter id="blur2">
-          <feGaussianBlur stdDeviation="2" />
-        </filter>
-        <clipPath id="soilClip">
-          <polygon points={soilPoly} />
-        </clipPath>
-        <clipPath id="soilInset">
-          <polygon points={soilInsetPoly} />
-        </clipPath>
-        <clipPath id="weedClip">
-          <polygon points={weedClipPoly} />
-        </clipPath>
-      </defs>
-
-      {/* Ground & environment */}
-      <rect x={-85} y={-155} width={970} height={825} fill="url(#ground)" />
-      {deco.grass.map((g, i) => (
-        <path
-          key={i}
-          d={`M${g.x} ${g.y} l${-2 + g.k * 2} -7 M${g.x + 3} ${g.y} l${1 + g.k} -9 M${g.x + 6} ${g.y} l2 -6`}
-          stroke={g.k > 0.5 ? "#6B8F45" : "#A3BF6C"}
-          strokeWidth={1.4}
-          strokeLinecap="round"
-          opacity={0.75}
-        />
-      ))}
-      <FarmEnvironment layer="background" />
-      {/* Stone */}
-      <g transform="translate(128 330)">
-        <ellipse cx={0} cy={14} rx={34} ry={10} fill="#3E4A2A" opacity={0.3} filter="url(#blur2)" />
-        <path
-          d="M-30 10 C -32 -10, -8 -20, 10 -16 C 30 -12, 34 4, 28 12 C 10 20, -20 20, -30 10 Z"
-          fill="#B8B3A3"
-        />
-        <path
-          d="M-22 -2 C -14 -14, 4 -16, 16 -10"
-          stroke="#D9D5C7"
-          strokeWidth={4}
-          fill="none"
-          strokeLinecap="round"
-        />
-      </g>
-      {/* Crate with radish tops */}
-      <g transform="translate(640 150)">
-        <ellipse cx={8} cy={42} rx={50} ry={12} fill="#2F3B1E" opacity={0.3} filter="url(#blur2)" />
-        <polygon points="-38,0 20,-14 56,6 -2,22" fill="#C9935A" />
-        <polygon points="-38,0 -2,22 -2,48 -38,26" fill="#B07A43" />
-        <polygon points="-2,22 56,6 56,32 -2,48" fill="#93602F" />
-        <path d="M-38 13 L-2 35 L56 19" stroke="#7A4D25" strokeWidth={1.5} fill="none" />
-        {state.harvested > 0 && (
-          <g transform="translate(8 6)">
-            <g transform="translate(-14 2) scale(0.8)">
-              <Radish size={8} />
-            </g>
-            <g transform="translate(6 -2) scale(0.8)">
-              <Radish size={8} />
-            </g>
-            <g transform="translate(22 6) scale(0.8)">
-              <Radish size={8} />
-            </g>
-          </g>
-        )}
-      </g>
-      {/* Gloves */}
-      <g transform="translate(120 230) rotate(-18)">
-        <path
-          d="M0 0 C -6 -14, 4 -24, 14 -20 L 26 -26 C 30 -24, 28 -18, 24 -16 L 30 -6 C 26 4, 10 8, 0 0 Z"
-          fill="#E08A5A"
-        />
-        <path d="M0 0 C 6 6, 18 6, 30 -6" stroke="#B9653B" strokeWidth={3} fill="none" />
-      </g>
-
-      {/* Bed drop shadow */}
-      <polygon
-        data-testid="bed-drop-shadow"
-        points={pts([
-          [0.2, 0.3],
-          [L + 0.45, 0.3],
-          [L + 0.45, W + 0.45],
-          [0.2, W + 0.45],
-        ])}
-        fill="#26331A"
-        opacity={0.24}
-        filter="url(#blur6)"
-      />
-      {/* Tight contact occlusion directly under the two camera-facing base edges. */}
-      <g data-testid="bed-ground-contact" pointerEvents="none">
-        <polyline
-          points={pts([
-            [0.08, W + 0.055, -0.15],
-            [L - 0.08, W + 0.055, -0.15],
-          ])}
-          fill="none"
-          stroke="#26331A"
-          strokeWidth={8}
-          strokeLinecap="round"
-          opacity={0.24}
-          filter="url(#blur2)"
-        />
-        <polyline
-          points={pts([
-            [L + 0.055, 0.08, -0.15],
-            [L + 0.055, W - 0.08, -0.15],
-          ])}
-          fill="none"
-          stroke="#26331A"
-          strokeWidth={8}
-          strokeLinecap="round"
-          opacity={0.24}
-          filter="url(#blur2)"
-        />
-        <polyline
-          points={pts([
-            [0.08, W + 0.015, 0],
-            [L - 0.08, W + 0.015, 0],
-          ])}
-          fill="none"
-          stroke="#3B2A1B"
-          strokeWidth={2.3}
-          strokeLinecap="round"
-          opacity={0.22}
-        />
-        <polyline
-          points={pts([
-            [L + 0.015, 0.08, 0],
-            [L + 0.015, W - 0.08, 0],
-          ])}
-          fill="none"
-          stroke="#3B2A1B"
-          strokeWidth={2.3}
-          strokeLinecap="round"
-          opacity={0.22}
-        />
-      </g>
-
-      {/* Contact grass at the outer base, drawn before the box so it never covers it */}
-      <g data-testid="bed-base-grass" pointerEvents="none">
-        {Array.from({ length: 16 }, (_, i) => {
-          const onFront = i < 11;
-          const [gx, gy] = onFront
-            ? iso(0.3 + i * 0.58, W + 0.06, 0)
-            : iso(L + 0.06, 0.3 + (i - 11) * 0.6, 0);
-          return (
-            <path
-              key={i}
-              d={`M${gx - 5} ${gy + 2} l-3 -8 M${gx} ${gy + 3} l1 -11 M${gx + 5} ${gy + 2} l4 -7`}
-              stroke={i % 2 ? "#5E8240" : "#86A85A"}
-              strokeWidth={1.6}
-              strokeLinecap="round"
-            />
-          );
-        })}
-      </g>
-      <BedFrame layer="rear" />
-      <BedFrame layer="interior" />
-
-      {/* Soil */}
-      <polygon
-        data-testid="bed-soil-surface"
-        points={soilPoly}
-        fill={soil.base}
-        style={{ transition: "fill .8s ease" }}
-      />
-      <g clipPath="url(#soilInset)">
-        {/* clods / crumbs */}
-        {deco.clods
-          .slice(0, state.stage === "overgrown" || state.stage === "cleared" ? 26 : 70)
-          .map((c, i) => {
-            const [x, y] = iso(c.p[0], c.p[1], HS);
-            const s = prepared ? c.s : c.s * 1.4;
-            return (
-              <g key={i}>
-                <ellipse cx={x + 1} cy={y + 1} rx={s} ry={s * 0.6} fill={soil.dark} />
-                <ellipse
-                  cx={x}
-                  cy={y}
-                  rx={s}
-                  ry={s * 0.62}
-                  fill={c.k > 0.5 ? soil.light : soil.base}
-                />
-                <ellipse
-                  cx={x - s * 0.3}
-                  cy={y - s * 0.25}
-                  rx={s * 0.4}
-                  ry={s * 0.2}
-                  fill="#fff"
-                  opacity={0.12}
-                />
+        ref={svgRef}
+        viewBox="-85 -155 970 825"
+        className="h-auto w-full"
+        role={watering ? "group" : "img"}
+        aria-label={
+          watering
+            ? "Игровая сцена. Для полива проведите по грядке или сфокусируйте её и нажмите Enter или Пробел."
+            : `Ферма: домик, сарай, загон с овцами, пруд с мостиком, сад и три грядки. Основная культура — ${state.crop === "carrot" ? "морковь" : "редис"}. Стадия: ${state.stage}${state.stage === "composted" ? ". На грядке отмечено 18 посадочных мест, она готова к посеву." : ""}`
+        }
+      >
+        <title>Ферма на ладони — изометрический сад</title>
+        <defs>
+          <radialGradient id="ground" cx="45%" cy="45%" r="65%">
+            <stop offset="0%" stopColor="#A9C278" />
+            <stop offset="60%" stopColor="#8EAE62" />
+            <stop offset="100%" stopColor="#6F9150" />
+          </radialGradient>
+          <linearGradient id="oakFront" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#D49A57" />
+            <stop offset="100%" stopColor="#A86F38" />
+          </linearGradient>
+          <linearGradient id="oakSide" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#B57B40" />
+            <stop offset="100%" stopColor="#8A5A2B" />
+          </linearGradient>
+          <linearGradient id="bed-board-front" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#E1B477" />
+            <stop offset="28%" stopColor="#D09A5A" />
+            <stop offset="100%" stopColor="#A96D38" />
+          </linearGradient>
+          <linearGradient id="bed-board-side" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#C58A4E" />
+            <stop offset="100%" stopColor="#80502B" />
+          </linearGradient>
+          <linearGradient id="bed-post-front" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#DFAE70" />
+            <stop offset="100%" stopColor="#A86C37" />
+          </linearGradient>
+          <linearGradient id="bed-post-side" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#B98249" />
+            <stop offset="100%" stopColor="#754722" />
+          </linearGradient>
+          <linearGradient id="bed-post-back" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#D2A06A" />
+            <stop offset="100%" stopColor="#986338" />
+          </linearGradient>
+          <linearGradient id="bed-post-left" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#B98049" />
+            <stop offset="100%" stopColor="#754923" />
+          </linearGradient>
+          <linearGradient id="leafShine" x1="0" y1="1" x2="0.4" y2="0">
+            <stop offset="0%" stopColor="#000" stopOpacity="0.25" />
+            <stop offset="70%" stopColor="#fff" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="#FFF6C8" stopOpacity="0.45" />
+          </linearGradient>
+          <radialGradient id="sun" cx="15%" cy="0%" r="80%">
+            <stop offset="0%" stopColor="#FFF1B8" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#FFF1B8" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="soilShade" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#000" stopOpacity="0.35" />
+            <stop offset="18%" stopColor="#000" stopOpacity="0" />
+            <stop offset="100%" stopColor="#fff" stopOpacity="0.06" />
+          </linearGradient>
+          <filter id="blur6">
+            <feGaussianBlur stdDeviation="6" />
+          </filter>
+          <filter id="blur2">
+            <feGaussianBlur stdDeviation="2" />
+          </filter>
+          <clipPath id="soilClip">
+            <polygon points={soilPoly} />
+          </clipPath>
+          <clipPath id="soilInset">
+            <polygon points={soilInsetPoly} />
+          </clipPath>
+          <clipPath id="weedClip">
+            <polygon points={weedClipPoly} />
+          </clipPath>
+        </defs>
+  
+        {/* Ground & environment */}
+        <rect x={-85} y={-155} width={970} height={825} fill="url(#ground)" />
+        {deco.grass.map((g, i) => (
+          <path
+            key={i}
+            d={`M${g.x} ${g.y} l${-2 + g.k * 2} -7 M${g.x + 3} ${g.y} l${1 + g.k} -9 M${g.x + 6} ${g.y} l2 -6`}
+            stroke={g.k > 0.5 ? "#6B8F45" : "#A3BF6C"}
+            strokeWidth={1.4}
+            strokeLinecap="round"
+            opacity={0.75}
+          />
+        ))}
+        <FarmEnvironment layer="background" />
+        {/* Stone */}
+        <g transform="translate(128 330)">
+          <ellipse cx={0} cy={14} rx={34} ry={10} fill="#3E4A2A" opacity={0.3} filter="url(#blur2)" />
+          <path
+            d="M-30 10 C -32 -10, -8 -20, 10 -16 C 30 -12, 34 4, 28 12 C 10 20, -20 20, -30 10 Z"
+            fill="#B8B3A3"
+          />
+          <path
+            d="M-22 -2 C -14 -14, 4 -16, 16 -10"
+            stroke="#D9D5C7"
+            strokeWidth={4}
+            fill="none"
+            strokeLinecap="round"
+          />
+        </g>
+        {/* Crate with radish tops */}
+        <g transform="translate(640 150)">
+          <ellipse cx={8} cy={42} rx={50} ry={12} fill="#2F3B1E" opacity={0.3} filter="url(#blur2)" />
+          <polygon points="-38,0 20,-14 56,6 -2,22" fill="#C9935A" />
+          <polygon points="-38,0 -2,22 -2,48 -38,26" fill="#B07A43" />
+          <polygon points="-2,22 56,6 56,32 -2,48" fill="#93602F" />
+          <path d="M-38 13 L-2 35 L56 19" stroke="#7A4D25" strokeWidth={1.5} fill="none" />
+          {state.harvested > 0 && (
+            <g transform="translate(8 6)">
+              <g transform="translate(-14 2) scale(0.8)">
+                <Radish size={8} />
               </g>
-            );
-          })}
-        {/* furrows */}
-        {prepared &&
-          ROWS.map((y) => (
-            <g key={y}>
-              <line
-                x1={iso(T, y - 0.3, HS)[0]}
-                y1={iso(T, y - 0.3, HS)[1]}
-                x2={iso(L - T, y - 0.3, HS)[0]}
-                y2={iso(L - T, y - 0.3, HS)[1]}
-                stroke={soil.dark}
-                strokeWidth={5}
-                strokeLinecap="round"
-                opacity={0.35}
-              />
-              <line
-                x1={iso(T, y + 0.32, HS)[0]}
-                y1={iso(T, y + 0.32, HS)[1]}
-                x2={iso(L - T, y + 0.32, HS)[0]}
-                y2={iso(L - T, y + 0.32, HS)[1]}
-                stroke={soil.dark}
-                strokeWidth={9}
-                strokeLinecap="round"
-                opacity={0.9}
-              />
-              <line
-                x1={iso(T, y, HS + 2)[0]}
-                y1={iso(T, y, HS + 2)[1]}
-                x2={iso(L - T, y, HS + 2)[0]}
-                y2={iso(L - T, y, HS + 2)[1]}
-                stroke={soil.light}
-                strokeWidth={13}
-                strokeLinecap="round"
-              />
-              <line
-                x1={iso(T, y - 0.06, HS + 4)[0]}
-                y1={iso(T, y - 0.06, HS + 4)[1]}
-                x2={iso(L - T, y - 0.06, HS + 4)[0]}
-                y2={iso(L - T, y - 0.06, HS + 4)[1]}
-                stroke="#fff"
-                strokeWidth={2}
-                opacity={0.12}
-                strokeLinecap="round"
-              />
+              <g transform="translate(6 -2) scale(0.8)">
+                <Radish size={8} />
+              </g>
+              <g transform="translate(22 6) scale(0.8)">
+                <Radish size={8} />
+              </g>
             </g>
-          ))}
-        {/* a few pebbles */}
-        {deco.clods.slice(0, 9).map((c, i) => {
-          const [x, y] = iso(
-            ((c.p[1] * 2.1) % (L - 0.8)) + 0.4,
-            ((c.p[0] * 0.9) % (W - 0.8)) + 0.4,
-            HS + 1,
-          );
-          return (
-            <g key={`pb${i}`} data-pebble>
-              <ellipse cx={x + 1} cy={y + 1.2} rx={3.4} ry={2} fill="#000" opacity={0.25} />
-              <ellipse cx={x} cy={y} rx={3.2} ry={2.1} fill={i % 3 ? "#A39A8C" : "#BDB4A4"} />
-              <ellipse cx={x - 1} cy={y - 0.7} rx={1.2} ry={0.6} fill="#fff" opacity={0.4} />
-            </g>
-          );
-        })}
-        {/* compost specks */}
-        {composted &&
-          deco.specks.map((c, i) => {
-            const [x, y] = iso(c.p[0], c.p[1], HS + 2);
-            return c.k > 0.85 ? (
+          )}
+        </g>
+        {/* Gloves */}
+        <g transform="translate(120 230) rotate(-18)">
+          <path
+            d="M0 0 C -6 -14, 4 -24, 14 -20 L 26 -26 C 30 -24, 28 -18, 24 -16 L 30 -6 C 26 4, 10 8, 0 0 Z"
+            fill="#E08A5A"
+          />
+          <path d="M0 0 C 6 6, 18 6, 30 -6" stroke="#B9653B" strokeWidth={3} fill="none" />
+        </g>
+  
+        {/* Bed drop shadow */}
+        <polygon
+          data-testid="bed-drop-shadow"
+          points={pts([
+            [0.2, 0.3],
+            [L + 0.45, 0.3],
+            [L + 0.45, W + 0.45],
+            [0.2, W + 0.45],
+          ])}
+          fill="#26331A"
+          opacity={0.24}
+          filter="url(#blur6)"
+        />
+        {/* Tight contact occlusion directly under the two camera-facing base edges. */}
+        <g data-testid="bed-ground-contact" pointerEvents="none">
+          <polyline
+            points={pts([
+              [0.08, W + 0.055, -0.15],
+              [L - 0.08, W + 0.055, -0.15],
+            ])}
+            fill="none"
+            stroke="#26331A"
+            strokeWidth={8}
+            strokeLinecap="round"
+            opacity={0.24}
+            filter="url(#blur2)"
+          />
+          <polyline
+            points={pts([
+              [L + 0.055, 0.08, -0.15],
+              [L + 0.055, W - 0.08, -0.15],
+            ])}
+            fill="none"
+            stroke="#26331A"
+            strokeWidth={8}
+            strokeLinecap="round"
+            opacity={0.24}
+            filter="url(#blur2)"
+          />
+          <polyline
+            points={pts([
+              [0.08, W + 0.015, 0],
+              [L - 0.08, W + 0.015, 0],
+            ])}
+            fill="none"
+            stroke="#3B2A1B"
+            strokeWidth={2.3}
+            strokeLinecap="round"
+            opacity={0.22}
+          />
+          <polyline
+            points={pts([
+              [L + 0.015, 0.08, 0],
+              [L + 0.015, W - 0.08, 0],
+            ])}
+            fill="none"
+            stroke="#3B2A1B"
+            strokeWidth={2.3}
+            strokeLinecap="round"
+            opacity={0.22}
+          />
+        </g>
+  
+        {/* Contact grass at the outer base, drawn before the box so it never covers it */}
+        <g data-testid="bed-base-grass" pointerEvents="none">
+          {Array.from({ length: 16 }, (_, i) => {
+            const onFront = i < 11;
+            const [gx, gy] = onFront
+              ? iso(0.3 + i * 0.58, W + 0.06, 0)
+              : iso(L + 0.06, 0.3 + (i - 11) * 0.6, 0);
+            return (
               <path
                 key={i}
-                d={`M${x - 3} ${y} l6 -1.5`}
-                stroke="#C9A55C"
-                strokeWidth={1.1}
-                opacity={0.8}
+                d={`M${gx - 5} ${gy + 2} l-3 -8 M${gx} ${gy + 3} l1 -11 M${gx + 5} ${gy + 2} l4 -7`}
+                stroke={i % 2 ? "#5E8240" : "#86A85A"}
+                strokeWidth={1.6}
+                strokeLinecap="round"
               />
-            ) : (
-              <circle
-                key={i}
-                cx={x}
-                cy={y}
-                r={c.s}
-                fill={c.k > 0.4 ? "#24150C" : "#3B2A16"}
-                opacity={growing ? 0.55 : 0.9}
-              />
-            );
-          })}
-        {/* wet sheen / puddles */}
-        {(band === "wet" || band === "over") && growing && (
-          <g opacity={band === "over" ? 0.7 : 0.35}>
-            <ellipse
-              cx={iso(2, 1.9, HS)[0]}
-              cy={iso(2, 1.9, HS)[1]}
-              rx={46}
-              ry={14}
-              fill="#9FC3D6"
-              opacity={0.5}
-            />
-            <ellipse
-              cx={iso(4.6, 1.1, HS)[0]}
-              cy={iso(4.6, 1.1, HS)[1]}
-              rx={34}
-              ry={10}
-              fill="#9FC3D6"
-              opacity={0.45}
-            />
-          </g>
-        )}
-        {/* dry cracks */}
-        {band === "dry" && growing && (
-          <g stroke="var(--farm-soil-light)" strokeWidth={1.2} fill="none" opacity={0.8}>
-            {(
-              [
-                [1.2, 1.1],
-                [3.1, 1.9],
-                [5, 0.9],
-                [2.3, 2.5],
-              ] as [number, number][]
-            ).map(([x, y], i) => {
-              const [px, py] = iso(x, y, HS);
-              return <path key={i} d={`M${px} ${py} l12 3 l6 -4 M${px + 12} ${py + 3} l2 7`} />;
-            })}
-          </g>
-        )}
-      </g>
-
-      {/* Soil shade gradient spans the full soil outline. */}
-      <g clipPath="url(#soilClip)">
-        <polygon points={soilPoly} fill="url(#soilShade)" />
-      </g>
-
-      {/* Empty seed pockets appear only after composting, when sowing is the next valid action. */}
-      {state.stage === "composted" && (
-        <g
-          data-testid="planting-cell-markers"
-          data-cell-count={plants.length}
-          clipPath="url(#soilInset)"
-          pointerEvents="none"
-          aria-hidden="true"
-        >
-          {plants.map((p, i) => {
-            const [x, y] = iso(p.x, p.y, HS + 3);
-            return (
-              <g
-                key={`planting-cell-${i}`}
-                data-testid="planting-cell-marker"
-                data-world-x={p.x}
-                data-world-y={p.y}
-                transform={`translate(${x} ${y}) rotate(27)`}
-              >
-                <ellipse cy={1.1} rx={7.2} ry={3.3} fill={soil.dark} opacity={0.48} />
-                <ellipse cy={-0.15} rx={5.3} ry={2.3} fill={soil.light} opacity={0.58} />
-                <ellipse cy={0.55} rx={2.8} ry={1.2} fill={soil.dark} opacity={0.55} />
-              </g>
             );
           })}
         </g>
-      )}
-
-      {/* Harvest holes */}
-      {state.stage === "harvested" && (
+        <BedFrame layer="rear" />
+        <BedFrame layer="interior" />
+  
+        {/* Soil */}
+        <polygon
+          data-testid="bed-soil-surface"
+          points={soilPoly}
+          fill={soil.base}
+          style={{ transition: "fill .8s ease" }}
+        />
         <g clipPath="url(#soilInset)">
-          {plants.map((p, i) => {
-            const [x, y] = iso(p.x, p.y, HS + 2);
-            return <ellipse key={i} cx={x} cy={y} rx={6} ry={3} fill="#2A180E" opacity={0.7} />;
+          {/* clods / crumbs */}
+          {deco.clods
+            .slice(0, state.stage === "overgrown" || state.stage === "cleared" ? 26 : 70)
+            .map((c, i) => {
+              const [x, y] = iso(c.p[0], c.p[1], HS);
+              const s = prepared ? c.s : c.s * 1.4;
+              return (
+                <g key={i}>
+                  <ellipse cx={x + 1} cy={y + 1} rx={s} ry={s * 0.6} fill={soil.dark} />
+                  <ellipse
+                    cx={x}
+                    cy={y}
+                    rx={s}
+                    ry={s * 0.62}
+                    fill={c.k > 0.5 ? soil.light : soil.base}
+                  />
+                  <ellipse
+                    cx={x - s * 0.3}
+                    cy={y - s * 0.25}
+                    rx={s * 0.4}
+                    ry={s * 0.2}
+                    fill="#fff"
+                    opacity={0.12}
+                  />
+                </g>
+              );
+            })}
+          {/* furrows */}
+          {prepared &&
+            ROWS.map((y) => (
+              <g key={y}>
+                <line
+                  x1={iso(T, y - 0.3, HS)[0]}
+                  y1={iso(T, y - 0.3, HS)[1]}
+                  x2={iso(L - T, y - 0.3, HS)[0]}
+                  y2={iso(L - T, y - 0.3, HS)[1]}
+                  stroke={soil.dark}
+                  strokeWidth={5}
+                  strokeLinecap="round"
+                  opacity={0.35}
+                />
+                <line
+                  x1={iso(T, y + 0.32, HS)[0]}
+                  y1={iso(T, y + 0.32, HS)[1]}
+                  x2={iso(L - T, y + 0.32, HS)[0]}
+                  y2={iso(L - T, y + 0.32, HS)[1]}
+                  stroke={soil.dark}
+                  strokeWidth={9}
+                  strokeLinecap="round"
+                  opacity={0.9}
+                />
+                <line
+                  x1={iso(T, y, HS + 2)[0]}
+                  y1={iso(T, y, HS + 2)[1]}
+                  x2={iso(L - T, y, HS + 2)[0]}
+                  y2={iso(L - T, y, HS + 2)[1]}
+                  stroke={soil.light}
+                  strokeWidth={13}
+                  strokeLinecap="round"
+                />
+                <line
+                  x1={iso(T, y - 0.06, HS + 4)[0]}
+                  y1={iso(T, y - 0.06, HS + 4)[1]}
+                  x2={iso(L - T, y - 0.06, HS + 4)[0]}
+                  y2={iso(L - T, y - 0.06, HS + 4)[1]}
+                  stroke="#fff"
+                  strokeWidth={2}
+                  opacity={0.12}
+                  strokeLinecap="round"
+                />
+              </g>
+            ))}
+          {/* a few pebbles */}
+          {deco.clods.slice(0, 9).map((c, i) => {
+            const [x, y] = iso(
+              ((c.p[1] * 2.1) % (L - 0.8)) + 0.4,
+              ((c.p[0] * 0.9) % (W - 0.8)) + 0.4,
+              HS + 1,
+            );
+            return (
+              <g key={`pb${i}`} data-pebble>
+                <ellipse cx={x + 1} cy={y + 1.2} rx={3.4} ry={2} fill="#000" opacity={0.25} />
+                <ellipse cx={x} cy={y} rx={3.2} ry={2.1} fill={i % 3 ? "#A39A8C" : "#BDB4A4"} />
+                <ellipse cx={x - 1} cy={y - 0.7} rx={1.2} ry={0.6} fill="#fff" opacity={0.4} />
+              </g>
+            );
+          })}
+          {/* compost specks */}
+          {composted &&
+            deco.specks.map((c, i) => {
+              const [x, y] = iso(c.p[0], c.p[1], HS + 2);
+              return c.k > 0.85 ? (
+                <path
+                  key={i}
+                  d={`M${x - 3} ${y} l6 -1.5`}
+                  stroke="#C9A55C"
+                  strokeWidth={1.1}
+                  opacity={0.8}
+                />
+              ) : (
+                <circle
+                  key={i}
+                  cx={x}
+                  cy={y}
+                  r={c.s}
+                  fill={c.k > 0.4 ? "#24150C" : "#3B2A16"}
+                  opacity={growing ? 0.55 : 0.9}
+                />
+              );
+            })}
+          {/* wet sheen / puddles */}
+          {(band === "wet" || band === "over") && growing && (
+            <g opacity={band === "over" ? 0.7 : 0.35}>
+              <ellipse
+                cx={iso(2, 1.9, HS)[0]}
+                cy={iso(2, 1.9, HS)[1]}
+                rx={46}
+                ry={14}
+                fill="#9FC3D6"
+                opacity={0.5}
+              />
+              <ellipse
+                cx={iso(4.6, 1.1, HS)[0]}
+                cy={iso(4.6, 1.1, HS)[1]}
+                rx={34}
+                ry={10}
+                fill="#9FC3D6"
+                opacity={0.45}
+              />
+            </g>
+          )}
+          {/* dry cracks */}
+          {band === "dry" && growing && (
+            <g stroke="var(--farm-soil-light)" strokeWidth={1.2} fill="none" opacity={0.8}>
+              {(
+                [
+                  [1.2, 1.1],
+                  [3.1, 1.9],
+                  [5, 0.9],
+                  [2.3, 2.5],
+                ] as [number, number][]
+              ).map(([x, y], i) => {
+                const [px, py] = iso(x, y, HS);
+                return <path key={i} d={`M${px} ${py} l12 3 l6 -4 M${px + 12} ${py + 3} l2 7`} />;
+              })}
+            </g>
+          )}
+        </g>
+  
+        {/* Soil shade gradient spans the full soil outline. */}
+        <g clipPath="url(#soilClip)">
+          <polygon points={soilPoly} fill="url(#soilShade)" />
+        </g>
+  
+        {/* Empty seed pockets appear only after composting, when sowing is the next valid action. */}
+        {state.stage === "composted" && (
+          <g
+            data-testid="planting-cell-markers"
+            data-cell-count={plants.length}
+            clipPath="url(#soilInset)"
+            pointerEvents="none"
+            aria-hidden="true"
+          >
+            {plants.map((p, i) => {
+              const [x, y] = iso(p.x, p.y, HS + 3);
+              return (
+                <g
+                  key={`planting-cell-${i}`}
+                  data-testid="planting-cell-marker"
+                  data-world-x={p.x}
+                  data-world-y={p.y}
+                  transform={`translate(${x} ${y}) rotate(27)`}
+                >
+                  <ellipse cy={1.1} rx={7.2} ry={3.3} fill={soil.dark} opacity={0.48} />
+                  <ellipse cy={-0.15} rx={5.3} ry={2.3} fill={soil.light} opacity={0.58} />
+                  <ellipse cy={0.55} rx={2.8} ry={1.2} fill={soil.dark} opacity={0.55} />
+                </g>
+              );
+            })}
+          </g>
+        )}
+  
+        {/* Harvest holes */}
+        {state.stage === "harvested" && (
+          <g clipPath="url(#soilInset)">
+            {plants.map((p, i) => {
+              const [x, y] = iso(p.x, p.y, HS + 2);
+              return <ellipse key={i} cx={x} cy={y} rx={6} ry={3} fill="#2A180E" opacity={0.7} />;
+            })}
+          </g>
+        )}
+  
+        {/* Plants */}
+        {growing &&
+          plants.map((p, i) => {
+            const [x, y] = iso(p.x, p.y, HS + 4);
+            const sc = 0.9 + (p.x + p.y) * 0.025;
+            return (
+              <g key={`${state.stage}-${i}`} transform={`translate(${x} ${y}) scale(${sc})`}>
+                <g className="rise-in">
+                  <Plant crop={state.crop} stage={state.stage} band={band} health={state.health} />
+                </g>
+              </g>
+            );
+          })}
+  
+        {/* Weeds */}
+        <g
+          className={`weeds-layer ${state.weeds ? "" : "weeds-gone"}`}
+          clipPath="url(#weedClip)"
+          aria-hidden
+        >
+          {deco.weeds.map((w, i) => {
+            const [x, y] = iso(w.p[0], w.p[1], HS + 2);
+            return (
+              <g key={i} transform={`translate(${x} ${y}) scale(${w.s})`}>
+                <ellipse cx={0} cy={1} rx={14} ry={5} fill="#1C120A" opacity={0.25} />
+                {[-50, -25, -5, 15, 40, 60].map((a, j) => (
+                  <path
+                    key={j}
+                    d="M0 0 C 2 -8, 1 -16, -1 -24"
+                    transform={`rotate(${a + w.k * 10})`}
+                    stroke={j % 2 ? "#7FA34B" : "#5D8236"}
+                    strokeWidth={3}
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                ))}
+                {w.k > 0.55 && (
+                  <g transform="translate(4 -22)">
+                    <circle r={4} fill="#F2C94C" />
+                    <circle r={1.6} fill="#D99A2B" />
+                  </g>
+                )}
+                {w.k < 0.3 && (
+                  <path
+                    d="M-6 -4 C -14 -10, -16 -18, -10 -20 C -6 -14, -4 -10, -6 -4 Z"
+                    fill="#6E9440"
+                  />
+                )}
+              </g>
+            );
           })}
         </g>
-      )}
-
-      {/* Plants */}
-      {growing &&
-        plants.map((p, i) => {
-          const [x, y] = iso(p.x, p.y, HS + 4);
-          const sc = 0.9 + (p.x + p.y) * 0.025;
-          return (
-            <g key={`${state.stage}-${i}`} transform={`translate(${x} ${y}) scale(${sc})`}>
-              <g className="rise-in">
-                <Plant crop={state.crop} stage={state.stage} band={band} health={state.health} />
+  
+        {/* The far inside walls and back rim are the final occluder for any foliage near that edge. */}
+        <BedFrame layer="rear-overlay" />
+        <BedFrame layer="front" />
+        <BedFrame layer="far-post-overlay" />
+  
+        {/* Watering can (decor, front right) */}
+        <g
+          transform="translate(700 400)"
+          opacity={fx?.type === "water" ? 0 : 1}
+          style={{ transition: "opacity .3s" }}
+        >
+          <WateringCan />
+        </g>
+  
+        {/* Mature harvest pile */}
+        {state.stage === "harvested" && (
+          <g transform="translate(560 470)">
+            {[
+              [-20, 0],
+              [0, -4],
+              [18, 2],
+              [-6, 8],
+              [12, 10],
+            ].map(([x, y], i) => (
+              <g key={i} transform={`translate(${x} ${y}) rotate(${i * 30 - 50})`}>
+                <Radish size={10} />
               </g>
-            </g>
-          );
-        })}
-
-      {/* Weeds */}
-      <g
-        className={`weeds-layer ${state.weeds ? "" : "weeds-gone"}`}
-        clipPath="url(#weedClip)"
-        aria-hidden
-      >
-        {deco.weeds.map((w, i) => {
-          const [x, y] = iso(w.p[0], w.p[1], HS + 2);
-          return (
-            <g key={i} transform={`translate(${x} ${y}) scale(${w.s})`}>
-              <ellipse cx={0} cy={1} rx={14} ry={5} fill="#1C120A" opacity={0.25} />
-              {[-50, -25, -5, 15, 40, 60].map((a, j) => (
-                <path
-                  key={j}
-                  d="M0 0 C 2 -8, 1 -16, -1 -24"
-                  transform={`rotate(${a + w.k * 10})`}
-                  stroke={j % 2 ? "#7FA34B" : "#5D8236"}
-                  strokeWidth={3}
-                  strokeLinecap="round"
-                  fill="none"
-                />
-              ))}
-              {w.k > 0.55 && (
-                <g transform="translate(4 -22)">
-                  <circle r={4} fill="#F2C94C" />
-                  <circle r={1.6} fill="#D99A2B" />
-                </g>
-              )}
-              {w.k < 0.3 && (
-                <path
-                  d="M-6 -4 C -14 -10, -16 -18, -10 -20 C -6 -14, -4 -10, -6 -4 Z"
-                  fill="#6E9440"
-                />
-              )}
-            </g>
-          );
-        })}
-      </g>
-
-      {/* The far inside walls and back rim are the final occluder for any foliage near that edge. */}
-      <BedFrame layer="rear-overlay" />
-      <BedFrame layer="front" />
-      <BedFrame layer="far-post-overlay" />
-
-      {/* Watering can (decor, front right) */}
-      <g
-        transform="translate(700 400)"
-        opacity={fx?.type === "water" ? 0 : 1}
-        style={{ transition: "opacity .3s" }}
-      >
-        <WateringCan />
-      </g>
-
-      {/* Mature harvest pile */}
-      {state.stage === "harvested" && (
-        <g transform="translate(560 470)">
-          {[
-            [-20, 0],
-            [0, -4],
-            [18, 2],
-            [-6, 8],
-            [12, 10],
-          ].map(([x, y], i) => (
-            <g key={i} transform={`translate(${x} ${y}) rotate(${i * 30 - 50})`}>
-              <Radish size={10} />
-            </g>
-          ))}
-        </g>
-      )}
-
-      {/* Action FX */}
-      {fx && (
-        <g key={fxKey} pointerEvents="none">
-          {fx.type === "water" && (
-            <WaterFx
-              liters={fx.water?.liters ?? 4}
-              method={fx.water?.method ?? "can"}
-              drops={deco.drops}
-            />
-          )}
-          {(fx.type === "compost" || fx.type === "sow") &&
-            deco.specks.slice(0, fx.type === "sow" ? 18 : 40).map((c, i) => {
-              const p = fx.type === "sow" ? plants[i % plants.length] : { x: c.p[0], y: c.p[1] };
-              if (!p) return null;
-              const [x, y] = iso(p.x, p.y, HS + 4);
-              return (
-                <circle
-                  key={i}
-                  className="fx-fall"
-                  style={{ animationDelay: `${(i % 9) * 0.06}s` }}
-                  cx={x}
-                  cy={y}
-                  r={fx.type === "sow" ? 2.4 : c.s + 0.8}
-                  fill={fx.type === "sow" ? "#D9B47E" : "#2A1A0E"}
-                />
-              );
-            })}
-          {(fx.type === "loosen" || fx.type === "weed") &&
-            deco.clods.slice(0, 14).map((c, i) => {
-              const [x, y] = iso(c.p[0], c.p[1], HS + 6);
-              return (
-                <circle
-                  key={i}
-                  className="fx-puff"
-                  style={{ animationDelay: `${(i % 5) * 0.08}s` }}
-                  cx={x}
-                  cy={y}
-                  r={9}
-                  fill={fx.type === "weed" ? "#9DBB66" : "#C9A57C"}
-                  opacity={0.6}
-                />
-              );
-            })}
-          {fx.type === "harvest" &&
-            plants.slice(0, 10).map((p, i) => {
-              const [x, y] = iso(p.x, p.y, HS + 6);
-              return (
-                <g key={i} transform={`translate(${x} ${y})`}>
-                  <g className="fx-pop" style={{ animationDelay: `${i * 0.05}s` }}>
-                    <Radish size={10} />
+            ))}
+          </g>
+        )}
+  
+        {/* Action FX */}
+        {fx && (
+          <g key={fxKey} pointerEvents="none">
+            {fx.type === "water" && (
+              <WaterFx
+                liters={fx.water?.liters ?? 4}
+                method={fx.water?.method ?? "can"}
+                drops={deco.drops}
+              />
+            )}
+            {(fx.type === "compost" || fx.type === "sow") &&
+              deco.specks.slice(0, fx.type === "sow" ? 18 : 40).map((c, i) => {
+                const p = fx.type === "sow" ? plants[i % plants.length] : { x: c.p[0], y: c.p[1] };
+                if (!p) return null;
+                const [x, y] = iso(p.x, p.y, HS + 4);
+                return (
+                  <circle
+                    key={i}
+                    className="fx-fall"
+                    style={{ animationDelay: `${(i % 9) * 0.06}s` }}
+                    cx={x}
+                    cy={y}
+                    r={fx.type === "sow" ? 2.4 : c.s + 0.8}
+                    fill={fx.type === "sow" ? "#D9B47E" : "#2A1A0E"}
+                  />
+                );
+              })}
+            {(fx.type === "loosen" || fx.type === "weed") &&
+              deco.clods.slice(0, 14).map((c, i) => {
+                const [x, y] = iso(c.p[0], c.p[1], HS + 6);
+                return (
+                  <circle
+                    key={i}
+                    className="fx-puff"
+                    style={{ animationDelay: `${(i % 5) * 0.08}s` }}
+                    cx={x}
+                    cy={y}
+                    r={9}
+                    fill={fx.type === "weed" ? "#9DBB66" : "#C9A57C"}
+                    opacity={0.6}
+                  />
+                );
+              })}
+            {fx.type === "harvest" &&
+              plants.slice(0, 10).map((p, i) => {
+                const [x, y] = iso(p.x, p.y, HS + 6);
+                return (
+                  <g key={i} transform={`translate(${x} ${y})`}>
+                    <g className="fx-pop" style={{ animationDelay: `${i * 0.05}s` }}>
+                      <Radish size={10} />
+                    </g>
                   </g>
-                </g>
-              );
-            })}
-        </g>
-      )}
-
-      <FarmEnvironment layer="foreground" />
-
-      {/* Interactive watering zone: only present while watering mode is active */}
-      {watering && (
-        <g>
-          <polygon
-            points={soilPoly}
-            className="water-zone"
-            role="button"
-            tabIndex={0}
-            aria-label="Полить грядку"
-            onKeyDown={onWaterKeyDown}
-            fill="#8EC5E8"
-            fillOpacity={0.12}
-            stroke="#8EC5E8"
-            strokeDasharray="8 6"
-            strokeWidth={2}
-            pointerEvents="all"
-            style={{ cursor: "crosshair" }}
-            data-testid="water-zone"
-          />
-          {trail.length > 1 && (
-            <g clipPath="url(#soilClip)" pointerEvents="none" data-testid="water-trail">
-              <polyline
-                points={trail.map((p) => p.join(",")).join(" ")}
-                fill="none"
-                stroke="#3E2416"
-                strokeOpacity={0.45}
-                strokeWidth={26}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <polyline
-                points={trail.map((p) => p.join(",")).join(" ")}
-                fill="none"
-                stroke="#8EC5E8"
-                strokeOpacity={0.75}
-                strokeWidth={8}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </g>
-          )}
-        </g>
-      )}
-      {/* Sunlight wash */}
-      <rect x={-85} y={-155} width={970} height={825} fill="url(#sun)" pointerEvents="none" />
-    </svg>
+                );
+              })}
+          </g>
+        )}
+  
+        <FarmEnvironment layer="foreground" />
+  
+        {/* Interactive watering zone: only present while watering mode is active */}
+        {watering && (
+          <g>
+            <polygon
+              points={soilPoly}
+              className="water-zone"
+              role="button"
+              tabIndex={0}
+              aria-label="Полить грядку"
+              onKeyDown={onWaterKeyDown}
+              fill="#8EC5E8"
+              fillOpacity={0.12}
+              stroke="#8EC5E8"
+              strokeDasharray="8 6"
+              strokeWidth={2}
+              pointerEvents="all"
+              style={{ cursor: "crosshair" }}
+              data-testid="water-zone"
+            />
+            {trail.length > 1 && (
+              <g clipPath="url(#soilClip)" pointerEvents="none" data-testid="water-trail">
+                <polyline
+                  points={trail.map((p) => p.join(",")).join(" ")}
+                  fill="none"
+                  stroke="#3E2416"
+                  strokeOpacity={0.45}
+                  strokeWidth={26}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <polyline
+                  points={trail.map((p) => p.join(",")).join(" ")}
+                  fill="none"
+                  stroke="#8EC5E8"
+                  strokeOpacity={0.75}
+                  strokeWidth={8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </g>
+            )}
+          </g>
+        )}
+        {/* Sunlight wash */}
+        <rect x={-85} y={-155} width={970} height={825} fill="url(#sun)" pointerEvents="none" />
+      </svg>
     </div>
   );
 }
