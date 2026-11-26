@@ -33,7 +33,7 @@ const SHADE_SELECTOR = 'polygon[fill="url(#soilShade)"]';
 describe("GardenScene soil clipping", () => {
   it("keeps all 18 mature plant canopies un-clipped so foliage can rise above the wooden rim", () => {
     const { container } = render(
-      <GardenScene state={{ ...baseState, stage: "sprout" }} fx={null} />
+      <GardenScene state={{ ...baseState, stage: "sprout" }} fx={null} />,
     );
 
     const canopies = container.querySelector('[data-testid="plant-canopies"]');
