@@ -137,9 +137,11 @@ describe("GardenScene watering tool visibility", () => {
     expect(getByTestId("watering-can-tilt")).not.toHaveClass("watering-can-pouring");
 
     const styles = readFileSync("src/styles.css", "utf8");
-    expect(styles).toMatch(/@keyframes watering-can-pour[\\s\\S]*?transform: rotate\\(22deg\\)/);
+    expect(styles).toContain("@keyframes watering-can-pour");
+    expect(styles).toContain("transform: rotate(22deg)");
     expect(styles).toContain("transform-origin: 94% 19%");
-    expect(styles).toMatch(/prefers-reduced-motion:[\\s\\S]*?watering-can-pouring/);
+    const reducedMotion = styles.slice(styles.indexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(reducedMotion).toContain("watering-can-pouring");
   });
 });
 
