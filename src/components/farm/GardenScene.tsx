@@ -808,10 +808,9 @@ export function GardenScene({
   );
 }
 
-function WateringCan({ big }: { big?: boolean }) {
-  const s = big ? 1.25 : 1;
+function WateringCan() {
   return (
-    <g transform={`scale(${s})`}>
+    <g>
       <ellipse cx={0} cy={30} rx={38} ry={9} fill="#2F3B1E" opacity={0.3} />
       <path d="M-26 -6 L 22 -6 L 26 28 L -30 28 Z" fill="#6E9AA8" />
       <path d="M-26 -6 L 22 -6 L 23 2 L -27 2 Z" fill="#8FB8C4" />
