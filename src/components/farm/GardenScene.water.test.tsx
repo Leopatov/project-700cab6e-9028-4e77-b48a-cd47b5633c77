@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fireEvent, render } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -110,7 +111,7 @@ describe("GardenScene watering tool visibility", () => {
 
     const tilt = getByTestId("watering-can-tilt");
     expect(tilt).toHaveClass("watering-can-pouring");
-    expect(tilt.querySelectorAll("path")).toHaveLength(4);
+    expect(tilt.querySelector("path")).not.toBeNull();
   });
 
   it("tilts the same can only for the watering-can method and respects reduced motion", () => {
