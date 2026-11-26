@@ -88,8 +88,15 @@ const at = (x: number, y = 300, pointerType = "touch"): PointerEventInit => ({
 
 describe("GardenScene watering gesture", () => {
   it("captures a long touch drag on the HTML gesture surface and waters exactly once", () => {
-    const { zone, gestureSurface, captured, setPointerCapture, releasePointerCapture, onStroke, onShort } =
-      setup();
+    const {
+      zone,
+      gestureSurface,
+      captured,
+      setPointerCapture,
+      releasePointerCapture,
+      onStroke,
+      onShort,
+    } = setup();
 
     expect(gestureSurface.style.touchAction).toBe("none");
     expect(zone.getAttribute("pointer-events")).toBe("all");
