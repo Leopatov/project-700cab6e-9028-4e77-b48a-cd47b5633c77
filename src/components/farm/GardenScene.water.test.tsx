@@ -41,6 +41,30 @@ const setup = () => {
 };
 const at = (x: number, y = 300) => ({ clientX: x, clientY: y, pointerId: 1 });
 
+describe("GardenScene watering tool visibility", () => {
+  it("keeps one visible watering can while the water animation is active", () => {
+    const { getByTestId, queryAllByTestId } = render(
+      <GardenScene
+        state={createInitialState()}
+        fx={
+          {
+            key: "water-visibility-test",
+            type: "water",
+            water: { liters: 4, method: "can" },
+          } as never
+        }
+      />,
+    );
+
+    const can = getByTestId("watering-can");
+    expect(can).toBeVisible();
+    expect(can).not.toHaveAttribute("opacity", "0");
+    expect(queryAllByTestId("watering-can")).toHaveLength(1);
+    expect(getByTestId("fx-water-can")).toBeInTheDocument();
+    expect(getByTestId("fx-water-can").querySelector("g.fx-can")).toBeNull();
+  });
+});
+
 describe("GardenScene watering gesture", () => {
   it("a long drag waters exactly once", () => {
     const { zone, onStroke, onShort } = setup();
