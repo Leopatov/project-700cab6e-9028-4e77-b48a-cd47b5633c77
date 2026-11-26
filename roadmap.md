@@ -137,3 +137,11 @@
 - [x] Add regression coverage for scale range, variation, and larger centre plants than edge plants.
 - [ ] Visually verify mature plants on a phone; automated checks cannot prove the leaf-to-rim clearance in perspective.
 - Figma is not used.
+
+
+# Foreground garden-bed grounding — 2026-11-26
+- [x] Reuse the shared environment contact-shadow filter beneath both lower garden beds.
+- [x] Keep each shadow behind its bed surface with a small groundward offset; preserve bed geometry, signs, plants and layer order.
+- [x] Add regression coverage for both shadows, filter reuse and paint order; update the shared shadow count.
+- [ ] Visually verify shadow softness and placement in the live desktop/mobile preview; screenshot retrieval was unavailable in this cycle.
+- Figma is not used.

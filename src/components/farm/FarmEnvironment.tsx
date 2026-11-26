@@ -447,12 +447,18 @@ function ExtraBed({
   return (
     <g data-scenery="additional-bed" data-purpose={purpose} transform={`translate(${x} ${y})`}>
       <polygon
+        data-scenery-shadow="additional-bed"
         points="-101,-8 18,-67 116,-20 -4,40"
         fill={c.shadow}
         opacity={0.18}
-        transform="translate(0 8)"
+        filter="url(#farm-environment-contact-shadow)"
+        transform="translate(2 10)"
       />
-      <polygon points="-101,-15 18,-74 116,-27 -4,33" fill={c.woodLight} />
+      <polygon
+        data-scenery-surface="additional-bed-top"
+        points="-101,-15 18,-74 116,-27 -4,33"
+        fill={c.woodLight}
+      />
       <polygon points="-101,-15 -4,33 -4,45 -101,-3" fill={c.wood} />
       <polygon points="-4,33 116,-27 116,-15 -4,45" fill={c.woodDark} />
       <polygon points="-87,-15 18,-66 102,-27 -4,24" fill={c.soil} />
