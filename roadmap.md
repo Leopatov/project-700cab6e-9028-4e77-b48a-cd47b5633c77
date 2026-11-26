@@ -73,3 +73,12 @@
 - [x] Add regression tests for purpose labels and non-interactive semantics.
 - [ ] Visually verify the two beds in the live preview on desktop and mobile; no visual acceptance is claimed until that check is completed.
 - Figma is not used in this project workflow. No Figma files, layers or integrations were accessed or changed.
+
+
+# Stage-aware crop guide — 2026-11-26
+- [x] Pass the current crop stage into the crop information card.
+- [x] Show “Перед посевом” before sowing, “Уход за культурой” from sowing through active growth, and “О культуре” after harvest.
+- [x] Preserve crop facts, moisture thresholds, weed penalties, card styling and crop-switch behavior.
+- [x] Add regression tests for the three headings and the existing radish/carrot values.
+- [ ] Verify the changing heading in the live desktop/mobile preview; no visual acceptance is claimed before preview review.
+- Figma is not used in this workflow and no Figma files or integrations were accessed or changed.
