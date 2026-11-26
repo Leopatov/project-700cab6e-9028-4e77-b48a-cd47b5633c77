@@ -79,7 +79,7 @@ export function GardenScene({
     const oy = (r.height - VB.h * k) / 2;
     return [VB.x + (e.clientX - r.left - ox) / k, VB.y + (e.clientY - r.top - oy) / k];
   };
-  const onDown = (e: ReactPointerEvent<SVGSVGElement>) => {
+  const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!watering || stroke.current) return;
     // Start only on the soil hit area, but capture the gesture on the root SVG.
     // This keeps pointermove/up delivery stable when a touch leaves the polygon.
@@ -91,7 +91,7 @@ export function GardenScene({
     stroke.current = { id: e.pointerId, len: 0, last: p };
     setTrail([p]);
   };
-  const onMove = (e: ReactPointerEvent<SVGSVGElement>) => {
+  const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const st = stroke.current;
     if (!st || st.id !== e.pointerId) return;
     const p = toSvg(e);
@@ -99,7 +99,7 @@ export function GardenScene({
     st.last = p;
     setTrail((t) => [...t, p].slice(-80));
   };
-  const finish = (e: ReactPointerEvent<SVGSVGElement>, cancelled: boolean) => {
+  const finish = (e: ReactPointerEvent<HTMLDivElement>, cancelled: boolean) => {
     const st = stroke.current;
     if (!st || st.id !== e.pointerId) return;
     stroke.current = null;
@@ -170,16 +170,19 @@ export function GardenScene({
   const fxKey = fx?.key;
 
   return (
-    <svg
-      ref={svgRef}
-      viewBox="-85 -155 970 825"
-      className="h-auto w-full"
+    <div
+      className="w-full"
       style={watering ? { touchAction: "none" } : undefined}
       onPointerDown={watering ? onDown : undefined}
       onPointerMove={watering ? onMove : undefined}
       onPointerUp={watering ? (e) => finish(e, false) : undefined}
       onPointerCancel={watering ? (e) => finish(e, true) : undefined}
       onLostPointerCapture={watering ? (e) => finish(e, true) : undefined}
+    >
+    <svg
+      ref={svgRef}
+      viewBox="-85 -155 970 825"
+      className="h-auto w-full"
       role={watering ? "group" : "img"}
       aria-label={
         watering
@@ -789,6 +792,7 @@ export function GardenScene({
       {/* Sunlight wash */}
       <rect x={-85} y={-155} width={970} height={825} fill="url(#sun)" pointerEvents="none" />
     </svg>
+    </div>
   );
 }
 
