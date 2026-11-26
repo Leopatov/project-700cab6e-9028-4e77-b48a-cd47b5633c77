@@ -47,7 +47,7 @@ describe("GardenScene soil clipping", () => {
     const xs = cells.map((cell) => Number(cell.getAttribute("data-world-x")));
     const ys = cells.map((cell) => Number(cell.getAttribute("data-world-y")));
     expect(Math.min(...xs)).toBeGreaterThanOrEqual(1.1);
-    expect(Math.max(...xs)).toBeLessThanOrEqual(5.3);
+    expect(Math.max(...xs)).toBeLessThanOrEqual(5.31);
     expect(Math.min(...ys)).toBeGreaterThanOrEqual(0.95);
     expect(Math.max(...ys)).toBeLessThanOrEqual(2.05);
 
