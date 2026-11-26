@@ -88,7 +88,7 @@ const at = (x: number, y = 300, pointerType = "touch"): PointerEventInit => ({
 
 describe("GardenScene watering gesture", () => {
   it("captures a long touch drag on the HTML gesture surface and waters exactly once", () => {
-    const { zone, svg, captured, setPointerCapture, releasePointerCapture, onStroke, onShort } =
+    const { zone, gestureSurface, captured, setPointerCapture, releasePointerCapture, onStroke, onShort } =
       setup();
 
     expect(gestureSurface.style.touchAction).toBe("none");
@@ -98,11 +98,11 @@ describe("GardenScene watering gesture", () => {
     expect(setPointerCapture).toHaveBeenCalledWith(1);
     expect(captured.has(1)).toBe(true);
 
-    // Captured pointer events target the SVG root even after leaving the soil polygon.
+    // Captured pointer events target the HTML wrapper even after leaving the soil polygon.
     for (let x = 320; x <= 500; x += 20) fireEvent.pointerMove(gestureSurface, at(x));
     fireEvent.pointerUp(gestureSurface, at(500));
     fireEvent.lostPointerCapture(gestureSurface, at(500));
-    fireEvent.pointerUp(svg, at(500));
+    fireEvent.pointerUp(gestureSurface, at(500));
 
     expect(releasePointerCapture).toHaveBeenCalledWith(1);
     expect(captured.has(1)).toBe(false);
@@ -111,7 +111,7 @@ describe("GardenScene watering gesture", () => {
   });
 
   it("a touch tap or short move does not water", () => {
-    const { zone, svg, onStroke, onShort } = setup();
+    const { zone, gestureSurface, onStroke, onShort } = setup();
 
     fireEvent.pointerDown(zone, at(300));
     fireEvent.pointerUp(gestureSurface, at(300));
@@ -127,7 +127,7 @@ describe("GardenScene watering gesture", () => {
     const { zone, svg, onStroke, onShort } = setup();
 
     fireEvent.pointerDown(zone, at(300, 300, "mouse"));
-    fireEvent.pointerMove(svg, at(420, 300, "mouse"));
+    fireEvent.pointerMove(gestureSurface, at(420, 300, "mouse"));
     fireEvent.pointerUp(svg, at(420, 300, "mouse"));
 
     expect(onStroke).toHaveBeenCalledTimes(1);
@@ -162,7 +162,7 @@ describe("GardenScene watering gesture", () => {
     fireEvent.pointerDown(zone, at(300));
     for (let x = 320; x <= 500; x += 20) fireEvent.pointerMove(svg, at(x));
     captured.delete(1); // The browser has already released capture before this event.
-    fireEvent.lostPointerCapture(svg, at(500));
+    fireEvent.lostPointerCapture(gestureSurface, at(500));
     fireEvent.pointerUp(svg, at(500));
 
     expect(onStroke).not.toHaveBeenCalled();
