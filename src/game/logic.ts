@@ -438,10 +438,117 @@ export function nextDay(s: GameState): DayResult {
   return { state: n, summary };
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+function isSafeIntegerInRange(
+  value: unknown,
+  min: number,
+  max = Number.MAX_SAFE_INTEGER,
+): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= min && value <= max;
+}
+
+/** Restore only known, validated v1 fields; malformed saves fall back to a fresh game. */
 export function restore(raw: unknown): GameState | null {
-  if (!raw || typeof raw !== "object") return null;
-  const r = raw as Partial<GameState>;
-  if (r.version !== 1 || typeof r.day !== "number" || !STAGES.some((x) => x.id === r.stage))
+  if (!isRecord(raw) || raw.version !== 1) return null;
+
+  const initial = createInitialState();
+  const crop = raw.crop === undefined ? initial.crop : raw.crop;
+  const stage = raw.stage;
+  const day = raw.day;
+
+  if (crop !== "radish" && crop !== "carrot") return null;
+  if (typeof stage !== "string" || !STAGES.some((entry) => entry.id === stage)) return null;
+  if (!isSafeIntegerInRange(day, 1)) return null;
+
+  const weeds = raw.weeds === undefined ? initial.weeds : raw.weeds;
+  const testMode = raw.testMode === undefined ? initial.testMode : raw.testMode;
+  if (typeof weeds !== "boolean" || typeof testMode !== "boolean") return null;
+
+  const readInteger = (
+    key: keyof GameState,
+    fallback: number,
+    min: number,
+    max = Number.MAX_SAFE_INTEGER,
+  ): number | null => {
+    const value = raw[key] === undefined ? fallback : raw[key];
+    return isSafeIntegerInRange(value, min, max) ? value : null;
+  };
+
+  const moisture = readInteger("moisture", initial.moisture, 0, 100);
+  const health = readInteger("health", initial.health, 0, 100);
+  const daysInStage = readInteger("daysInStage", initial.daysInStage, 0);
+  const compost = readInteger("compost", initial.compost, 0, 2);
+  const harvested = readInteger("harvested", initial.harvested, 0);
+  const harvests = readInteger("harvests", initial.harvests, 0);
+  const wateredToday = readInteger("wateredToday", initial.wateredToday, 0);
+  const lastYield = readInteger("lastYield", initial.lastYield, 0);
+  const suppliedNextId = readInteger("nextId", initial.nextId, 1);
+
+  if (
+    moisture === null ||
+    health === null ||
+    daysInStage === null ||
+    compost === null ||
+    harvested === null ||
+    harvests === null ||
+    wateredToday === null ||
+    lastYield === null ||
+    suppliedNextId === null
+  ) {
     return null;
-  return { ...createInitialState(), ...r } as GameState;
+  }
+
+  const rawLog = raw.log === undefined ? initial.log : raw.log;
+  if (!Array.isArray(rawLog)) return null;
+
+  const validKinds: LogKind[] = ["action", "stage", "harvest", "warning", "tip", "day"];
+  const seenIds = new Set<number>();
+  const log = rawLog
+    .filter((entry): entry is Record<string, unknown> => isRecord(entry))
+    .filter((entry) => {
+      const valid =
+        isSafeIntegerInRange(entry.id, 1) &&
+        isSafeIntegerInRange(entry.day, 1, day) &&
+        typeof entry.kind === "string" &&
+        validKinds.includes(entry.kind as LogKind) &&
+        typeof entry.text === "string" &&
+        entry.text.trim().length > 0 &&
+        entry.text.length <= 500;
+      if (!valid || seenIds.has(entry.id as number)) return false;
+      seenIds.add(entry.id as number);
+      return true;
+    })
+    .slice(0, 80)
+    .map((entry): LogEntry => ({
+      id: entry.id as number,
+      day: entry.day as number,
+      kind: entry.kind as LogKind,
+      text: entry.text as string,
+    }));
+
+  const nextId = Math.max(suppliedNextId, ...log.map((entry) => entry.id + 1), initial.nextId);
+
+  return {
+    version: 1,
+    crop,
+    day,
+    stage: stage as Stage,
+    weeds,
+    moisture,
+    health,
+    daysInStage,
+    compost,
+    harvested,
+    harvests,
+    wateredToday,
+    testMode,
+    lastYield,
+    log,
+    nextId,
+  };
 }
