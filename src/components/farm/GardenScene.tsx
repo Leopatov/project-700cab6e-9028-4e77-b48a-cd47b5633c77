@@ -36,8 +36,10 @@ function rng(seed: number) {
   };
 }
 
-const ROWS = [0.78, 1.5, 2.22];
-const COLS = Array.from({ length: 6 }, (_, i) => 0.75 + i * 0.98);
+// Keep mature foliage away from the inner timber walls while retaining all 18 planting cells.
+const ROWS = [0.95, 1.5, 2.05];
+const COLS = Array.from({ length: 6 }, (_, i) => 0.95 + i * 0.9);
+const PLANT_SAFE_INSET = 0.14;
 
 const SOIL = {
   compact: { base: "#8C6744", light: "#A47D57", dark: "#6E4E33" },
@@ -167,7 +169,10 @@ export function GardenScene({
   const soilInsetPoly = pts(soilQuad(SOIL_GAP + INSET + SOIL_JOIN_OVERLAP));
   // Weed stems/leaves are kept farther inside the bed than soil crumbs and furrows.
   const weedClipPoly = pts(soilQuad(SOIL_GAP + INSET + SOIL_JOIN_OVERLAP + WEED_SAFE_INSET));
+  // Mature leaves are clipped to a slightly inset soil polygon, never across the timber walls.
+  const plantClipPoly = pts(soilQuad(SOIL_GAP + INSET + SOIL_JOIN_OVERLAP + PLANT_SAFE_INSET));
   const fxKey = fx?.key;
+  const canPouring = fx?.type === "water" && (fx.water?.method ?? "can") === "can";
 
   return (
     <div
@@ -258,6 +263,9 @@ export function GardenScene({
           </clipPath>
           <clipPath id="weedClip">
             <polygon points={weedClipPoly} />
+          </clipPath>
+          <clipPath id="plantClip">
+            <polygon points={plantClipPoly} />
           </clipPath>
         </defs>
 
@@ -619,19 +627,28 @@ export function GardenScene({
           </g>
         )}
 
-        {/* Plants */}
-        {growing &&
-          plants.map((p, i) => {
-            const [x, y] = iso(p.x, p.y, HS + 4);
-            const sc = 0.9 + (p.x + p.y) * 0.025;
-            return (
-              <g key={`${state.stage}-${i}`} transform={`translate(${x} ${y}) scale(${sc})`}>
-                <g className="rise-in">
-                  <Plant crop={state.crop} stage={state.stage} band={band} health={state.health} />
+        {/* Plants: roots stay on the planting grid; mature foliage is kept inside the bed walls. */}
+        {growing && (
+          <g clipPath="url(#plantClip)" data-testid="plant-canopy-clip">
+            {plants.map((p, i) => {
+              const [x, y] = iso(p.x, p.y, HS + 4);
+              const sc = 0.9 + (p.x + p.y) * 0.025;
+              return (
+                <g
+                  key={`${state.stage}-${i}`}
+                  data-plant-cell
+                  data-world-x={p.x}
+                  data-world-y={p.y}
+                  transform={`translate(${x} ${y}) scale(${sc})`}
+                >
+                  <g className="rise-in">
+                    <Plant crop={state.crop} stage={state.stage} band={band} health={state.health} />
+                  </g>
                 </g>
-              </g>
-            );
-          })}
+              );
+            })}
+          </g>
+        )}
 
         {/* Weeds */}
         <g
@@ -679,7 +696,12 @@ export function GardenScene({
 
         {/* Watering can (decor, front right) */}
         <g transform="translate(700 400)" data-testid="watering-can">
-          <WateringCan />
+          <g
+            className={canPouring ? "watering-can-pouring" : undefined}
+            data-testid="watering-can-tilt"
+          >
+            <WateringCan />
+          </g>
         </g>
 
         {/* Mature harvest pile */}
