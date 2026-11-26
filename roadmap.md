@@ -99,3 +99,14 @@
 - [x] Keep the persistent can, stream/drop animations and 2.4s water-FX lifetime unchanged.
 - [x] Remove the obsolete reduced-motion CSS assertion; dedicated tests continue to guard one visible can and stream origin.
 - Figma is not used in this workflow. Live preview visual review remains pending.
+
+
+# Save restoration hardening — 2026-11-26
+- [x] Validate persisted v1 save shape, crop/stage values, booleans, bounded moisture/health/compost and safe integer counters before restoring.
+- [x] Rebuild the returned state from known fields rather than spreading arbitrary stored properties into live game state.
+- [x] Filter malformed/duplicate log entries, cap the retained log at 80 entries, and advance nextId beyond retained IDs.
+- [x] Keep older partial v1 saves compatible by filling omitted fields from createInitialState().
+- [x] Catch localStorage write failures so quota/privacy restrictions do not break the in-memory game session.
+- [x] Add tests for valid restoration, legacy defaults, malformed values, unsafe log entries, nextId collisions and unknown properties.
+- [ ] Verify restore and write failure behavior in a real browser with corrupted/blocked localStorage; automated unit tests alone do not prove browser storage quota behavior.
+- Figma is not used in this workflow and no Figma files or integrations were accessed or changed.
