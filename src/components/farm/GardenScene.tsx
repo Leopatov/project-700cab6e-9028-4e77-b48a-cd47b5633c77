@@ -601,7 +601,6 @@ export function GardenScene({
                   data-testid="planting-cell-marker"
                   data-world-x={p.x}
                   data-world-y={p.y}
-                  data-plant-scale={sc}
                   transform={`translate(${x} ${y}) rotate(27)`}
                 >
                   <ellipse cy={1.1} rx={7.2} ry={3.3} fill={soil.dark} opacity={0.48} />
@@ -635,6 +634,7 @@ export function GardenScene({
                   data-plant-cell
                   data-world-x={p.x}
                   data-world-y={p.y}
+                  data-plant-scale={sc}
                   transform={`translate(${x} ${y}) scale(${sc})`}
                 >
                   <g className="rise-in">
