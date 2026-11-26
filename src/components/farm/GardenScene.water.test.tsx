@@ -124,53 +124,53 @@ describe("GardenScene watering gesture", () => {
   });
 
   it("preserves mouse dragging on desktop", () => {
-    const { zone, svg, onStroke, onShort } = setup();
+    const { zone, gestureSurface, svg, onStroke, onShort } = setup();
 
     fireEvent.pointerDown(zone, at(300, 300, "mouse"));
     fireEvent.pointerMove(gestureSurface, at(420, 300, "mouse"));
-    fireEvent.pointerUp(svg, at(420, 300, "mouse"));
+    fireEvent.pointerUp(gestureSurface, at(420, 300, "mouse"));
 
     expect(onStroke).toHaveBeenCalledTimes(1);
     expect(onShort).not.toHaveBeenCalled();
   });
 
   it("pointerup alone extends the stroke and waters once", () => {
-    const { zone, svg, onStroke, onShort } = setup();
+    const { zone, gestureSurface, svg, onStroke, onShort } = setup();
 
     fireEvent.pointerDown(zone, at(300));
-    fireEvent.pointerUp(svg, at(450));
+    fireEvent.pointerUp(gestureSurface, at(450));
 
     expect(onStroke).toHaveBeenCalledTimes(1);
     expect(onShort).not.toHaveBeenCalled();
   });
 
   it("pointercancel does not water", () => {
-    const { zone, svg, onStroke, onShort } = setup();
+    const { zone, gestureSurface, svg, onStroke, onShort } = setup();
 
     fireEvent.pointerDown(zone, at(300));
-    for (let x = 320; x <= 500; x += 20) fireEvent.pointerMove(svg, at(x));
-    fireEvent.pointerCancel(svg, at(500));
-    fireEvent.pointerUp(svg, at(500));
+    for (let x = 320; x <= 500; x += 20) fireEvent.pointerMove(gestureSurface, at(x));
+    fireEvent.pointerCancel(gestureSurface, at(500));
+    fireEvent.pointerUp(gestureSurface, at(500));
 
     expect(onStroke).not.toHaveBeenCalled();
     expect(onShort).not.toHaveBeenCalled();
   });
 
   it("lost pointer capture cancels an unfinished stroke", () => {
-    const { zone, svg, captured, onStroke, onShort } = setup();
+    const { zone, gestureSurface, svg, captured, onStroke, onShort } = setup();
 
     fireEvent.pointerDown(zone, at(300));
-    for (let x = 320; x <= 500; x += 20) fireEvent.pointerMove(svg, at(x));
+    for (let x = 320; x <= 500; x += 20) fireEvent.pointerMove(gestureSurface, at(x));
     captured.delete(1); // The browser has already released capture before this event.
     fireEvent.lostPointerCapture(gestureSurface, at(500));
-    fireEvent.pointerUp(svg, at(500));
+    fireEvent.pointerUp(gestureSurface, at(500));
 
     expect(onStroke).not.toHaveBeenCalled();
     expect(onShort).not.toHaveBeenCalled();
   });
 
   it("converts a letterboxed mobile viewport to SVG units before applying the stroke threshold", () => {
-    const { zone, svg, onStroke, onShort } = setup({
+    const { zone, gestureSurface, svg, onStroke, onShort } = setup({
       left: 20,
       top: 40,
       width: 600,
@@ -180,14 +180,14 @@ describe("GardenScene watering gesture", () => {
     // The 970×825 viewBox is letterboxed vertically in this square CSS box.
     // An 80px screen drag is about 129 SVG units, just over MIN_WATER_STROKE.
     fireEvent.pointerDown(zone, at(80, 300));
-    fireEvent.pointerUp(svg, at(160, 300));
+    fireEvent.pointerUp(gestureSurface, at(160, 300));
 
     expect(onStroke).toHaveBeenCalledTimes(1);
     expect(onShort).not.toHaveBeenCalled();
   });
 
   it("exposes the watering zone as a keyboard-operable control", () => {
-    const { zone, svg, onStroke, onShort } = setup();
+    const { zone, gestureSurface, svg, onStroke, onShort } = setup();
 
     expect(zone).toHaveAttribute("role", "button");
     expect(zone).toHaveAttribute("tabindex", "0");
