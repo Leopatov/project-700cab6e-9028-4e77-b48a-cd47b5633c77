@@ -2,6 +2,7 @@ import { fireEvent, render } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createInitialState } from "@/game/logic";
+import type { Fx } from "@/game/store";
 import { GardenScene } from "./GardenScene";
 
 let svgBounds = { left: 0, top: 0, width: 970, height: 825 };
@@ -84,6 +85,29 @@ const at = (x: number, y = 300, pointerType = "touch"): PointerEventInit => ({
   pointerId: 1,
   pointerType,
   isPrimary: true,
+});
+
+describe("GardenScene watering tool visibility", () => {
+  it("keeps one visible watering can and connects the stream to its spout", () => {
+    const waterFx: Fx = {
+      type: "water",
+      key: 99,
+      water: { liters: 4, method: "can" },
+    };
+    const { container, getByTestId } = render(
+      <GardenScene state={createInitialState()} fx={waterFx} />,
+    );
+
+    const can = getByTestId("watering-can");
+    expect(can).toBeInTheDocument();
+    expect(can).not.toHaveAttribute("opacity", "0");
+    expect(container.querySelectorAll('[data-testid="watering-can"]')).toHaveLength(1);
+
+    const effect = getByTestId("fx-water-can");
+    expect(effect).toBeInTheDocument();
+    expect(effect.querySelector(".fx-can")).toBeNull();
+    expect(effect.querySelector(".fx-fall")?.getAttribute("d")).toContain("M759 375");
+  });
 });
 
 describe("GardenScene watering gesture", () => {
