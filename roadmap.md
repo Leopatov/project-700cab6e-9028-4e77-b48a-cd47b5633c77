@@ -161,3 +161,11 @@
 - [x] Move the lower-right patch below and left of the foreground orchard crown so it is not hidden by the later foreground layer.
 - [x] Assert the four intended patch positions in the scenery regression test.
 - [ ] Recheck the rendered desktop/mobile scene when a fresh Lovable screenshot is available.
+
+
+# Pre-sowing crop instructions — 2026-11-27
+- [x] Add crop-specific sowing depth and final spacing to the crop guide while the bed is still before sowing.
+- [x] Hide sowing-only measurements after seeds are planted; keep care, moisture and weed guidance visible throughout growth.
+- [x] Add regression coverage for radish/carrot values and stage visibility.
+- Source guidance: [Illinois Extension — Radish](https://extension.illinois.edu/gardening/radish) and [Utah State University Extension — Carrots](https://extension.usu.edu/yardandgarden/research/carrots-in-the-garden). Values are rounded for a home-garden guide.
+- Verification pending: Lovable workspace has no credits; changes are isolated on a GitHub feature branch and require tests/build plus preview review before merge.
