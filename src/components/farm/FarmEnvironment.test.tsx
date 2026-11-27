@@ -259,6 +259,12 @@ describe("FarmEnvironment", () => {
 
     const patches = Array.from(container.querySelectorAll('[data-scenery="meadow-patch"]'));
     expect(patches).toHaveLength(4);
+    expect(patches.map((patch) => patch.getAttribute("transform"))).toEqual([
+      "translate(84 477) scale(0.78)",
+      "translate(515 124) scale(0.68)",
+      "translate(690 520) scale(0.86)",
+      "translate(818 170) scale(0.72)",
+    ]);
 
     patches.forEach((patch) => {
       const shadow = patch.querySelector('[data-scenery-shadow="meadow-patch"]');
