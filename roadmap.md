@@ -155,3 +155,9 @@
 - [ ] Inspect Figma file Y0ObzhL9AFxB5Rs99zHgYc nodes 8:2, 11:2, and 12:2 after the Starter MCP call limit resets; this run's metadata request was blocked by the exact Starter-plan rate-limit error.
 - [ ] Visually verify patch placement in the refreshed Lovable desktop/mobile preview; this run has code-level and CI verification only.
 - Figma remains the design source; the archived user concept board is the visual fallback until the live Figma nodes can be inspected.
+
+
+# Meadow patch visibility correction — 2026-11-27
+- [x] Move the lower-right patch below and left of the foreground orchard crown so it is not hidden by the later foreground layer.
+- [x] Assert the four intended patch positions in the scenery regression test.
+- [ ] Recheck the rendered desktop/mobile scene when a fresh Lovable screenshot is available.
