@@ -250,6 +250,26 @@ describe("FarmEnvironment", () => {
     });
   });
 
+  it("adds restrained flower, grass, and stone patches to the open farm ground", () => {
+    const { container } = render(
+      <svg>
+        <FarmEnvironment layer="background" />
+      </svg>,
+    );
+
+    const patches = Array.from(container.querySelectorAll('[data-scenery="meadow-patch"]'));
+    expect(patches).toHaveLength(4);
+
+    patches.forEach((patch) => {
+      const shadow = patch.querySelector('[data-scenery-shadow="meadow-patch"]');
+      expect(patch.firstElementChild).toBe(shadow);
+      expect(shadow?.getAttribute("filter")).toBe("url(#farm-environment-contact-shadow)");
+      expect(patch.querySelectorAll("[data-meadow-blade]")).toHaveLength(6);
+      expect(patch.querySelectorAll("[data-meadow-flower]")).toHaveLength(3);
+      expect(patch.querySelectorAll("[role], [onclick], [onClick]")).toHaveLength(0);
+    });
+  });
+
   it("defines the contact-shadow filter once across both environment layers", () => {
     const { container } = render(
       <svg>
@@ -261,7 +281,7 @@ describe("FarmEnvironment", () => {
     expect(container.querySelectorAll("filter#farm-environment-contact-shadow")).toHaveLength(1);
 
     const shadows = container.querySelectorAll("[data-scenery-shadow]");
-    expect(shadows).toHaveLength(12);
+    expect(shadows).toHaveLength(16);
     shadows.forEach((shadow) => {
       expect(shadow.getAttribute("filter")).toBe("url(#farm-environment-contact-shadow)");
     });

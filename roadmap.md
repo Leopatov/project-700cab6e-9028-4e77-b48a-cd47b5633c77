@@ -145,3 +145,13 @@
 - [x] Add regression coverage for both shadows, filter reuse and paint order; update the shared shadow count.
 - [ ] Visually verify shadow softness and placement in the live desktop/mobile preview; screenshot retrieval was unavailable in this cycle.
 - Figma is not used.
+
+
+# Meadow flower groundcover — 2026-11-27
+- [x] Add four small meadow patches to open areas of the background scenery, using the existing farm palette and shared soft contact-shadow filter.
+- [x] Give each patch six varied grass blades, three small cream flowers, and two understated stones; keep all details decorative and non-interactive.
+- [x] Add regression coverage for patch count, detail counts, shadow placement, and non-interactive behavior; update the shared shadow total.
+- [x] Compare the direction against the archived user concept board: it uses warm, dense groundcover, tiny flowers, stones, and soft natural lighting. The new patches are deliberately smaller and sparser so they enrich the current simpler scene without burying the raised bed.
+- [ ] Inspect Figma file Y0ObzhL9AFxB5Rs99zHgYc nodes 8:2, 11:2, and 12:2 after the Starter MCP call limit resets; this run's metadata request was blocked by the exact Starter-plan rate-limit error.
+- [ ] Visually verify patch placement in the refreshed Lovable desktop/mobile preview; this run has code-level and CI verification only.
+- Figma remains the design source; the archived user concept board is the visual fallback until the live Figma nodes can be inspected.

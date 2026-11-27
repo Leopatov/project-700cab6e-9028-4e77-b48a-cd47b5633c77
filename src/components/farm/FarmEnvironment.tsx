@@ -24,6 +24,75 @@ const c = {
   shadow: "var(--farm-shadow)",
 };
 
+function MeadowPatch({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+  const blades = [
+    "M-22 4 C-26 -5 -24 -11 -19 -15 C-16 -7 -18 0 -22 4Z",
+    "M-15 5 C-18 -5 -14 -13 -9 -17 C-8 -8 -10 0 -15 5Z",
+    "M-7 5 C-10 -4 -6 -12 -1 -15 C1 -7 -2 1 -7 5Z",
+    "M2 5 C0 -5 4 -12 9 -15 C10 -7 7 1 2 5Z",
+    "M11 5 C9 -4 14 -11 19 -13 C19 -6 16 1 11 5Z",
+    "M18 5 C18 -2 22 -8 26 -9 C25 -3 22 2 18 5Z",
+  ];
+  const flowers = [
+    { x: -12, y: -7, scale: 0.82 },
+    { x: 0, y: -12, scale: 1 },
+    { x: 14, y: -6, scale: 0.72 },
+  ];
+
+  return (
+    <g data-scenery="meadow-patch" transform={`translate(${x} ${y}) scale(${scale})`}>
+      <ellipse
+        data-scenery-shadow="meadow-patch"
+        cy={5}
+        rx={26}
+        ry={8}
+        fill={c.shadow}
+        opacity={0.14}
+        filter="url(#farm-environment-contact-shadow)"
+        transform="translate(2 3)"
+      />
+      <path
+        d="M-25 4 C-19 -3 -9 -6 0 -3 C10 -9 19 -5 25 4 C13 10 -14 10 -25 4Z"
+        fill={c.grassLight}
+        opacity={0.28}
+      />
+      <g data-meadow-grass>
+        {blades.map((d, i) => (
+          <path
+            key={i}
+            data-meadow-blade
+            d={d}
+            fill={i % 2 === 0 ? c.leaf : c.leafLight}
+            stroke={c.leafDark}
+            strokeWidth={0.6}
+            strokeLinejoin="round"
+          />
+        ))}
+      </g>
+      {flowers.map(({ x: flowerX, y: flowerY, scale: flowerScale }, i) => (
+        <g
+          key={i}
+          data-meadow-flower
+          transform={`translate(${flowerX} ${flowerY}) scale(${flowerScale})`}
+        >
+          <path d="M0 5 Q-1 1 0 -4" stroke={c.leafDark} strokeWidth={1.2} fill="none" />
+          <path d="M0 2 Q-5 -2 -6 1 Q-3 4 0 3Z" fill={c.leaf} />
+          <g fill={c.cream}>
+            <ellipse cy={-5} rx={2.2} ry={3.1} />
+            <ellipse cx={4.5} cy={-1.5} rx={2.2} ry={3.1} transform="rotate(58 4.5 -1.5)" />
+            <ellipse cx={2.8} cy={3.8} rx={2.2} ry={3.1} transform="rotate(145 2.8 3.8)" />
+            <ellipse cx={-2.8} cy={3.8} rx={2.2} ry={3.1} transform="rotate(-145 -2.8 3.8)" />
+            <ellipse cx={-4.5} cy={-1.5} rx={2.2} ry={3.1} transform="rotate(-58 -4.5 -1.5)" />
+          </g>
+          <circle r={1.7} fill={c.woodLight} />
+        </g>
+      ))}
+      <path d="M-25 5 l3 -2 5 1 1 3 -6 1Z" fill={c.stone} opacity={0.88} />
+      <path d="M19 5 l3 -2 4 1 1 3 -5 1Z" fill={c.stone} opacity={0.8} />
+    </g>
+  );
+}
+
 function Tree({
   x,
   y,
@@ -584,6 +653,12 @@ export function FarmEnvironment({ layer }: { layer: "background" | "foreground" 
       <Building barn />
       <Pen />
       <Pond />
+      <g data-scenery="meadow">
+        <MeadowPatch x={84} y={477} scale={0.78} />
+        <MeadowPatch x={515} y={124} scale={0.68} />
+        <MeadowPatch x={772} y={458} scale={0.86} />
+        <MeadowPatch x={818} y={170} scale={0.72} />
+      </g>
       {[
         [292, 113],
         [444, 62],
