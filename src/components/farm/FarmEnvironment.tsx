@@ -656,7 +656,7 @@ export function FarmEnvironment({ layer }: { layer: "background" | "foreground" 
       <g data-scenery="meadow">
         <MeadowPatch x={84} y={477} scale={0.78} />
         <MeadowPatch x={515} y={124} scale={0.68} />
-        <MeadowPatch x={772} y={458} scale={0.86} />
+        <MeadowPatch x={690} y={520} scale={0.86} />
         <MeadowPatch x={818} y={170} scale={0.72} />
       </g>
       {[
