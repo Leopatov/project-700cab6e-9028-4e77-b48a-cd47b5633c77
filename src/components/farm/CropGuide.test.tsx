@@ -11,6 +11,8 @@ describe("stage-aware crop guide", () => {
     expect(screen.getByText("~3–5 недель")).toBeInTheDocument();
     expect(screen.getByText("40–75%")).toBeInTheDocument();
     expect(screen.getByText("−5 здоровья/день")).toBeInTheDocument();
+    expect(screen.getByText("0,6–1,3 см")).toBeInTheDocument();
+    expect(screen.getByText("5–7,5 см между растениями")).toBeInTheDocument();
   });
 
   it("updates all crop guidance when carrot is selected", () => {
@@ -22,6 +24,17 @@ describe("stage-aware crop guide", () => {
     expect(screen.getByText("~2–4 месяца")).toBeInTheDocument();
     expect(screen.getByText("32–68%")).toBeInTheDocument();
     expect(screen.getByText("−9 здоровья/день")).toBeInTheDocument();
+    expect(screen.getByText("0,6–1,3 см")).toBeInTheDocument();
+    expect(screen.getByText("5–7,5 см между растениями")).toBeInTheDocument();
+  });
+
+  it("hides sowing-only measurements once the seeds are planted", () => {
+    const { rerender } = render(<CropGuide crop="radish" stage="composted" />);
+    expect(screen.getByText("Глубина посева")).toBeInTheDocument();
+
+    rerender(<CropGuide crop="radish" stage="sown" />);
+    expect(screen.queryByText("Глубина посева")).not.toBeInTheDocument();
+    expect(screen.queryByText("После прореживания")).not.toBeInTheDocument();
   });
 
   it("changes the guide heading after sowing and after harvest", () => {
