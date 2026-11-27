@@ -159,7 +159,7 @@
 - [x] Hide sowing-only measurements after seeds are planted; keep care, moisture and weed guidance visible throughout growth.
 - [x] Add regression coverage for radish/carrot values and stage visibility.
 - Source guidance: [Illinois Extension — Radish](https://extension.illinois.edu/gardening/radish) and [Utah State University Extension — Carrots](https://extension.usu.edu/yardandgarden/research/carrots-in-the-garden). Values are rounded for a home-garden guide.
-- Verification pending: Lovable workspace has no credits; changes are isolated on a GitHub feature branch and require tests/build plus preview review before merge.
+- Automated verification is complete via GitHub Actions run #152; the change has been merged. Live visual preview review remains pending because Lovable credits are exhausted.
 
 
 # Pre-sowing crop instructions — verified and merged 2026-11-27
