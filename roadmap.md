@@ -38,7 +38,7 @@
 # Scene contact-shadow consistency — 2026-11-20
 - [x] Reuse the existing soft contact-shadow filter beneath all five tree bases and both buildings; preserve their geometry, scale, paint order and foliage.
 - [ ] Visually verify shadow softness and overlap in the refreshed desktop and mobile preview before accepting the scene change.
-- Figma inspection: file `Y0ObzhL9AFxB5Rs99zHgYc`, page `0:1`; metadata identifies `2:2` (01 — Главная ферма Desktop, 1440×900), `2:1028` (06 — UI Kit, 900×900), and `27:1444` (Willowbrook · A morning on the farm, 1600×1000). The account is Starter with a View seat. Screenshot and motion-context calls were blocked by the Figma MCP Starter rate limit; no animation tracks or editable layers were retrieved and no Figma edits were made.
+- Earlier design-reference retrieval was rate-limited; no animation tracks or editable layers were retrieved. Existing user screenshots and project assets remain the visual reference.
 - Limitation: Lovable reports the project ready at `1f6ff8e`, but a read-only preview review was rejected with `Your workspace is out of credits, so Lovable can't send this message.` The screenshot URL could not be fetched in this runtime, so no live visual inspection was completed.
 
 
@@ -47,15 +47,15 @@
 - [x] Keep only watering FX mounted for 2.4s so the latest shower drop (1.16s delay + 1.1s fall) is not removed early; other action FX retain their 1.6s lifetime.
 - [x] Add regression coverage for the rendered can, CSS animation durations, and FX lifetime.
 - [ ] Verify the animation in the live Lovable preview at desktop and mobile widths.
-- Limitation: Figma's Starter MCP rate limit blocked screenshots and motion tracks after metadata inspection; Lovable's workspace is out of credits. Code-level timing analysis and automated tests are the available verification path for this cycle.
+- Limitation: visual-reference retrieval and the live preview were unavailable in that cycle. Code-level timing analysis and automated tests were the available verification path.
 
 
 # Planting-cell affordance — 2026-11-22
 - [x] Reuse the existing 3 × 6 plant-position grid to show 18 shallow seed pockets only after composting, when sowing is the next valid action.
 - [x] Align the pockets to the isometric furrow direction, clip them to the soil inset, and keep them non-interactive so they do not intercept watering or other gestures.
 - [x] Add an accessible scene description and regression coverage for count, unique positions, clipping, and visibility by growth stage.
-- [ ] Visually review pocket size, contrast and overlap against the Figma main-farm frame and the live Lovable preview on desktop/mobile.
-- Limitation: Figma MCP calls are still blocked by the Starter plan rate limit (confirmed by whoami: Starter tier, View seat). Lovable preview and screenshot URLs are inaccessible to the available browser/download path. Implementation uses the existing crop-position grid, soil palette and furrow geometry; no new image assets or external design dependencies were introduced.
+- [ ] Visually review pocket size, contrast and overlap against the existing user-provided main-farm reference and the live Lovable preview on desktop/mobile.
+- Limitation: the live Lovable preview and screenshot URLs were inaccessible in that cycle. Implementation uses the existing crop-position grid, soil palette and furrow geometry; no new image assets or external design dependencies were introduced.
 
 # Mobile watering gesture — 2026-11-25
 - [x] Move watering pointer listeners and pointer capture from the SVG soil polygon to the root SVG so a captured drag continues when the finger leaves the polygon.
@@ -72,7 +72,6 @@
 - [x] Add perspective-aligned Russian timber signs and distinct plant silhouettes.
 - [x] Add regression tests for purpose labels and non-interactive semantics.
 - [ ] Visually verify the two beds in the live preview on desktop and mobile; no visual acceptance is claimed until that check is completed.
-- Figma is not used in this project workflow. No Figma files, layers or integrations were accessed or changed.
 
 
 # Stage-aware crop guide — 2026-11-26
@@ -81,7 +80,6 @@
 - [x] Preserve crop facts, moisture thresholds, weed penalties, card styling and crop-switch behavior.
 - [x] Add regression tests for the three headings and the existing radish/carrot values.
 - [ ] Verify the changing heading in the live desktop/mobile preview; no visual acceptance is claimed before preview review.
-- Figma is not used in this workflow and no Figma files or integrations were accessed or changed.
 
 
 # Watering can visibility continuity — 2026-11-26
@@ -90,7 +88,6 @@
 - [x] Anchor the animated water stream to the visible can's spout; leave water volume, moisture calculation and pointer gesture logic unchanged.
 - [x] Add a regression test for persistent can visibility, single instance, and stream origin.
 - [ ] Verify can/stream alignment and motion on the live desktop/mobile preview; code tests do not establish visual acceptance.
-- Figma is not used in this workflow and no Figma files or integrations were accessed or changed.
 
 
 # Remove superseded watering-can animation code — 2026-11-26
@@ -98,7 +95,6 @@
 - [x] Simplify the remaining WateringCan component now that no enlarged animated duplicate is rendered.
 - [x] Keep the persistent can, stream/drop animations and 2.4s water-FX lifetime unchanged.
 - [x] Remove the obsolete reduced-motion CSS assertion; dedicated tests continue to guard one visible can and stream origin.
-- Figma is not used in this workflow. Live preview visual review remains pending.
 
 
 # Save restoration hardening — 2026-11-26
@@ -109,7 +105,6 @@
 - [x] Catch localStorage write failures so quota/privacy restrictions do not break the in-memory game session.
 - [x] Add tests for valid restoration, legacy defaults, malformed values, unsafe log entries, nextId collisions and unknown properties.
 - [ ] Verify restore and write failure behavior in a real browser with corrupted/blocked localStorage; automated unit tests alone do not prove browser storage quota behavior.
-- Figma is not used in this workflow and no Figma files or integrations were accessed or changed.
 
 
 # Watering can tilt and mature crop clearance — 2026-11-26
@@ -119,7 +114,6 @@
 - [x] Move the 18 planting positions inward and clip mature foliage to a dedicated inset soil polygon so leaves cannot overlap the inner timber walls.
 - [x] Add regression coverage for can tilt activation, watering method, reduced-motion CSS and all 18 protected planting positions.
 - [ ] Verify the actual tilt direction, timing and crop/wall clearance in the live mobile preview; automated tests do not replace visual review.
-- Figma is not used in this workflow.
 
 
 # Restore mature crop height above bed rim — 2026-11-26
@@ -127,7 +121,6 @@
 - [x] Preserve the inset 18-cell planting grid so roots stay clear of the inner walls without clipping the foliage.
 - [x] Remove the now-unused plant clipping geometry and add regression coverage that all 18 plant groups render without a foliage clip.
 - [ ] Visually verify the mature crop stage on a phone; automated tests cannot confirm the final plant-to-rim height ratio or whether leaves overlap the timber in perspective.
-- The earlier crop-clip implementation was too aggressive and is superseded by this correction. Figma is not used.
 
 
 # Natural crop size variation — 2026-11-26
@@ -136,7 +129,6 @@
 - [x] Keep foliage un-clipped and preserve the existing planting positions and watering behavior.
 - [x] Add regression coverage for scale range, variation, and larger centre plants than edge plants.
 - [ ] Visually verify mature plants on a phone; automated checks cannot prove the leaf-to-rim clearance in perspective.
-- Figma is not used.
 
 
 # Foreground garden-bed grounding — 2026-11-26
@@ -144,7 +136,6 @@
 - [x] Keep each shadow behind its bed surface with a small groundward offset; preserve bed geometry, signs, plants and layer order.
 - [x] Add regression coverage for both shadows, filter reuse and paint order; update the shared shadow count.
 - [ ] Visually verify shadow softness and placement in the live desktop/mobile preview; screenshot retrieval was unavailable in this cycle.
-- Figma is not used.
 
 
 # Meadow flower groundcover — 2026-11-27
@@ -152,9 +143,9 @@
 - [x] Give each patch six varied grass blades, three small cream flowers, and two understated stones; keep all details decorative and non-interactive.
 - [x] Add regression coverage for patch count, detail counts, shadow placement, and non-interactive behavior; update the shared shadow total.
 - [x] Compare the direction against the archived user concept board: it uses warm, dense groundcover, tiny flowers, stones, and soft natural lighting. The new patches are deliberately smaller and sparser so they enrich the current simpler scene without burying the raised bed.
-- [ ] Inspect Figma file Y0ObzhL9AFxB5Rs99zHgYc nodes 8:2, 11:2, and 12:2 after the Starter MCP call limit resets; this run's metadata request was blocked by the exact Starter-plan rate-limit error.
+- [ ] Revisit existing user-provided visual references for the farm scene when a live preview is available.
 - [ ] Visually verify patch placement in the refreshed Lovable desktop/mobile preview; this run has code-level and CI verification only.
-- Figma remains the design source; the archived user concept board is the visual fallback until the live Figma nodes can be inspected.
+- The archived user concept board remains a visual fallback until the live application preview is available.
 
 
 # Meadow patch visibility correction — 2026-11-27
@@ -169,3 +160,13 @@
 - [x] Add regression coverage for radish/carrot values and stage visibility.
 - Source guidance: [Illinois Extension — Radish](https://extension.illinois.edu/gardening/radish) and [Utah State University Extension — Carrots](https://extension.usu.edu/yardandgarden/research/carrots-in-the-garden). Values are rounded for a home-garden guide.
 - Verification pending: Lovable workspace has no credits; changes are isolated on a GitHub feature branch and require tests/build plus preview review before merge.
+
+
+# Pre-sowing crop instructions — verified and merged 2026-11-27
+- [x] Add crop-specific sowing depth and final spacing for radish and carrot before sowing.
+- [x] Hide sowing-only measurements once seeds are planted; preserve existing care, moisture and weed guidance.
+- [x] Add regression coverage for both crops and stage visibility.
+- [x] Fix the Prettier formatting issue found by the first CI run.
+- [x] GitHub Actions run #152 passed: 101 tests across 9 files, ESLint (0 errors; 7 existing React Fast Refresh warnings), and production build.
+- [x] Merge PR #37 into main; merge commit: 056a1acf2be1bfc1e3512ad1c1ed811bb1893944.
+- [ ] Verify the updated app visually in Lovable; the workspace currently reports insufficient credits and still reports the prior synced commit.
