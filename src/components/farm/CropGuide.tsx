@@ -59,7 +59,9 @@ export function CropGuide({ crop, stage }: { crop: CropId; stage: Stage }) {
             </div>
             <div className="min-w-0">
               <dt className="text-xs text-muted-foreground">После прореживания</dt>
-              <dd className="text-sm font-semibold">{SOWING_INFO[crop].spacing} между растениями</dd>
+              <dd className="text-sm font-semibold">
+                {SOWING_INFO[crop].spacing} между растениями
+              </dd>
             </div>
           </>
         )}
