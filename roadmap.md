@@ -178,3 +178,4 @@
 - [x] Respect `prefers-reduced-motion` by disabling the meadow animation.
 - [x] Add regression coverage for all six blades per patch, staggered timing, animation amplitude and reduced-motion behavior.
 - [ ] Visually verify the breeze in the refreshed desktop/mobile preview; this run could not retrieve a live Lovable screenshot, so only code-level verification is claimed.
+- Design-source limitation: Figma Starter/View returned only the top-level page `0:1`; the next metadata request was blocked with the exact error `You've reached the Figma MCP tool call limit on the Starter plan.` No frame/layer details, reusable assets or animation tracks were retrieved. The meadow breeze is an original code-side motion using the existing SVG palette and CSS system, not a port of Figma keyframes.
