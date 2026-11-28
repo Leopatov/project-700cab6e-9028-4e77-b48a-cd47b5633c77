@@ -67,6 +67,17 @@ describe("FarmEnvironment", () => {
     expect(reducedMotion).toMatch(/\.pond-ripple\s*\{[^}]*animation:\s*none !important;[^}]*\}/s);
   });
 
+  it("adds a slow, reduced-motion-safe breeze to meadow grass", () => {
+    const styles = readFileSync("src/styles.css", "utf8");
+    const reducedMotion = styles.split("@media (prefers-reduced-motion: reduce) {").at(-1) ?? "";
+
+    expect(styles).toContain("@keyframes meadow-breeze");
+    expect(styles).toContain("animation: meadow-breeze 6.8s ease-in-out infinite;");
+    expect(styles).toContain("transform: rotate(-1.2deg);");
+    expect(styles).toContain("transform: rotate(1.2deg);");
+    expect(reducedMotion).toMatch(/\.meadow-sway,[\s\S]*?animation:\s*none !important;/);
+  });
+
   it("renders layered tree canopies and preserves the existing fruit markers", () => {
     const { container } = render(
       <svg>
@@ -270,7 +281,17 @@ describe("FarmEnvironment", () => {
       const shadow = patch.querySelector('[data-scenery-shadow="meadow-patch"]');
       expect(patch.firstElementChild).toBe(shadow);
       expect(shadow?.getAttribute("filter")).toBe("url(#farm-environment-contact-shadow)");
-      expect(patch.querySelectorAll("[data-meadow-blade]")).toHaveLength(6);
+      const blades = Array.from(patch.querySelectorAll<SVGPathElement>("[data-meadow-blade]"));
+      expect(blades).toHaveLength(6);
+      expect(blades.every((blade) => blade.classList.contains("meadow-sway"))).toBe(true);
+      expect(blades.map((blade) => blade.style.animationDelay)).toEqual([
+        "0ms",
+        "160ms",
+        "320ms",
+        "480ms",
+        "640ms",
+        "800ms",
+      ]);
       expect(patch.querySelectorAll("[data-meadow-flower]")).toHaveLength(3);
       expect(patch.querySelectorAll("[role], [onclick], [onClick]")).toHaveLength(0);
     });

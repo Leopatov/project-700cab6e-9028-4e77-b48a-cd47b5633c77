@@ -61,6 +61,8 @@ function MeadowPatch({ x, y, scale = 1 }: { x: number; y: number; scale?: number
           <path
             key={i}
             data-meadow-blade
+            className="meadow-sway"
+            style={{ animationDelay: `${i * 160}ms` }}
             d={d}
             fill={i % 2 === 0 ? c.leaf : c.leafLight}
             stroke={c.leafDark}
