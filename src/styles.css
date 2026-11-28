@@ -226,6 +226,15 @@
     transform: rotate(1.6deg);
   }
 }
+@keyframes meadow-breeze {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
 @keyframes pond-ripple {
   0%,
   100% {
@@ -294,6 +303,11 @@
   transform-box: fill-box;
   transform-origin: center bottom;
 }
+.meadow-sway {
+  animation: meadow-breeze 6.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
 .pond-ripple {
   animation: pond-ripple 5.2s ease-in-out infinite;
   transform-box: fill-box;
@@ -322,6 +336,7 @@
   .fx-pop,
   .fx-puff,
   .plant-sway,
+  .meadow-sway,
   .rise-in,
   .glow-ring,
   .watering-can-pouring {
