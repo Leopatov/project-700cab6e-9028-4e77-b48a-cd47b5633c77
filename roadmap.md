@@ -179,3 +179,11 @@
 - [x] Add regression coverage for all six blades per patch, staggered timing, animation amplitude and reduced-motion behavior.
 - [ ] Visually verify the breeze in the refreshed desktop/mobile preview; this run could not retrieve a live Lovable screenshot, so only code-level verification is claimed.
 - Design-source limitation: Figma Starter/View returned only the top-level page `0:1`; the next metadata request was blocked with the exact error `You've reached the Figma MCP tool call limit on the Starter plan.` No frame/layer details, reusable assets or animation tracks were retrieved. The meadow breeze is an original code-side motion using the existing SVG palette and CSS system, not a port of Figma keyframes.
+
+# Meadow breeze phase variation — 2026-11-29
+- [x] Desynchronize the four meadow patches with phase offsets of 0, -1200, -2600 and -4000 ms while retaining the 160 ms stagger between blades inside each patch.
+- [x] Use negative animation delays so every patch is already moving on first paint instead of waiting for a delayed start.
+- [x] Add regression coverage for all four patch phases and all six per-patch blade delays; preserve the existing 6.8 s cycle, low amplitude and reduced-motion behavior.
+- [ ] Visually verify the staggered breeze in the live Lovable desktop/mobile preview; screenshot retrieval remains unavailable, so no visual acceptance is claimed.
+- Figma metadata was available for the file overview: main desktop frame `2:2`, UI Kit `2:1028`, and the separate `Willowbrook · A morning on the farm` frame `27:1444`. The follow-up screenshot request was blocked by the Starter MCP call limit; no screenshot or animation tracks were retrieved in this cycle.
+- The Lovable preview and its screenshot URL could not be opened from this runtime. Code and CI checks are the available verification path.
