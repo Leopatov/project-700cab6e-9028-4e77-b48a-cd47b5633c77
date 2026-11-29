@@ -24,7 +24,17 @@ const c = {
   shadow: "var(--farm-shadow)",
 };
 
-function MeadowPatch({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+function MeadowPatch({
+  x,
+  y,
+  scale = 1,
+  phaseOffsetMs = 0,
+}: {
+  x: number;
+  y: number;
+  scale?: number;
+  phaseOffsetMs?: number;
+}) {
   const blades = [
     "M-22 4 C-26 -5 -24 -11 -19 -15 C-16 -7 -18 0 -22 4Z",
     "M-15 5 C-18 -5 -14 -13 -9 -17 C-8 -8 -10 0 -15 5Z",
@@ -40,7 +50,11 @@ function MeadowPatch({ x, y, scale = 1 }: { x: number; y: number; scale?: number
   ];
 
   return (
-    <g data-scenery="meadow-patch" transform={`translate(${x} ${y}) scale(${scale})`}>
+    <g
+      data-scenery="meadow-patch"
+      data-meadow-phase-offset-ms={phaseOffsetMs}
+      transform={`translate(${x} ${y}) scale(${scale})`}
+    >
       <ellipse
         data-scenery-shadow="meadow-patch"
         cy={5}
@@ -62,7 +76,7 @@ function MeadowPatch({ x, y, scale = 1 }: { x: number; y: number; scale?: number
             key={i}
             data-meadow-blade
             className="meadow-sway"
-            style={{ animationDelay: `${i * 160}ms` }}
+            style={{ animationDelay: `${phaseOffsetMs + i * 160}ms` }}
             d={d}
             fill={i % 2 === 0 ? c.leaf : c.leafLight}
             stroke={c.leafDark}
@@ -656,10 +670,10 @@ export function FarmEnvironment({ layer }: { layer: "background" | "foreground" 
       <Pen />
       <Pond />
       <g data-scenery="meadow">
-        <MeadowPatch x={84} y={477} scale={0.78} />
-        <MeadowPatch x={515} y={124} scale={0.68} />
-        <MeadowPatch x={690} y={520} scale={0.86} />
-        <MeadowPatch x={818} y={170} scale={0.72} />
+        <MeadowPatch x={84} y={477} scale={0.78} phaseOffsetMs={0} />
+        <MeadowPatch x={515} y={124} scale={0.68} phaseOffsetMs={-1200} />
+        <MeadowPatch x={690} y={520} scale={0.86} phaseOffsetMs={-2600} />
+        <MeadowPatch x={818} y={170} scale={0.72} phaseOffsetMs={-4000} />
       </g>
       {[
         [292, 113],
