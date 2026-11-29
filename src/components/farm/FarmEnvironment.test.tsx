@@ -277,21 +277,22 @@ describe("FarmEnvironment", () => {
       "translate(818 170) scale(0.72)",
     ]);
 
-    patches.forEach((patch) => {
+    const phaseOffsets = [0, -1200, -2600, -4000];
+    expect(patches.map((patch) => patch.getAttribute("data-meadow-phase-offset-ms"))).toEqual(
+      phaseOffsets.map(String),
+    );
+
+    patches.forEach((patch, patchIndex) => {
       const shadow = patch.querySelector('[data-scenery-shadow="meadow-patch"]');
       expect(patch.firstElementChild).toBe(shadow);
       expect(shadow?.getAttribute("filter")).toBe("url(#farm-environment-contact-shadow)");
       const blades = Array.from(patch.querySelectorAll<SVGPathElement>("[data-meadow-blade]"));
       expect(blades).toHaveLength(6);
       expect(blades.every((blade) => blade.classList.contains("meadow-sway"))).toBe(true);
-      expect(blades.map((blade) => blade.style.animationDelay)).toEqual([
-        "0ms",
-        "160ms",
-        "320ms",
-        "480ms",
-        "640ms",
-        "800ms",
-      ]);
+      const phaseOffset = phaseOffsets[patchIndex] ?? 0;
+      expect(blades.map((blade) => blade.style.animationDelay)).toEqual(
+        Array.from({ length: 6 }, (_, index) => `${phaseOffset + index * 160}ms`),
+      );
       expect(patch.querySelectorAll("[data-meadow-flower]")).toHaveLength(3);
       expect(patch.querySelectorAll("[role], [onclick], [onClick]")).toHaveLength(0);
     });
