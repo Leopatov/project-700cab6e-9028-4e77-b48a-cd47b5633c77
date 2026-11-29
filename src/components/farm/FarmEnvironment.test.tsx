@@ -278,9 +278,9 @@ describe("FarmEnvironment", () => {
     ]);
 
     const phaseOffsets = [0, -1200, -2600, -4000];
-    expect(
-      patches.map((patch) => patch.getAttribute("data-meadow-phase-offset-ms")),
-    ).toEqual(phaseOffsets.map(String));
+    expect(patches.map((patch) => patch.getAttribute("data-meadow-phase-offset-ms"))).toEqual(
+      phaseOffsets.map(String),
+    );
 
     patches.forEach((patch, patchIndex) => {
       const shadow = patch.querySelector('[data-scenery-shadow="meadow-patch"]');
