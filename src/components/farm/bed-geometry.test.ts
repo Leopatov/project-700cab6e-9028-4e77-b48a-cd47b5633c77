@@ -60,7 +60,7 @@ describe("bed frame geometry", () => {
       [L, W],
     ]);
     expect(CORNER_POSTS.map(({ faces }) => [...faces])).toEqual([
-      [],
+      ["back", "left"],
       ["front"],
       ["side"],
       ["front", "side"],
