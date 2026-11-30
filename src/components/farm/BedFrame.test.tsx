@@ -17,7 +17,8 @@ describe("structural frame rendering", () => {
       '[data-layer="front"] [data-post], [data-layer="far-post-overlay"] [data-post]',
     );
     expect(posts).toHaveLength(4);
-    expect(container.querySelector('[data-layer="rear"] [data-post]')).toBeNull();
+    const rearFarPost = container.querySelector('[data-layer="rear"] [data-post="0.32-0.32"]');
+    expect(rearFarPost?.querySelectorAll("[data-post-face]")).toHaveLength(2);
     const expectedFaces: Record<string, string[]> = {
       "0.32-0.32": [],
       "0.32-3": ["front"],
@@ -86,10 +87,10 @@ describe("structural frame rendering", () => {
     const follows = (a: Element | null, b: Element | null) =>
       Boolean(a && b && a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     expect(farPost).not.toBeNull();
-    expect(
-      farPost?.querySelectorAll('[data-post-face="front"], [data-post-face="side"]'),
-    ).toHaveLength(0);
+    expect(farPost?.querySelectorAll("[data-post-face]")).toHaveLength(0);
     expect(farPost?.querySelectorAll("polygon")).toHaveLength(1);
+    const rearFarPost = container.querySelector('[data-layer="rear"] [data-post="0.32-0.32"]');
+    expect(rearFarPost?.querySelectorAll('[data-post-face="back"], [data-post-face="left"]')).toHaveLength(2);
     expect(follows(rear, front)).toBe(true);
     expect(follows(front, postLayer)).toBe(true);
   });
