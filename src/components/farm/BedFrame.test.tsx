@@ -90,7 +90,9 @@ describe("structural frame rendering", () => {
     expect(farPost?.querySelectorAll("[data-post-face]")).toHaveLength(0);
     expect(farPost?.querySelectorAll("polygon")).toHaveLength(1);
     const rearFarPost = container.querySelector('[data-layer="rear"] [data-post="0.32-0.32"]');
-    expect(rearFarPost?.querySelectorAll('[data-post-face="back"], [data-post-face="left"]')).toHaveLength(2);
+    expect(
+      rearFarPost?.querySelectorAll('[data-post-face="back"], [data-post-face="left"]'),
+    ).toHaveLength(2);
     expect(follows(rear, front)).toBe(true);
     expect(follows(front, postLayer)).toBe(true);
   });
