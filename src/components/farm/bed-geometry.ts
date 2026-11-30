@@ -23,8 +23,8 @@ export const RIM_DEPTH = 4.5; // readable wooden fascia below the cap
 export const PLANK_GAP = 0.85; // narrow dark reveals separate the three real boards
 export type Edge = "back" | "left" | "side" | "front";
 export const CORNER_POSTS = [
-  // The far corner is hidden behind the rear walls; only the top is visible above the rim.
-  { x: POST, y: POST, faces: [] },
+  // The far post body sits behind the rear walls; its cap is redrawn above the finished rim.
+  { x: POST, y: POST, faces: ["back", "left"] },
   // The left corner exposes only the front-facing wall plane.
   { x: POST, y: W, faces: ["front"] },
   // The right corner exposes only the right-side wall plane.
