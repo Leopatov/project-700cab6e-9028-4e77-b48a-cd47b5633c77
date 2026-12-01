@@ -155,13 +155,23 @@ function PostBrace({ x, y, face }: { x: number; y: number; face: PostBraceFace }
   );
 }
 
-function Post({ x, y, faces }: { x: number; y: number; faces: readonly PostFace[] }) {
+function Post({
+  x,
+  y,
+  faces,
+  showFaces = true,
+}: {
+  x: number;
+  y: number;
+  faces: readonly PostFace[];
+  showFaces?: boolean;
+}) {
   const top = H + POST_RISE;
   const x0 = x - POST;
   const y0 = y - POST;
   return (
     <g data-post={`${x}-${y}`}>
-      {faces.includes("back") && (
+      {showFaces && faces.includes("back") && (
         <polygon
           data-post-face="back"
           points={pts([
@@ -173,7 +183,7 @@ function Post({ x, y, faces }: { x: number; y: number; faces: readonly PostFace[
           fill="url(#bed-post-back)"
         />
       )}
-      {faces.includes("left") && (
+      {showFaces && faces.includes("left") && (
         <polygon
           data-post-face="left"
           points={pts([
@@ -185,7 +195,7 @@ function Post({ x, y, faces }: { x: number; y: number; faces: readonly PostFace[
           fill="url(#bed-post-left)"
         />
       )}
-      {faces.includes("front") && (
+      {showFaces && faces.includes("front") && (
         <polygon
           data-post-face="front"
           points={pts([
@@ -197,7 +207,7 @@ function Post({ x, y, faces }: { x: number; y: number; faces: readonly PostFace[
           fill="url(#bed-post-front)"
         />
       )}
-      {faces.includes("side") && (
+      {showFaces && faces.includes("side") && (
         <polygon
           data-post-face="side"
           points={pts([
@@ -230,11 +240,10 @@ function Post({ x, y, faces }: { x: number; y: number; faces: readonly PostFace[
         strokeWidth={0.7}
         opacity={0.55}
       />
-      {(["front", "side"] as const)
-        .filter((face) => faces.includes(face))
-        .map((face) => (
-          <PostBrace key={face} x={x} y={y} face={face} />
-        ))}
+      {showFaces &&
+        (["front", "side"] as const)
+          .filter((face) => faces.includes(face))
+          .map((face) => <PostBrace key={face} x={x} y={y} face={face} />)}
     </g>
   );
 }
@@ -313,6 +322,7 @@ export function BedFrame({
       {rear && <polygon points={pts(soilQuad(-0.1, FLOOR_HEIGHT))} fill="var(--bed-seam)" />}
       {rearStructure && (
         <>
+          {rear && CORNER_POSTS.slice(0, 1).map((p) => <Post key={`${p.x}-${p.y}`} {...p} />)}
           {EDGES.filter((e) => e === "back" || e === "left").map((edge) => (
             <polygon
               key={edge}
@@ -359,7 +369,10 @@ export function BedFrame({
         </>
       )}
       {/* The far corner post is the final structural occluder. It must cover every wall and rim that meets at this corner. */}
-      {farPostOverlay && CORNER_POSTS.slice(0, 1).map((p) => <Post key={`${p.x}-${p.y}`} {...p} />)}
+      {farPostOverlay &&
+        CORNER_POSTS.slice(0, 1).map((p) => (
+          <Post key={`${p.x}-${p.y}`} {...p} showFaces={false} />
+        ))}
     </g>
   );
 }
