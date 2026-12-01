@@ -16,6 +16,7 @@ import {
   plankQuad,
   postBraceQuad,
   postBraceRivetPoints,
+  postRearFaceQuad,
   pts,
   type PostBraceFace,
   type Wall,
@@ -159,43 +160,33 @@ function Post({
   x,
   y,
   faces,
-  showFaces = true,
+  upperOnly = false,
 }: {
   x: number;
   y: number;
   faces: readonly PostFace[];
-  showFaces?: boolean;
+  upperOnly?: boolean;
 }) {
   const top = H + POST_RISE;
   const x0 = x - POST;
   const y0 = y - POST;
   return (
     <g data-post={`${x}-${y}`}>
-      {showFaces && faces.includes("back") && (
+      {faces.includes("back") && (
         <polygon
           data-post-face="back"
-          points={pts([
-            [x0, y0, top],
-            [x, y0, top],
-            [x, y0, 0],
-            [x0, y0, 0],
-          ])}
-          fill="url(#bed-post-back)"
+          points={pts(postRearFaceQuad(x, y, "back", upperOnly ? H : 0))}
+          fill={upperOnly ? "var(--bed-edge)" : "url(#bed-post-back)"}
         />
       )}
-      {showFaces && faces.includes("left") && (
+      {faces.includes("left") && (
         <polygon
           data-post-face="left"
-          points={pts([
-            [x0, y0, top],
-            [x0, y, top],
-            [x0, y, 0],
-            [x0, y0, 0],
-          ])}
-          fill="url(#bed-post-left)"
+          points={pts(postRearFaceQuad(x, y, "left", upperOnly ? H : 0))}
+          fill={upperOnly ? "var(--bed-lining-left)" : "url(#bed-post-left)"}
         />
       )}
-      {showFaces && faces.includes("front") && (
+      {!upperOnly && faces.includes("front") && (
         <polygon
           data-post-face="front"
           points={pts([
@@ -207,7 +198,7 @@ function Post({
           fill="url(#bed-post-front)"
         />
       )}
-      {showFaces && faces.includes("side") && (
+      {!upperOnly && faces.includes("side") && (
         <polygon
           data-post-face="side"
           points={pts([
@@ -219,7 +210,20 @@ function Post({
           fill="url(#bed-post-side)"
         />
       )}
+      {upperOnly && (
+        <polyline
+          points={pts([
+            [x0, y0, H],
+            [x0, y0, top],
+          ])}
+          fill="none"
+          stroke="var(--bed-seam)"
+          strokeWidth={0.75}
+          opacity={0.65}
+        />
+      )}
       <polygon
+        data-post-cap
         points={pts([
           [x0, y0, top],
           [x, y0, top],
@@ -240,7 +244,7 @@ function Post({
         strokeWidth={0.7}
         opacity={0.55}
       />
-      {showFaces &&
+      {!upperOnly &&
         (["front", "side"] as const)
           .filter((face) => faces.includes(face))
           .map((face) => <PostBrace key={face} x={x} y={y} face={face} />)}
@@ -368,11 +372,9 @@ export function BedFrame({
           ))}
         </>
       )}
-      {/* The far corner post is the final structural occluder. It must cover every wall and rim that meets at this corner. */}
+      {/* Only the short reveal above H and its cap are redrawn; the full body stays behind the walls. */}
       {farPostOverlay &&
-        CORNER_POSTS.slice(0, 1).map((p) => (
-          <Post key={`${p.x}-${p.y}`} {...p} showFaces={false} />
-        ))}
+        CORNER_POSTS.slice(0, 1).map((p) => <Post key={`${p.x}-${p.y}`} {...p} upperOnly />)}
     </g>
   );
 }

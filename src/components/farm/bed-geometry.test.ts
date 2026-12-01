@@ -9,6 +9,8 @@ import {
   PLANKS,
   PLANK_GAP,
   POST,
+  POST_RISE,
+  postRearFaceQuad,
   REAR_POST_MITER_INSET,
   POST_BRACE_INSET,
   POST_BRACE_Z0,
@@ -29,6 +31,31 @@ import {
 } from "./bed-geometry";
 
 describe("bed frame geometry", () => {
+  it("bounds both rear upper faces exactly above the rim with a shared vertical corner", () => {
+    const back = postRearFaceQuad(POST, POST, "back", H);
+    const left = postRearFaceQuad(POST, POST, "left", H);
+    expect(POST_RISE).toBe(10);
+    expect(back).toEqual([
+      [0, 0, H + 10],
+      [POST, 0, H + 10],
+      [POST, 0, H],
+      [0, 0, H],
+    ]);
+    expect(left).toEqual([
+      [0, 0, H + 10],
+      [0, POST, H + 10],
+      [0, POST, H],
+      [0, 0, H],
+    ]);
+    for (const post of CORNER_POSTS) {
+      for (const face of ["back", "left"] as const) {
+        const quad = postRearFaceQuad(post.x, post.y, face, H);
+        expect(quad.map((p) => p[2])).toEqual([H + 10, H + 10, H, H]);
+        expect(quad.every((p) => (p[2] ?? -1) >= H)).toBe(true);
+      }
+    }
+  });
+
   it("matches corner post thickness to the mitred rim thickness", () => {
     expect(POST).toBe(T);
   });

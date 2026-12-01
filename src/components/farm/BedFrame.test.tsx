@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { BedFrame } from "./BedFrame";
+import { H, POST, POST_RISE, iso, postRearFaceQuad, pts } from "./bed-geometry";
 
 describe("structural frame rendering", () => {
   it("renders four posts, four lining walls and four mitred caps across both layers", () => {
@@ -20,7 +21,7 @@ describe("structural frame rendering", () => {
     const rearFarPost = container.querySelector('[data-layer="rear"] [data-post="0.32-0.32"]');
     expect(rearFarPost?.querySelectorAll("[data-post-face]")).toHaveLength(2);
     const expectedFaces: Record<string, string[]> = {
-      "0.32-0.32": [],
+      "0.32-0.32": ["back", "left"],
       "0.32-3": ["front"],
       "6.4-0.32": ["side"],
       "6.4-3": ["front", "side"],
@@ -34,7 +35,9 @@ describe("structural frame rendering", () => {
       );
       expect(renderedFaces).toEqual(expected);
       const braces = Array.from(post.querySelectorAll("[data-post-brace-face]"));
-      expect(braces.map((brace) => brace.getAttribute("data-post-brace-face"))).toEqual(expected);
+      expect(braces.map((brace) => brace.getAttribute("data-post-brace-face"))).toEqual(
+        position === "0.32-0.32" ? [] : expected,
+      );
       braces.forEach((brace) => {
         expect(brace.querySelector("[data-post-brace]")).not.toBeNull();
         expect(brace.querySelectorAll("[data-brace-rivet]")).toHaveLength(2);
@@ -87,14 +90,52 @@ describe("structural frame rendering", () => {
     const follows = (a: Element | null, b: Element | null) =>
       Boolean(a && b && a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
     expect(farPost).not.toBeNull();
-    expect(farPost?.querySelectorAll("[data-post-face]")).toHaveLength(0);
-    expect(farPost?.querySelectorAll("polygon")).toHaveLength(1);
+    expect(farPost?.querySelectorAll("[data-post-face]")).toHaveLength(2);
+    expect(farPost?.querySelectorAll("polygon")).toHaveLength(3);
     const rearFarPost = container.querySelector('[data-layer="rear"] [data-post="0.32-0.32"]');
     expect(
       rearFarPost?.querySelectorAll('[data-post-face="back"], [data-post-face="left"]'),
     ).toHaveLength(2);
     expect(follows(rear, front)).toBe(true);
     expect(follows(front, postLayer)).toBe(true);
+  });
+
+  it("overlays only the rear upper segments from H to the cap, never the wall-height body", () => {
+    const { container } = render(
+      <svg>
+        <BedFrame layer="far-post-overlay" />
+      </svg>,
+    );
+    const post = container.querySelector("[data-post]");
+    const cap = post?.querySelector("[data-post-cap]");
+    expect(cap).not.toBeNull();
+    for (const face of ["back", "left"] as const) {
+      const segment = post?.querySelector(`[data-post-face="${face}"]`);
+      expect(segment?.getAttribute("points")).toBe(pts(postRearFaceQuad(POST, POST, face, H)));
+      expect(segment?.getAttribute("points")).not.toBe(pts(postRearFaceQuad(POST, POST, face)));
+      expect(
+        Boolean(
+          segment && cap && segment.compareDocumentPosition(cap) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      ).toBe(true);
+    }
+    expect(
+      post?.querySelectorAll(
+        "[data-post-brace], [data-post-face='front'], [data-post-face='side']",
+      ),
+    ).toHaveLength(0);
+    expect(cap?.getAttribute("points")).toBe(
+      pts([
+        [0, 0, H + POST_RISE],
+        [POST, 0, H + POST_RISE],
+        [POST, POST, H + POST_RISE],
+        [0, POST, H + POST_RISE],
+      ]),
+    );
+    // The contrast edge must also stop at rim height, not extend down the walls.
+    expect(post?.querySelector("polyline")?.getAttribute("points")).toBe(
+      [iso(0, 0, H), iso(0, 0, H + POST_RISE)].map((p) => p.join(",")).join(" "),
+    );
   });
 
   it("renders three continuous exterior planks on each visible wall", () => {

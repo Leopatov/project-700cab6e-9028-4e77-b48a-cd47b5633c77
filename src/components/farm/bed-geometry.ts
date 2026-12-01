@@ -9,7 +9,7 @@ export const OY = 150;
 export const PLANKS = 3; // horizontal boards per visible wall
 export const POST = T; // corner posts must match the rim thickness exactly
 export const REAR_POST_MITER_INSET = 0.08; // pull the two rear cap mitres outward along the far post diagonal
-export const POST_RISE = 6; // posts stand slightly above the rim
+export const POST_RISE = 10; // equal short timber reveals remain readable on narrow screens
 export const POST_BRACE_INSET = 0.045; // leave a small timber reveal around each metal plate
 export const POST_BRACE_Z0 = 14;
 export const POST_BRACE_Z1 = 22;
@@ -75,6 +75,26 @@ export function innerWallQuad(edge: Edge): P3[] {
 }
 
 export type PostBraceFace = "front" | "side";
+
+/** Rear-facing post planes; an H lower bound exposes only timber above the rim. */
+export function postRearFaceQuad(x: number, y: number, face: "back" | "left", bottom = 0): P3[] {
+  const top = H + POST_RISE;
+  const x0 = x - POST;
+  const y0 = y - POST;
+  return face === "back"
+    ? [
+        [x0, y0, top],
+        [x, y0, top],
+        [x, y0, bottom],
+        [x0, y0, bottom],
+      ]
+    : [
+        [x0, y0, top],
+        [x0, y, top],
+        [x0, y, bottom],
+        [x0, y0, bottom],
+      ];
+}
 
 /** A slim metal strap fitted flush to one of the two camera-facing post faces. */
 export function postBraceQuad(x: number, y: number, face: PostBraceFace): P3[] {
