@@ -454,19 +454,19 @@ function isSafeIntegerInRange(
 
 /** Restore only known, validated v1 fields; malformed saves fall back to a fresh game. */
 export function restore(raw: unknown): GameState | null {
-  if (!isRecord(raw) || raw.version !== 1) return null;
+  if (!isRecord(raw) || raw["version"] !== 1) return null;
 
   const initial = createInitialState();
-  const crop = raw.crop === undefined ? initial.crop : raw.crop;
-  const stage = raw.stage;
-  const day = raw.day;
+  const crop = raw["crop"] === undefined ? initial.crop : raw["crop"];
+  const stage = raw["stage"];
+  const day = raw["day"];
 
   if (crop !== "radish" && crop !== "carrot") return null;
-  if (typeof stage !== "string" || !STAGES.some((entry) => entry.id === stage)) return null;
+  if (typeof stage !== "string" || !STAGES.some((entry) => entry["id"] === stage)) return null;
   if (!isSafeIntegerInRange(day, 1)) return null;
 
-  const weeds = raw.weeds === undefined ? initial.weeds : raw.weeds;
-  const testMode = raw.testMode === undefined ? initial.testMode : raw.testMode;
+  const weeds = raw["weeds"] === undefined ? initial.weeds : raw["weeds"];
+  const testMode = raw["testMode"] === undefined ? initial.testMode : raw["testMode"];
   if (typeof weeds !== "boolean" || typeof testMode !== "boolean") return null;
 
   const readInteger = (
@@ -503,7 +503,7 @@ export function restore(raw: unknown): GameState | null {
     return null;
   }
 
-  const rawLog = raw.log === undefined ? initial.log : raw.log;
+  const rawLog = raw["log"] === undefined ? initial.log : raw["log"];
   if (!Array.isArray(rawLog)) return null;
 
   const validKinds: LogKind[] = ["action", "stage", "harvest", "warning", "tip", "day"];
@@ -512,23 +512,23 @@ export function restore(raw: unknown): GameState | null {
     .filter((entry): entry is Record<string, unknown> => isRecord(entry))
     .filter((entry) => {
       const valid =
-        isSafeIntegerInRange(entry.id, 1) &&
-        isSafeIntegerInRange(entry.day, 1, day) &&
-        typeof entry.kind === "string" &&
-        validKinds.includes(entry.kind as LogKind) &&
-        typeof entry.text === "string" &&
-        entry.text.trim().length > 0 &&
-        entry.text.length <= 500;
-      if (!valid || seenIds.has(entry.id as number)) return false;
-      seenIds.add(entry.id as number);
+        isSafeIntegerInRange(entry["id"], 1) &&
+        isSafeIntegerInRange(entry["day"], 1, day) &&
+        typeof entry["kind"] === "string" &&
+        validKinds.includes(entry["kind"] as LogKind) &&
+        typeof entry["text"] === "string" &&
+        entry["text"].trim().length > 0 &&
+        entry["text"].length <= 500;
+      if (!valid || seenIds.has(entry["id"] as number)) return false;
+      seenIds.add(entry["id"] as number);
       return true;
     })
     .slice(0, 80)
     .map((entry): LogEntry => ({
-      id: entry.id as number,
-      day: entry.day as number,
-      kind: entry.kind as LogKind,
-      text: entry.text as string,
+      id: entry["id"] as number,
+      day: entry["day"] as number,
+      kind: entry["kind"] as LogKind,
+      text: entry["text"] as string,
     }));
 
   const nextId = Math.max(suppliedNextId, ...log.map((entry) => entry.id + 1), initial.nextId);

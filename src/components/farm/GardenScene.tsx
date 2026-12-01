@@ -631,7 +631,7 @@ export function GardenScene({
               // A tiny deterministic variation keeps the planting from looking cloned.
               const xRoom = 1 - Math.abs(p.x - 3.2) / 2.1;
               const rowRoom = p.y === 1.5 ? 1 : 0;
-              const naturalVariation = [0, -0.012, 0.014, -0.006, 0.008][i % 5];
+              const naturalVariation = [0, -0.012, 0.014, -0.006, 0.008][i % 5] ?? 0;
               const sc = 0.8 + xRoom * 0.12 + rowRoom * 0.025 + naturalVariation;
               return (
                 <g
