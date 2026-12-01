@@ -44,6 +44,8 @@ interface Ctx {
   fx: Fx | null;
   daySummary: { day: number; lines: string[] } | null;
   encyclopediaOpen: boolean;
+  /** "error" when the last localStorage read or write threw; progress lives only in memory. */
+  storageStatus: StorageStatus;
   act: (a: ActionId) => void;
   water: (liters: WaterLiters, method: WaterMethod) => void;
   chooseCrop: (c: CropId) => void;
@@ -55,6 +57,8 @@ interface Ctx {
   notify: (message: string, tone: Tone) => void;
 }
 
+export type StorageStatus = "ok" | "error";
+
 const GameCtx = createContext<Ctx | null>(null);
 
 export function GameProvider({ children }: { children: ReactNode }) {
@@ -64,13 +68,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [fx, setFx] = useState<Fx | null>(null);
   const [daySummary, setDaySummary] = useState<Ctx["daySummary"]>(null);
   const [encyclopediaOpen, setEncyclopedia] = useState(false);
+  const [storageStatus, setStorageStatus] = useState<StorageStatus>("ok");
   const counter = useRef(0);
   const stateRef = useRef(state);
   stateRef.current = state;
 
   useEffect(() => {
+    let raw: string | null = null;
     try {
-      const raw = localStorage.getItem(KEY);
+      raw = localStorage.getItem(KEY);
+    } catch {
+      // Storage itself is unavailable: keep playing in memory but warn the player.
+      setStorageStatus("error");
+    }
+    try {
       const r = raw ? restore(JSON.parse(raw)) : null;
       if (r) setState(r);
     } catch {
@@ -83,8 +94,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!hydrated) return;
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
+      setStorageStatus("ok");
     } catch {
-      // Storage can be unavailable or full; keep the current session usable in memory.
+      // Storage can be unavailable or full; keep the session usable in memory and warn.
+      setStorageStatus("error");
     }
   }, [state, hydrated]);
 
@@ -157,6 +170,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         fx,
         daySummary,
         encyclopediaOpen,
+        storageStatus,
         act,
         water,
         chooseCrop,

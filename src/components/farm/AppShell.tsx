@@ -8,6 +8,7 @@ import {
   Sun,
   Cloud,
   CloudRain,
+  TriangleAlert,
 } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useGame } from "@/game/store";
@@ -36,7 +37,7 @@ export function Emblem() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { state, setEncyclopedia } = useGame();
+  const { state, setEncyclopedia, storageStatus } = useGame();
   const w = weatherFor(state.day);
   const WIcon = w === "sun" ? Sun : w === "rain" ? CloudRain : Cloud;
   return (
@@ -74,6 +75,19 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </div>
       </header>
+      {storageStatus === "error" && (
+        <div
+          role="status"
+          data-testid="storage-warning"
+          className="mx-4 mb-3 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 rounded-xl bg-honey-soft px-3 py-2 text-sm sm:mx-6"
+        >
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-terracotta" aria-hidden />
+          <p className="min-w-0">
+            Сохранение недоступно: прогресс работает в этой вкладке, но может не сохраниться после
+            её закрытия или перезагрузки.
+          </p>
+        </div>
+      )}
       <div className="flex gap-6 px-4 sm:px-6">
         <nav
           className="sticky top-4 hidden h-fit w-56 shrink-0 flex-col gap-1 lg:flex"
