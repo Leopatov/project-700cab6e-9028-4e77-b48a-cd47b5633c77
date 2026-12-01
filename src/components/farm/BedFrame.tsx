@@ -155,7 +155,12 @@ function PostBrace({ x, y, face }: { x: number; y: number; face: PostBraceFace }
   );
 }
 
-function Post({ x, y, faces, showFaces = true }: {
+function Post({
+  x,
+  y,
+  faces,
+  showFaces = true,
+}: {
   x: number;
   y: number;
   faces: readonly PostFace[];
@@ -235,11 +240,10 @@ function Post({ x, y, faces, showFaces = true }: {
         strokeWidth={0.7}
         opacity={0.55}
       />
-      {showFaces && (["front", "side"] as const)
-        .filter((face) => faces.includes(face))
-        .map((face) => (
-          <PostBrace key={face} x={x} y={y} face={face} />
-        ))}
+      {showFaces &&
+        (["front", "side"] as const)
+          .filter((face) => faces.includes(face))
+          .map((face) => <PostBrace key={face} x={x} y={y} face={face} />)}
     </g>
   );
 }
@@ -318,8 +322,7 @@ export function BedFrame({
       {rear && <polygon points={pts(soilQuad(-0.1, FLOOR_HEIGHT))} fill="var(--bed-seam)" />}
       {rearStructure && (
         <>
-          {rear &&
-            CORNER_POSTS.slice(0, 1).map((p) => <Post key={`${p.x}-${p.y}`} {...p} />)}
+          {rear && CORNER_POSTS.slice(0, 1).map((p) => <Post key={`${p.x}-${p.y}`} {...p} />)}
           {EDGES.filter((e) => e === "back" || e === "left").map((edge) => (
             <polygon
               key={edge}
@@ -367,7 +370,9 @@ export function BedFrame({
       )}
       {/* The far corner post is the final structural occluder. It must cover every wall and rim that meets at this corner. */}
       {farPostOverlay &&
-        CORNER_POSTS.slice(0, 1).map((p) => <Post key={`${p.x}-${p.y}`} {...p} showFaces={false} />)}
+        CORNER_POSTS.slice(0, 1).map((p) => (
+          <Post key={`${p.x}-${p.y}`} {...p} showFaces={false} />
+        ))}
     </g>
   );
 }
