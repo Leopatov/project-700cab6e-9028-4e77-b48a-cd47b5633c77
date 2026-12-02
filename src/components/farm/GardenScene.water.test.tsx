@@ -46,7 +46,7 @@ const setup = (bounds = { left: 0, top: 0, width: 970, height: 825 }) => {
   svgBounds = bounds;
   const onStroke = vi.fn();
   const onShort = vi.fn();
-  const { getByTestId } = render(
+  const { getByTestId, rerender } = render(
     <GardenScene state={createInitialState()} fx={null} watering={{ onStroke, onShort }} />,
   );
   const zone = getByTestId("water-zone");
@@ -77,6 +77,8 @@ const setup = (bounds = { left: 0, top: 0, width: 970, height: 825 }) => {
     releasePointerCapture,
     onStroke,
     onShort,
+    getByTestId,
+    rerender,
   };
 };
 
@@ -219,6 +221,42 @@ describe("GardenScene watering gesture", () => {
     fireEvent.pointerUp(gestureSurface, at(500));
 
     expect(onStroke).not.toHaveBeenCalled();
+    expect(onShort).not.toHaveBeenCalled();
+  });
+
+  it("releases an active stroke when watering mode is disabled and allows a new stroke", () => {
+    const {
+      zone,
+      gestureSurface,
+      captured,
+      releasePointerCapture,
+      onStroke,
+      onShort,
+      getByTestId,
+      rerender,
+    } = setup();
+
+    fireEvent.pointerDown(zone, at(300));
+    fireEvent.pointerMove(gestureSurface, at(340));
+    expect(captured.has(1)).toBe(true);
+    expect(gestureSurface.querySelector('[data-testid="water-trail"]')).toBeInTheDocument();
+
+    // Disabling the tool cancels the unfinished stroke and releases native capture.
+    rerender(<GardenScene state={createInitialState()} fx={null} />);
+    expect(releasePointerCapture).toHaveBeenCalledWith(1);
+    expect(captured.has(1)).toBe(false);
+    expect(gestureSurface.querySelector('[data-testid="water-trail"]')).toBeNull();
+    expect(onStroke).not.toHaveBeenCalled();
+    expect(onShort).not.toHaveBeenCalled();
+
+    // A later watering session can start and complete normally.
+    rerender(
+      <GardenScene state={createInitialState()} fx={null} watering={{ onStroke, onShort }} />,
+    );
+    fireEvent.pointerDown(getByTestId("water-zone"), at(300));
+    fireEvent.pointerUp(gestureSurface, at(450));
+
+    expect(onStroke).toHaveBeenCalledTimes(1);
     expect(onShort).not.toHaveBeenCalled();
   });
 
