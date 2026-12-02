@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -70,6 +71,21 @@ export function GardenScene({
   const svgRef = useRef<SVGSVGElement>(null);
   const stroke = useRef<{ id: number; len: number; last: [number, number] } | null>(null);
   const [trail, setTrail] = useState<[number, number][]>([]);
+
+  // Leaving watering mode mid-gesture must release capture and reset the stroke,
+  // otherwise the next watering session can remain locked behind a stale pointer.
+  useEffect(() => {
+    if (watering || !stroke.current) return;
+
+    const activeStroke = stroke.current;
+    stroke.current = null;
+    setTrail([]);
+
+    const surface = svgRef.current?.parentElement as HTMLDivElement | null;
+    if (surface?.hasPointerCapture?.(activeStroke.id)) {
+      surface.releasePointerCapture?.(activeStroke.id);
+    }
+  }, [watering]);
 
   const toSvg = (e: ReactPointerEvent): [number, number] => {
     const r = svgRef.current?.getBoundingClientRect();
