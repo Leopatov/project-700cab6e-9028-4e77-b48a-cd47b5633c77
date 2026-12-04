@@ -1,7 +1,11 @@
 # JSON progress backup
 
 - [x] Add validated JSON export/import with restore confirmation in the journal.
-- [x] Test valid and invalid backups, then verify download/upload in desktop and mobile preview.
+- [x] Add automated coverage for backup serialization/parsing, version/schema rejection, file-size rejection, confirmation-before-restore and no-change-on-invalid-file behavior.
+- [ ] Verify actual JSON download/upload in the live Lovable preview at desktop and mobile widths.
+- [x] GitHub Actions run #176 passed: 120 tests across 12 files, ESLint (0 errors; 7 existing React Fast Refresh warnings), and production build.
+- Verification limitation: the Lovable project currently reports `needs_attention / out_of_credits`; the preview URL and latest screenshot URL could not be opened in the available browser runtime. Automated tests pass, but visual/live-browser acceptance is not claimed.
+- TypeScript note: the repository workflow has no standalone `tsgo -b --noEmit` step; the production build passed, but a separate TypeScript-only check was not run.
 
 # Scene improvement
 
