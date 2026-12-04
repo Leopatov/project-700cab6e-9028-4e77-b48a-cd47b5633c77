@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/farm/AppShell";
+import { CropIllustration, type CropIllustrationId } from "@/components/farm/CropIllustration";
 
 export const Route = createFileRoute("/crops")({
   head: () => ({
@@ -18,15 +19,20 @@ export const Route = createFileRoute("/crops")({
   component: Crops,
 });
 
-const CROPS = [
-  { name: "Редис", real: "~3–5 недель", color: "#D9474A", status: "Доступно" },
-  { name: "Листовой салат", real: "~4–8 недель", color: "#8DBF4E", status: "Скоро в игре" },
-  { name: "Зелёный лук", real: "~3–6 недель на перо", color: "#5E9B3A", status: "Скоро в игре" },
-  { name: "Огурец", real: "~6–10 недель до плодов", color: "#3F7A34", status: "В планах" },
-  { name: "Томат", real: "~2,5–4 месяца", color: "#E05A3A", status: "В планах" },
-  { name: "Морковь", real: "~2–4 месяца", color: "#EB8A2F", status: "Доступно" },
+const CROPS: {
+  id: CropIllustrationId;
+  name: string;
+  real: string;
+  status: string;
+}[] = [
+  { id: "radish", name: "Редис", real: "~3–5 недель", status: "Доступно" },
+  { id: "lettuce", name: "Листовой салат", real: "~4–8 недель", status: "Скоро в игре" },
+  { id: "green-onion", name: "Зелёный лук", real: "~3–6 недель на перо", status: "Скоро в игре" },
+  { id: "cucumber", name: "Огурец", real: "~6–10 недель до плодов", status: "В планах" },
+  { id: "tomato", name: "Томат", real: "~2,5–4 месяца", status: "В планах" },
+  { id: "carrot", name: "Морковь", real: "~2–4 месяца", status: "Доступно" },
 ];
-const AVAILABLE = ["Редис", "Морковь"];
+const AVAILABLE = new Set<CropIllustrationId>(["radish", "carrot"]);
 
 function Crops() {
   return (
@@ -36,23 +42,31 @@ function Crops() {
         Реальные сроки примерные и зависят от сорта и условий.
       </p>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {CROPS.map((c, i) => (
-          <article key={c.name} className="panel flex gap-4 p-5">
-            <svg viewBox="0 0 60 60" className="size-16 shrink-0" aria-hidden>
-              <circle cx="30" cy="30" r="28" fill="var(--muted)" />
-              <path d="M30 34 C 22 20, 26 10, 30 8 C 34 10, 38 20, 30 34 Z" fill="#6E9E3F" />
-              <circle cx="30" cy={i === 0 ? 40 : 38} r={i === 2 ? 4 : 10} fill={c.color} />
-            </svg>
+        {CROPS.map((crop) => (
+          <article
+            key={crop.id}
+            data-testid={"crop-card-" + crop.id}
+            className="panel group flex min-h-36 items-center gap-4 p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:gap-5 sm:p-5"
+          >
+            <div className="grid size-24 shrink-0 place-items-center sm:size-28">
+              <CropIllustration crop={crop.id} />
+            </div>
             <div className="min-w-0">
-              <h2 className="text-lg font-bold">{c.name}</h2>
-              <p className="text-sm text-muted-foreground">Реально: {c.real}</p>
+              <h2 className="text-lg font-bold text-foreground">{crop.name}</h2>
+              <p className="text-sm text-muted-foreground">Реально: {crop.real}</p>
               <span
-                className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${AVAILABLE.includes(c.name) ? "bg-leaf-soft text-primary" : "bg-honey-soft"}`}
+                className={
+                  "mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold " +
+                  (AVAILABLE.has(crop.id) ? "bg-leaf-soft text-primary" : "bg-honey-soft")
+                }
               >
-                {c.status}
+                {crop.status}
               </span>
-              {AVAILABLE.includes(c.name) && (
-                <Link to="/" className="ml-2 text-sm font-semibold text-primary underline">
+              {AVAILABLE.has(crop.id) && (
+                <Link
+                  to="/"
+                  className="ml-2 text-sm font-semibold text-primary underline underline-offset-2"
+                >
                   К грядке
                 </Link>
               )}
