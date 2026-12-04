@@ -189,3 +189,29 @@
 - The Lovable preview and its screenshot URL could not be opened from this runtime. Code and CI checks are the available verification path.
 - Initial GitHub Actions run #159: all 102 tests passed; ESLint found one Prettier formatting error in the new phase-offset assertion. The assertion formatting has been corrected; full CI rerun is pending.
 - [x] GitHub Actions run #160 passed: 102 tests across 9 files, ESLint, and production build.
+
+
+# Visual acceptance handoff — 2026-12-04
+
+## Current verified baseline
+- Main revision: `361c3c63085f0a4491e0dbc950b43dce669ad2ca` (PR #41 merged).
+- Latest confirmed GitHub Actions push run: #171, success. The run reports the repository quality workflow completed successfully; prior PR report records 108 Vitest tests, ESLint and production build. Do not treat this as visual acceptance.
+- Lovable project revision matches main, but workspace status is `needs_attention / out_of_credits`; no new preview build was requested in this audit.
+- Figma identity check succeeds; account belongs to Starter plan with View seat. File-level design reads are not currently available due to the Starter MCP call limit. Known historic nodes: main desktop frame `2:2`, UI Kit `2:1028`, Willowbrook scene `27:1444`; their current appearance and animation tracks have not been re-read.
+
+## Next single visual task: farm-scene grounding and depth review
+- [ ] Obtain a fresh Lovable preview/screenshot for the exact main SHA before editing scene geometry.
+- [ ] Review at 1280 px desktop and 360 px mobile: five tree crowns/trunks, cottage and barn bases, animal pen, pond bank, bridge, four meadow patches and both foreground beds.
+- [ ] Compare against the archived user concept board and Figma main scene when file reads become available. Record specific differences in silhouette, scale, light direction, contact shadow softness and overlap; do not infer Figma animation timing from CSS.
+- [ ] Check the two lower beds remain visually subordinate to the active central bed while their signs (“РАССАДА”, “ЦВЕТНИК”) stay legible.
+- [ ] Only after screenshot review, choose one localized correction. Preserve the current isometric projection, layer order, pointer handling and game state.
+- [ ] After a correction, inspect the changed source, run Vitest, ESLint, TypeScript and production build; review desktop/mobile preview again before acceptance.
+
+## Interaction regression gate for any scene edit
+- [ ] Complete a long touch drag and a desktop mouse drag; exactly one watering action per completed stroke.
+- [ ] Tap/short drag, pointercancel and lostpointercapture must not water.
+- [ ] Disable watering during an active stroke; capture and trail clear, then a fresh stroke succeeds.
+- [ ] Check keyboard Enter/Space activation and `prefers-reduced-motion` behavior.
+
+## Explicit acceptance boundary
+Automated SVG structure tests, CSS assertions, jsdom pointer tests and successful CI do not establish rendered appearance. Do not check off any pending visual item without a fresh preview image or a user-provided screenshot tied to the current revision. Do not publish as part of this QA task.
