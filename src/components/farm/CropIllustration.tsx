@@ -1,5 +1,5 @@
 export type CropIllustrationId =
-  | "radish" | "lettuce" | "green-onion" | "cucumber" | "tomato" | "carrot";
+  "radish" | "lettuce" | "green-onion" | "cucumber" | "tomato" | "carrot";
 
 const BACKDROPS: Record<CropIllustrationId, { light: string; shade: string }> = {
   radish: { light: "#F6E8D8", shade: "#E8D4BD" },
