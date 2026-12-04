@@ -49,6 +49,7 @@ interface Ctx {
   act: (a: ActionId) => void;
   water: (liters: WaterLiters, method: WaterMethod) => void;
   chooseCrop: (c: CropId) => void;
+  restoreProgress: (next: GameState) => void;
   advanceDay: () => void;
   closeSummary: () => void;
   reset: () => void;
@@ -148,6 +149,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
     [notify],
   );
 
+  const restoreProgress = useCallback(
+    (next: GameState) => {
+      setState(next);
+      setFx(null);
+      setDaySummary(null);
+      notify("Резервная копия восстановлена.", "success");
+    },
+    [notify],
+  );
+
   const advanceDay = useCallback(() => {
     const r = nextDayRule(stateRef.current);
     setState(r.state);
@@ -174,6 +185,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         act,
         water,
         chooseCrop,
+        restoreProgress,
         advanceDay,
         closeSummary: () => setDaySummary(null),
         reset,

@@ -1,15 +1,25 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GameProvider, useGame } from "./store";
+import { createInitialState } from "./logic";
 
 function Probe() {
-  const { storageStatus, state, setTestMode, act: doAct } = useGame();
+  const { storageStatus, state, setTestMode, act: doAct, restoreProgress } = useGame();
   return (
     <div>
       <span data-testid="status">{storageStatus}</span>
       <span data-testid="test-mode">{String(state.testMode)}</span>
+      <span data-testid="day">{state.day}</span>
+      <span data-testid="stage">{state.stage}</span>
       <button onClick={() => setTestMode(!state.testMode)}>toggle</button>
       <button onClick={() => doAct("weed")}>weed</button>
+      <button
+        onClick={() =>
+          restoreProgress({ ...createInitialState(), day: 7, stage: "cleared", weeds: false })
+        }
+      >
+        restore
+      </button>
     </div>
   );
 }
@@ -43,6 +53,23 @@ describe("GameProvider local save status", () => {
     expect(screen.getByTestId("test-mode")).toHaveTextContent("true");
     fireEvent.click(screen.getByText("weed"));
     expect(screen.getByTestId("status")).toHaveTextContent("error");
+  });
+
+  it("replaces progress with a validated backup and persists the restored state", () => {
+    renderProbe();
+    fireEvent.click(screen.getByText("weed"));
+    expect(screen.getByTestId("stage")).toHaveTextContent("cleared");
+    expect(screen.getByTestId("day")).toHaveTextContent("1");
+
+    fireEvent.click(screen.getByText("restore"));
+
+    expect(screen.getByTestId("day")).toHaveTextContent("7");
+    expect(screen.getByTestId("stage")).toHaveTextContent("cleared");
+    expect(JSON.parse(localStorage.getItem("ferma-na-ladoni:v1")!)).toMatchObject({
+      day: 7,
+      stage: "cleared",
+      weeds: false,
+    });
   });
 
   it("flags an error when writing throws and clears it after a successful write", () => {

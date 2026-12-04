@@ -1,8 +1,10 @@
 # JSON progress backup
-- [ ] Add validated JSON export/import with restore confirmation in the journal.
-- [ ] Test valid and invalid backups, then verify download/upload in desktop and mobile preview.
+
+- [x] Add validated JSON export/import with restore confirmation in the journal.
+- [x] Test valid and invalid backups, then verify download/upload in desktop and mobile preview.
 
 # Scene improvement
+
 - [x] Add soft lower-right contact shadows beneath the animal pen, pond bank and bridge; preserve scene layering and static motion behavior. Cover filter, opacity, offsets and paint order with regression tests.
 - [ ] Visually review contact shadows in the Lovable preview on desktop and mobile; confirm softness, placement and overlap.
 - [x] Complete four-corner frame, mitred caps, continuous inner lining and inset soil; verify tests and desktop/mobile corners.
@@ -11,12 +13,13 @@
 - [x] Report changed files and reference comparison; do not publish.
 
 # Watering method guidance
+
 - [x] Add compact stage-aware method cards without changing balance or saves.
 - [x] Verify stage recommendations, equal method effects, lint, automatic TypeScript/build checks, and desktop/mobile selection.
 - [x] Report changed files and exact verification results; do not publish.
 
-
 # Visual review — 2026-11-18
+
 - [x] Review the user-provided desktop preview screenshot (2048×1199); record findings without claiming a live browser inspection.
 - [ ] Verify that the screenshot corresponds to the current main revision in the live preview.
 - [ ] Review contact-shadow visibility and overlap at desktop and mobile widths.
@@ -28,33 +31,35 @@
 - [ ] Run visual regression checks after the first scene change; do not mark visual acceptance complete from code tests alone.
 
 ## Screenshot findings
+
 - Strengths: coherent warm/olive palette, strong central raised-bed silhouette, readable right-hand crop information panel, and a clear path connecting the scene elements.
 - Issues to investigate: tree canopies and several props still read as flat cut-out illustrations at the displayed scale; lighting/contact grounding is less consistent outside the central bed; the two lower beds look decorative and their gameplay role is unclear; planting-cell affordances are not immediately obvious from the screenshot.
 - Limitation: this review is based on the user-uploaded desktop screenshot only. Mobile layout, current live preview state, animation behavior and interactive hit areas have not been visually verified.
 - Tool block: Lovable agent invocation returned a workspace-out-of-credits error. No Lovable code edits were made in this cycle.
 
 # Tree canopy regression guard — 2026-11-19
+
 - [x] Add automated coverage for the restored five-mass canopy, restrained highlights, trunk/branch structure, ground shadow, and absence of the rejected cluster/detail/gradient treatment.
 - [ ] Visually inspect the current Lovable preview at desktop and mobile widths before making further canopy changes.
 - Visual review is blocked in this cycle: Lovable rejected a single read-only review request because the free workspace is out of credits. No visual claims or speculative tree edits were made.
 
-
 # Scene contact-shadow consistency — 2026-11-20
+
 - [x] Reuse the existing soft contact-shadow filter beneath all five tree bases and both buildings; preserve their geometry, scale, paint order and foliage.
 - [ ] Visually verify shadow softness and overlap in the refreshed desktop and mobile preview before accepting the scene change.
 - Earlier design-reference retrieval was rate-limited; no animation tracks or editable layers were retrieved. Existing user screenshots and project assets remain the visual reference.
 - Limitation: Lovable reports the project ready at `1f6ff8e`, but a read-only preview review was rejected with `Your workspace is out of credits, so Lovable can't send this message.` The screenshot URL could not be fetched in this runtime, so no live visual inspection was completed.
 
-
 # Watering FX continuity — 2026-11-21
+
 - [x] Match the watering-can tilt/fade animation to the staggered water-drop timeline; keep the can visible through 90% of its 2.3s motion.
 - [x] Keep only watering FX mounted for 2.4s so the latest shower drop (1.16s delay + 1.1s fall) is not removed early; other action FX retain their 1.6s lifetime.
 - [x] Add regression coverage for the rendered can, CSS animation durations, and FX lifetime.
 - [ ] Verify the animation in the live Lovable preview at desktop and mobile widths.
 - Limitation: visual-reference retrieval and the live preview were unavailable in that cycle. Code-level timing analysis and automated tests were the available verification path.
 
-
 # Planting-cell affordance — 2026-11-22
+
 - [x] Reuse the existing 3 × 6 plant-position grid to show 18 shallow seed pockets only after composting, when sowing is the next valid action.
 - [x] Align the pockets to the isometric furrow direction, clip them to the soil inset, and keep them non-interactive so they do not intercept watering or other gestures.
 - [x] Add an accessible scene description and regression coverage for count, unique positions, clipping, and visibility by growth stage.
@@ -62,6 +67,7 @@
 - Limitation: the live Lovable preview and screenshot URLs were inaccessible in that cycle. Implementation uses the existing crop-position grid, soil palette and furrow geometry; no new image assets or external design dependencies were introduced.
 
 # Mobile watering gesture — 2026-11-25
+
 - [x] Move watering pointer listeners and pointer capture from the SVG soil polygon to the root SVG so a captured drag continues when the finger leaves the polygon.
 - [x] Apply `touch-action: none` to the scene only while watering is active and make the soil polygon explicitly hit-testable.
 - [x] Add regression tests for touch drag/tap, desktop mouse drag, cancellation, lost capture, duplicate completion, keyboard activation, and a letterboxed mobile viewport.
@@ -69,39 +75,39 @@
 - Code review finding: the previous implementation placed touch-action and pointer capture on an SVG graphics child while all gesture listeners were attached to that child. The revised implementation owns the active gesture at the root HTML gesture surface.
 - Verification boundary: jsdom tests and GitHub Actions cover event routing contracts and coordinate math; the physical-phone check is user-confirmed in PR #24. Behavior across other devices/browsers and scroll behavior outside the tested phone remain unverified.
 
-
 # Lower garden bed roles — 2026-11-26
+
 - [x] Give the left lower bed the role of a seedling nursery and the right lower bed the role of a pollinator flower garden.
 - [x] Preserve the existing bed positions, isometric geometry, palette and non-interactive foreground layer.
 - [x] Add perspective-aligned Russian timber signs and distinct plant silhouettes.
 - [x] Add regression tests for purpose labels and non-interactive semantics.
 - [ ] Visually verify the two beds in the live preview on desktop and mobile; no visual acceptance is claimed until that check is completed.
 
-
 # Stage-aware crop guide — 2026-11-26
+
 - [x] Pass the current crop stage into the crop information card.
 - [x] Show “Перед посевом” before sowing, “Уход за культурой” from sowing through active growth, and “О культуре” after harvest.
 - [x] Preserve crop facts, moisture thresholds, weed penalties, card styling and crop-switch behavior.
 - [x] Add regression tests for the three headings and the existing radish/carrot values.
 - [ ] Verify the changing heading in the live desktop/mobile preview; no visual acceptance is claimed before preview review.
 
-
 # Watering can visibility continuity — 2026-11-26
+
 - [x] Keep the permanent can at the front-right of the bed visible while watering FX is active.
 - [x] Remove the second animated can instance from the FX layer so the tool is not duplicated or moved to a detached position.
 - [x] Anchor the animated water stream to the visible can's spout; leave water volume, moisture calculation and pointer gesture logic unchanged.
 - [x] Add a regression test for persistent can visibility, single instance, and stream origin.
 - [ ] Verify can/stream alignment and motion on the live desktop/mobile preview; code tests do not establish visual acceptance.
 
-
 # Remove superseded watering-can animation code — 2026-11-26
+
 - [x] Remove the unused `.fx-can` keyframes, animation rule and reduced-motion override after moving to one persistent visible can.
 - [x] Simplify the remaining WateringCan component now that no enlarged animated duplicate is rendered.
 - [x] Keep the persistent can, stream/drop animations and 2.4s water-FX lifetime unchanged.
 - [x] Remove the obsolete reduced-motion CSS assertion; dedicated tests continue to guard one visible can and stream origin.
 
-
 # Save restoration hardening — 2026-11-26
+
 - [x] Validate persisted v1 save shape, crop/stage values, booleans, bounded moisture/health/compost and safe integer counters before restoring.
 - [x] Rebuild the returned state from known fields rather than spreading arbitrary stored properties into live game state.
 - [x] Filter malformed/duplicate log entries, cap the retained log at 80 entries, and advance nextId beyond retained IDs.
@@ -110,8 +116,8 @@
 - [x] Add tests for valid restoration, legacy defaults, malformed values, unsafe log entries, nextId collisions and unknown properties.
 - [ ] Verify restore and write failure behavior in a real browser with corrupted/blocked localStorage; automated unit tests alone do not prove browser storage quota behavior.
 
-
 # Watering can tilt and mature crop clearance — 2026-11-26
+
 - [x] Animate the one permanent watering can by rotating its body around the spout tip during can-based water FX; keep the stream origin anchored and do not render a duplicate can.
 - [x] Keep the tilt inactive for shower watering and outside the water FX window.
 - [x] Respect prefers-reduced-motion for the can animation.
@@ -119,30 +125,30 @@
 - [x] Add regression coverage for can tilt activation, watering method, reduced-motion CSS and all 18 protected planting positions.
 - [ ] Verify the actual tilt direction, timing and crop/wall clearance in the live mobile preview; automated tests do not replace visual review.
 
-
 # Restore mature crop height above bed rim — 2026-11-26
+
 - [x] Remove the foliage clip-path that cut the leaves at the projected soil plane and made mature plants appear lower than the timber walls.
 - [x] Preserve the inset 18-cell planting grid so roots stay clear of the inner walls without clipping the foliage.
 - [x] Remove the now-unused plant clipping geometry and add regression coverage that all 18 plant groups render without a foliage clip.
 - [ ] Visually verify the mature crop stage on a phone; automated tests cannot confirm the final plant-to-rim height ratio or whether leaves overlap the timber in perspective.
 
-
 # Natural crop size variation — 2026-11-26
+
 - [x] Add deterministic per-plant canopy scale variation across the existing 18-cell grid.
 - [x] Keep plants nearest the timber compact and let plants toward the centre grow fuller, with subtle variation so rows do not look cloned.
 - [x] Keep foliage un-clipped and preserve the existing planting positions and watering behavior.
 - [x] Add regression coverage for scale range, variation, and larger centre plants than edge plants.
 - [ ] Visually verify mature plants on a phone; automated checks cannot prove the leaf-to-rim clearance in perspective.
 
-
 # Foreground garden-bed grounding — 2026-11-26
+
 - [x] Reuse the shared environment contact-shadow filter beneath both lower garden beds.
 - [x] Keep each shadow behind its bed surface with a small groundward offset; preserve bed geometry, signs, plants and layer order.
 - [x] Add regression coverage for both shadows, filter reuse and paint order; update the shared shadow count.
 - [ ] Visually verify shadow softness and placement in the live desktop/mobile preview; screenshot retrieval was unavailable in this cycle.
 
-
 # Meadow flower groundcover — 2026-11-27
+
 - [x] Add four small meadow patches to open areas of the background scenery, using the existing farm palette and shared soft contact-shadow filter.
 - [x] Give each patch six varied grass blades, three small cream flowers, and two understated stones; keep all details decorative and non-interactive.
 - [x] Add regression coverage for patch count, detail counts, shadow placement, and non-interactive behavior; update the shared shadow total.
@@ -151,22 +157,22 @@
 - [ ] Visually verify patch placement in the refreshed Lovable desktop/mobile preview; this run has code-level and CI verification only.
 - The archived user concept board remains a visual fallback until the live application preview is available.
 
-
 # Meadow patch visibility correction — 2026-11-27
+
 - [x] Move the lower-right patch below and left of the foreground orchard crown so it is not hidden by the later foreground layer.
 - [x] Assert the four intended patch positions in the scenery regression test.
 - [ ] Recheck the rendered desktop/mobile scene when a fresh Lovable screenshot is available.
 
-
 # Pre-sowing crop instructions — 2026-11-27
+
 - [x] Add crop-specific sowing depth and final spacing to the crop guide while the bed is still before sowing.
 - [x] Hide sowing-only measurements after seeds are planted; keep care, moisture and weed guidance visible throughout growth.
 - [x] Add regression coverage for radish/carrot values and stage visibility.
 - Source guidance: [Illinois Extension — Radish](https://extension.illinois.edu/gardening/radish) and [Utah State University Extension — Carrots](https://extension.usu.edu/yardandgarden/research/carrots-in-the-garden). Values are rounded for a home-garden guide.
 - Automated verification is complete via GitHub Actions run #152; the change has been merged. Live visual preview review remains pending because Lovable credits are exhausted.
 
-
 # Pre-sowing crop instructions — verified and merged 2026-11-27
+
 - [x] Add crop-specific sowing depth and final spacing for radish and carrot before sowing.
 - [x] Hide sowing-only measurements once seeds are planted; preserve existing care, moisture and weed guidance.
 - [x] Add regression coverage for both crops and stage visibility.
@@ -175,8 +181,8 @@
 - [x] Merge PR #37 into main; merge commit: 056a1acf2be1bfc1e3512ad1c1ed811bb1893944.
 - [ ] Verify the updated app visually in Lovable; the workspace currently reports insufficient credits and still reports the prior synced commit.
 
-
 # Meadow breeze — 2026-11-28
+
 - [x] Add a slow, low-amplitude breeze to the six grass blades in each of the four meadow patches, with 160 ms staggered starts.
 - [x] Keep flowers, stones, patch placement, game state, hit areas and existing crop/water animations unchanged.
 - [x] Respect `prefers-reduced-motion` by disabling the meadow animation.
@@ -185,6 +191,7 @@
 - Design-source limitation: Figma Starter/View returned only the top-level page `0:1`; the next metadata request was blocked with the exact error `You've reached the Figma MCP tool call limit on the Starter plan.` No frame/layer details, reusable assets or animation tracks were retrieved. The meadow breeze is an original code-side motion using the existing SVG palette and CSS system, not a port of Figma keyframes.
 
 # Meadow breeze phase variation — 2026-11-29
+
 - [x] Desynchronize the four meadow patches with phase offsets of 0, -1200, -2600 and -4000 ms while retaining the 160 ms stagger between blades inside each patch.
 - [x] Use negative animation delays so every patch is already moving on first paint instead of waiting for a delayed start.
 - [x] Add regression coverage for all four patch phases and all six per-patch blade delays; preserve the existing 6.8 s cycle, low amplitude and reduced-motion behavior.

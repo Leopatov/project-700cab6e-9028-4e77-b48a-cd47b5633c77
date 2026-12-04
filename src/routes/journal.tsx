@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/farm/AppShell";
+import { ProgressBackup } from "@/components/farm/ProgressBackup";
 import { useGame } from "@/game/store";
 
 export const Route = createFileRoute("/journal")({
@@ -30,6 +31,7 @@ function Journal() {
   return (
     <AppShell>
       <h1 className="mb-5 text-3xl font-bold text-primary">Дневник</h1>
+      <ProgressBackup />
       {state.log.length === 0 ? (
         <p className="text-muted-foreground">Записей пока нет.</p>
       ) : (
