@@ -1,10 +1,5 @@
 export type CropIllustrationId =
-  | "radish"
-  | "lettuce"
-  | "green-onion"
-  | "cucumber"
-  | "tomato"
-  | "carrot";
+  "radish" | "lettuce" | "green-onion" | "cucumber" | "tomato" | "carrot";
 
 const LABELS: Record<CropIllustrationId, string> = {
   radish: "Редис",
