@@ -1,10 +1,4 @@
-export type CropIllustrationId =
-  | "radish"
-  | "lettuce"
-  | "green-onion"
-  | "cucumber"
-  | "tomato"
-  | "carrot";
+export type CropIllustrationId = "radish" | "lettuce" | "green-onion" | "cucumber" | "tomato" | "carrot";
 
 const BACKDROPS: Record<CropIllustrationId, { light: string; shade: string }> = {
   radish: { light: "#F6E8D8", shade: "#E8D4BD" },
@@ -119,9 +113,29 @@ export function CropIllustration({ crop }: { crop: CropIllustrationId }) {
             stroke="#9D3A37"
             strokeWidth="1"
           />
-          <path d="M62 82 C62 88 62 94 62 100" fill="none" stroke="#F4E9D1" strokeWidth="2.2" opacity=".9" />
-          <path d="M49 57 C45 64 48 73 55 77" fill="none" stroke="#FFB09A" strokeWidth="1.8" opacity=".75" />
-          <ellipse cx="50" cy="58" rx="3.1" ry="7" transform="rotate(28 50 58)" fill="#FFE0C8" opacity=".42" />
+          <path
+            d="M62 82 C62 88 62 94 62 100"
+            fill="none"
+            stroke="#F4E9D1"
+            strokeWidth="2.2"
+            opacity=".9"
+          />
+          <path
+            d="M49 57 C45 64 48 73 55 77"
+            fill="none"
+            stroke="#FFB09A"
+            strokeWidth="1.8"
+            opacity=".75"
+          />
+          <ellipse
+            cx="50"
+            cy="58"
+            rx="3.1"
+            ry="7"
+            transform="rotate(28 50 58)"
+            fill="#FFE0C8"
+            opacity=".42"
+          />
         </g>
       )}
 
@@ -166,7 +180,15 @@ export function CropIllustration({ crop }: { crop: CropIllustrationId }) {
             strokeWidth=".8"
           />
           <path d="M61 81 C61 71 62 63 63 56" fill="none" stroke="#E8F0C0" strokeWidth="1.2" />
-          <ellipse cx="43" cy="56" rx="3" ry="7" transform="rotate(-32 43 56)" fill="#E4EDB6" opacity=".38" />
+          <ellipse
+            cx="43"
+            cy="56"
+            rx="3"
+            ry="7"
+            transform="rotate(-32 43 56)"
+            fill="#E4EDB6"
+            opacity=".38"
+          />
         </g>
       )}
 
@@ -222,7 +244,13 @@ export function CropIllustration({ crop }: { crop: CropIllustrationId }) {
             stroke="#B6A889"
             strokeWidth="1"
           />
-          <path d="M46 78 C43 82 43 86 46 89" fill="none" stroke="#FFFFFF" strokeWidth="2" opacity=".7" />
+          <path
+            d="M46 78 C43 82 43 86 46 89"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="2"
+            opacity=".7"
+          />
         </g>
       )}
 
@@ -234,15 +262,32 @@ export function CropIllustration({ crop }: { crop: CropIllustrationId }) {
             stroke="#456B3C"
             strokeWidth=".9"
           />
-          <path d="M72 48 C81 42 87 38 94 35 M62 57 C69 53 75 49 80 44" fill="none" stroke="#D5E49B" strokeWidth="1.2" />
+          <path
+            d="M72 48 C81 42 87 38 94 35 M62 57 C69 53 75 49 80 44"
+            fill="none"
+            stroke="#D5E49B"
+            strokeWidth="1.2"
+          />
           <path
             d="M25 75 C21 68 25 59 33 53 L72 22 C80 16 91 18 95 25 C99 32 96 41 88 47 L48 78 C39 84 30 82 25 75Z"
             fill={"url(#" + prefix + "-cucumber)"}
             stroke="#28563A"
             strokeWidth="1.1"
           />
-          <path d="M31 70 C47 57 67 40 87 25" fill="none" stroke="#B4D27D" strokeWidth="2" opacity=".85" />
-          <path d="M38 76 C52 64 68 51 84 38" fill="none" stroke="#315E3D" strokeWidth="1.4" opacity=".6" />
+          <path
+            d="M31 70 C47 57 67 40 87 25"
+            fill="none"
+            stroke="#B4D27D"
+            strokeWidth="2"
+            opacity=".85"
+          />
+          <path
+            d="M38 76 C52 64 68 51 84 38"
+            fill="none"
+            stroke="#315E3D"
+            strokeWidth="1.4"
+            opacity=".6"
+          />
           <path
             d="M47 68 L43 64 M58 59 L54 54 M70 49 L66 44 M81 40 L77 35"
             fill="none"
@@ -287,8 +332,22 @@ export function CropIllustration({ crop }: { crop: CropIllustrationId }) {
             strokeWidth=".8"
           />
           <path d="M58 40 C58 34 60 30 64 27" fill="none" stroke="#D0E199" strokeWidth="1.1" />
-          <path d="M43 48 C37 59 40 73 49 79" fill="none" stroke="#FFB09A" strokeWidth="1.7" opacity=".7" />
-          <ellipse cx="43" cy="54" rx="4" ry="10" transform="rotate(24 43 54)" fill="#FFD4B6" opacity=".36" />
+          <path
+            d="M43 48 C37 59 40 73 49 79"
+            fill="none"
+            stroke="#FFB09A"
+            strokeWidth="1.7"
+            opacity=".7"
+          />
+          <ellipse
+            cx="43"
+            cy="54"
+            rx="4"
+            ry="10"
+            transform="rotate(24 43 54)"
+            fill="#FFD4B6"
+            opacity=".36"
+          />
           <path d="M58 90 C58 94 58 97 57 100" fill="none" stroke="#8A573B" strokeWidth="1.2" />
         </g>
       )}
@@ -337,7 +396,13 @@ export function CropIllustration({ crop }: { crop: CropIllustrationId }) {
             stroke="#B8642E"
             strokeWidth="1"
           />
-          <path d="M49 48 C50 64 55 80 61 94" fill="none" stroke="#FFD48A" strokeWidth="2" opacity=".85" />
+          <path
+            d="M49 48 C50 64 55 80 61 94"
+            fill="none"
+            stroke="#FFD48A"
+            strokeWidth="2"
+            opacity=".85"
+          />
           <path
             d="M70 51 C67 65 64 76 62 85 M46 58 C52 60 57 61 70 59 M50 70 C56 73 63 74 67 72"
             fill="none"
