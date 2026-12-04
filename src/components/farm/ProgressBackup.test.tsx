@@ -53,7 +53,12 @@ beforeEach(() => localStorage.clear());
 describe("ProgressBackup", () => {
   it("shows file details and restores only after confirmation", async () => {
     renderBackup();
-    const saved = { ...createInitialState(), day: 9, crop: "carrot" as const, stage: "sprout" as const };
+    const saved = {
+      ...createInitialState(),
+      day: 9,
+      crop: "carrot" as const,
+      stage: "sprout" as const,
+    };
     chooseFile(jsonFile("my-farm.json", serializeBackup(saved, "2026-12-04T17:22:00.000Z")));
 
     expect(await screen.findByRole("dialog", { name: "Восстановить копию?" })).toBeVisible();
