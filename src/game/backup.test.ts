@@ -16,7 +16,11 @@ describe("JSON progress backups", () => {
     const result = parseBackup(text);
 
     expect(result).toEqual({ ok: true, state, exportedAt: "2026-12-04T17:22:00.000Z" });
-    expect(JSON.parse(text)).toMatchObject({ game: "ferma-na-ladoni", backupVersion: 1 });
+    expect(JSON.parse(text)).toMatchObject({
+      format: "ferma-na-ladoni-backup",
+      backupVersion: 1,
+      state: { day: 7, crop: "carrot", stage: "sprout" },
+    });
   });
 
   it("uses a dated JSON filename", () => {
@@ -32,8 +36,15 @@ describe("JSON progress backups", () => {
   it("rejects a JSON file belonging to another app or backup version", () => {
     const backup = createBackup(createInitialState(), "2026-12-04T17:22:00.000Z");
 
-    expect(parseBackup(JSON.stringify({ ...backup, game: "another-game" })).ok).toBe(false);
+    expect(parseBackup(JSON.stringify({ ...backup, format: "another-game" })).ok).toBe(false);
     expect(parseBackup(JSON.stringify({ ...backup, backupVersion: 2 })).ok).toBe(false);
+  });
+
+  it("rejects a backup without a state object", () => {
+    const backup = createBackup(createInitialState(), "2026-12-04T17:22:00.000Z");
+    const { state: _state, ...withoutState } = backup;
+
+    expect(parseBackup(JSON.stringify(withoutState)).ok).toBe(false);
   });
 
   it("rejects an invalid creation date", () => {

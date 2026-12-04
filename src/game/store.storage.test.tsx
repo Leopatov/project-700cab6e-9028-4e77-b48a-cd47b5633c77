@@ -20,6 +20,14 @@ function Probe() {
       >
         restore
       </button>
+      <button
+        onClick={() => {
+          restoreProgress(createInitialState());
+          doAct("weed");
+        }}
+      >
+        restore then weed
+      </button>
     </div>
   );
 }
@@ -70,6 +78,15 @@ describe("GameProvider local save status", () => {
       stage: "cleared",
       weeds: false,
     });
+  });
+
+  it("synchronizes the state reference before an action in the same event", () => {
+    renderProbe();
+
+    fireEvent.click(screen.getByText("restore then weed"));
+
+    expect(screen.getByTestId("stage")).toHaveTextContent("cleared");
+    expect(JSON.parse(localStorage.getItem("ferma-na-ladoni:v1")!).stage).toBe("cleared");
   });
 
   it("flags an error when writing throws and clears it after a successful write", () => {

@@ -151,6 +151,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const restoreProgress = useCallback(
     (next: GameState) => {
+      stateRef.current = next;
       setState(next);
       setFx(null);
       setDaySummary(null);

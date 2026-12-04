@@ -1,13 +1,14 @@
 import { restore, type GameState } from "./logic";
 
-export const BACKUP_GAME_ID = "ferma-na-ladoni";
+export const BACKUP_FORMAT = "ferma-na-ladoni-backup";
 export const BACKUP_VERSION = 1;
+export const MAX_BACKUP_BYTES = 1_000_000;
 
 export interface GameBackup {
-  game: typeof BACKUP_GAME_ID;
+  format: typeof BACKUP_FORMAT;
   backupVersion: typeof BACKUP_VERSION;
   exportedAt: string;
-  progress: GameState;
+  state: GameState;
 }
 
 export type BackupParseResult =
@@ -19,10 +20,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export function createBackup(state: GameState, exportedAt = new Date().toISOString()): GameBackup {
   return {
-    game: BACKUP_GAME_ID,
+    format: BACKUP_FORMAT,
     backupVersion: BACKUP_VERSION,
     exportedAt,
-    progress: state,
+    state,
   };
 }
 
@@ -46,7 +47,11 @@ export function parseBackup(text: string): BackupParseResult {
     };
   }
 
-  if (!isRecord(raw) || raw["game"] !== BACKUP_GAME_ID || raw["backupVersion"] !== BACKUP_VERSION) {
+  if (
+    !isRecord(raw) ||
+    raw["format"] !== BACKUP_FORMAT ||
+    raw["backupVersion"] !== BACKUP_VERSION
+  ) {
     return { ok: false, error: "Это не файл резервной копии «Фермы на ладони»." };
   }
 
@@ -55,7 +60,7 @@ export function parseBackup(text: string): BackupParseResult {
     return { ok: false, error: "В файле указана неверная дата создания копии." };
   }
 
-  const state = restore(raw["progress"]);
+  const state = restore(raw["state"]);
   if (!state) {
     return {
       ok: false,

@@ -3,6 +3,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { Modal } from "@/components/farm/AppShell";
 import {
   backupFilename,
+  MAX_BACKUP_BYTES,
   parseBackup,
   serializeBackup,
   type BackupParseResult,
@@ -11,19 +12,18 @@ import { CROPS, stageLabel } from "@/game/logic";
 import { useGame } from "@/game/store";
 import { deliverFile } from "@/lib/download";
 
-const MAX_BACKUP_BYTES = 1_000_000;
-
-type PendingBackup = Extract<BackupParseResult, { ok: true }>;
+type PendingBackup = Extract<BackupParseResult, { ok: true }> & { fileName: string };
 type Notice = { tone: "success" | "error"; text: string };
 
 export function ProgressBackup() {
-  const { state, restoreProgress } = useGame();
+  const { state, hydrated, restoreProgress } = useGame();
   const inputRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<PendingBackup | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [reading, setReading] = useState(false);
 
   const exportProgress = () => {
+    if (!hydrated) return;
     const blob = new Blob([serializeBackup(state)], { type: "application/json;charset=utf-8" });
     const filename = backupFilename();
     void deliverFile(blob, filename)
@@ -43,8 +43,16 @@ export function ProgressBackup() {
 
     setNotice(null);
     setPending(null);
+    if (!file.name.toLowerCase().endsWith(".json")) {
+      setNotice({ tone: "error", text: "Выберите файл JSON. Текущий прогресс не изменён." });
+      input.value = "";
+      return;
+    }
     if (file.size > MAX_BACKUP_BYTES) {
-      setNotice({ tone: "error", text: "Файл слишком большой. Максимальный размер копии — 1 МБ." });
+      setNotice({
+        tone: "error",
+        text: "Файл слишком большой. Максимальный размер копии — 1 МБ. Текущий прогресс не изменён.",
+      });
       input.value = "";
       return;
     }
@@ -52,7 +60,7 @@ export function ProgressBackup() {
     setReading(true);
     try {
       const result = parseBackup(await file.text());
-      if (result.ok) setPending(result);
+      if (result.ok) setPending({ ...result, fileName: file.name });
       else setNotice({ tone: "error", text: `${result.error} Текущий прогресс не изменён.` });
     } catch {
       setNotice({
@@ -91,11 +99,12 @@ export function ProgressBackup() {
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <button
           type="button"
+          disabled={!hydrated}
           onClick={exportProgress}
-          className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
+          className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
         >
           <Download className="size-4" aria-hidden />
-          Скачать JSON
+          {hydrated ? "Скачать JSON" : "Загружаем прогресс…"}
         </button>
         <button
           type="button"
@@ -130,6 +139,9 @@ export function ProgressBackup() {
             <p className="text-sm text-muted-foreground">
               Текущий прогресс будет заменён. Это действие нельзя отменить без другой резервной
               копии.
+            </p>
+            <p className="mt-3 break-words text-sm">
+              Файл: <span className="font-semibold">{pending.fileName}</span>
             </p>
             <dl className="mt-4 space-y-2 rounded-xl bg-muted p-4 text-sm">
               <div className="flex justify-between gap-4">
