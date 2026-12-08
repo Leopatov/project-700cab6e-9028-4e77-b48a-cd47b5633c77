@@ -204,3 +204,10 @@
 - The Lovable preview and its screenshot URL could not be opened from this runtime. Code and CI checks are the available verification path.
 - Initial GitHub Actions run #159: all 102 tests passed; ESLint found one Prettier formatting error in the new phase-offset assertion. The assertion formatting has been corrected; full CI rerun is pending.
 - [x] GitHub Actions run #160 passed: 102 tests across 9 files, ESLint, and production build.
+
+# Visual crop growth stages — 2026-12-08
+
+- [x] Show the five existing growth stages, exact stageDays durations and total cycle for radish and carrot in CropGuide.
+- [x] Mark only the current stage after sowing; show a forecast before sowing and no current stage after harvest.
+- [x] Pass 139 tests, TypeScript, production build and desktop/360px preview checks; do not publish.
+- [ ] Complete a full-repository ESLint run: two attempts exceeded 240 and 600 seconds; changed-file ESLint is checked separately.

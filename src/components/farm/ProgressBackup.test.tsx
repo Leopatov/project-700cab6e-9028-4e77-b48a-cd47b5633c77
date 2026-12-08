@@ -66,7 +66,7 @@ describe("ProgressBackup", () => {
     expect(screen.getByTestId("current-day")).toHaveTextContent("1");
     expect(JSON.parse(localStorage.getItem("ferma-na-ladoni:v1")!).day).toBe(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "Восстановить", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Восстановить" }));
 
     expect(screen.getByTestId("current-day")).toHaveTextContent("9");
     expect(JSON.parse(localStorage.getItem("ferma-na-ladoni:v1")!).day).toBe(9);
