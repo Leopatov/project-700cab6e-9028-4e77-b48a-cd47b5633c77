@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { CropGuide } from "./CropGuide";
 
@@ -14,7 +14,7 @@ describe("stage-aware crop guide", () => {
     expect(screen.getByText("0,6–1,3 см")).toBeInTheDocument();
     expect(screen.getByText("5–7,5 см между растениями")).toBeInTheDocument();
     const plantingMap = screen.getByRole("img", { name: "18 игровых посадочных мест: 3 ряда по 6" });
-    expect(within(plantingMap).getAllByText("", { selector: "span" })).toHaveLength(18);
+    expect(plantingMap.querySelectorAll("span")).toHaveLength(18);
   });
 
   it("updates all crop guidance when carrot is selected", () => {
