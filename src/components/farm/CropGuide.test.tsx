@@ -13,7 +13,9 @@ describe("stage-aware crop guide", () => {
     expect(screen.getByText("−5 здоровья/день")).toBeInTheDocument();
     expect(screen.getByText("0,6–1,3 см")).toBeInTheDocument();
     expect(screen.getByText("5–7,5 см между растениями")).toBeInTheDocument();
-    const plantingMap = screen.getByRole("img", { name: "18 игровых посадочных мест: 3 ряда по 6" });
+    const plantingMap = screen.getByRole("img", {
+      name: "18 игровых посадочных мест: 3 ряда по 6",
+    });
     expect(plantingMap.querySelectorAll("span")).toHaveLength(18);
   });
 
@@ -30,13 +32,17 @@ describe("stage-aware crop guide", () => {
 
   it("hides sowing-only measurements and the planting map once seeds are planted", () => {
     const { rerender } = render(<CropGuide crop="radish" stage="composted" />);
-    expect(screen.getByRole("img", { name: "18 игровых посадочных мест: 3 ряда по 6" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "18 игровых посадочных мест: 3 ряда по 6" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Глубина посева")).toBeInTheDocument();
 
     rerender(<CropGuide crop="radish" stage="sown" />);
     expect(screen.queryByText("Глубина посева")).not.toBeInTheDocument();
     expect(screen.queryByText("После прореживания")).not.toBeInTheDocument();
-    expect(screen.queryByRole("img", { name: "18 игровых посадочных мест: 3 ряда по 6" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("img", { name: "18 игровых посадочных мест: 3 ряда по 6" }),
+    ).not.toBeInTheDocument();
   });
 
   it("changes the guide heading after sowing and after harvest", () => {
