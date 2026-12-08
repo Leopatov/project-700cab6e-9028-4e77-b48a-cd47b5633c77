@@ -32,6 +32,31 @@ export function CropGuide({ crop, stage }: { crop: CropId; stage: Stage }) {
         {heading}
       </h3>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{info.care}</p>
+      {beforeSowing && (
+        <div className="mt-3 rounded-lg border border-leaf/20 bg-background/55 p-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-primary">Игровая схема посева</span>
+            <span className="text-[11px] text-muted-foreground">3 ряда · 6 мест</span>
+          </div>
+          <div
+            className="mt-2 grid grid-cols-6 gap-x-2 gap-y-1.5 px-1"
+            role="img"
+            aria-label="18 игровых посадочных мест: 3 ряда по 6"
+          >
+            {Array.from({ length: 18 }, (_, index) => (
+              <span
+                key={index}
+                aria-hidden="true"
+                className="mx-auto size-2.5 rounded-full border border-leaf/35 bg-leaf/20 shadow-[inset_0_1px_1px_rgba(36,75,53,0.12)]"
+              />
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+            Точки показывают игровые места для семян. Реальные интервалы зависят от сорта и
+            прореживания.
+          </p>
+        </div>
+      )}
       <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
         <div className="min-w-0">
           <dt className="text-xs text-muted-foreground">Цикл в игре</dt>
