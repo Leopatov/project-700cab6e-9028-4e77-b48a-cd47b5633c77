@@ -18,6 +18,52 @@ const CARROT = {
 };
 const RADISH = { body: "#D9474A", light: "#F07C72", shade: "#A92E36" };
 
+// Only the exposed shoulder is drawn: the tapered base disappears into the soil.
+function RootShoulder({ crop, mature }: { crop: CropId; mature: boolean }) {
+  const carrot = crop === "carrot";
+  const w = carrot ? (mature ? 9 : 6) : mature ? 13 : 9;
+  const h = carrot ? (mature ? 19 : 12) : mature ? 16 : 10;
+  const buriedTip = mature ? 3 : 2;
+  const palette = carrot ? CARROT : RADISH;
+  const body = carrot
+    ? `M0 ${-h} C${-w * 0.8} ${-h} ${-w} ${-h * 0.65} ${-w * 0.75} ${-h * 0.35} Q${-w * 0.45} 0 1 ${buriedTip} Q${w * 0.65} 0 ${w * 0.85} ${-h * 0.4} C${w} ${-h * 0.75} ${w * 0.65} ${-h} 0 ${-h} Z`
+    : `M0 ${-h} C${-w * 0.7} ${-h} ${-w} ${-h * 0.65} ${-w} ${-h * 0.35} C${-w} ${-h * 0.05} ${-w * 0.35} 1 0 ${buriedTip} C${w * 0.35} 1 ${w} ${-h * 0.05} ${w} ${-h * 0.35} C${w} ${-h * 0.65} ${w * 0.7} ${-h} 0 ${-h} Z`;
+  return (
+    <g data-root-shoulder={crop}>
+      <path data-root-body d={body} fill={palette.body} />
+      <path
+        d={`M${w * 0.2} ${-h * 0.85} Q${w * 0.85} ${-h * 0.6} ${w * 0.55} ${-h * 0.25} L0 ${buriedTip} Q${w * 0.4} ${-h * 0.45} ${w * 0.2} ${-h * 0.85} Z`}
+        fill={palette.shade}
+        opacity={0.4}
+      />
+      <ellipse
+        cx={-w * 0.35}
+        cy={-h * 0.67}
+        rx={w * 0.25}
+        ry={h * 0.14}
+        transform={`rotate(-18 ${-w * 0.35} ${-h * 0.67})`}
+        fill={palette.light}
+        opacity={0.9}
+      />
+      {carrot && (
+        <path
+          d={`M${-w * 0.65} ${-h * 0.4} l${w * 0.65} 1 M${w * 0.1} ${-h * 0.18} l${w * 0.4} -0.5`}
+          stroke={palette.shade}
+          strokeWidth={0.8}
+          fill="none"
+        />
+      )}
+      {/* A shallow perspective-flattened contact lip hides the tip, not the shoulder. */}
+      <path
+        data-root-soil-contact
+        d={`M${-w * 0.8} 0 Q0 ${buriedTip + 2} ${w * 0.8} 0 Q0 ${buriedTip + 4} ${-w * 0.8} 0 Z`}
+        fill="var(--farm-soil)"
+        opacity={0.85}
+      />
+    </g>
+  );
+}
+
 function leafPath(len: number, w: number) {
   // Radish-like leaf: slightly lobed near the base, rounded tip.
   return `M0 0 C ${w * 0.25} ${-len * 0.2} ${w * 0.7} ${-len * 0.35} ${w * 0.45} ${-len * 0.5}
@@ -138,8 +184,8 @@ function CarrotPlant({
     stage === "leaves"
       ? { n: 5, len: 24, top: 0 }
       : stage === "root"
-        ? { n: 7, len: 32, top: 7 }
-        : { n: 9, len: 40, top: 11 };
+        ? { n: 7, len: 32, top: 12 }
+        : { n: 9, len: 40, top: 19 };
   return (
     <g>
       <ellipse
@@ -150,45 +196,24 @@ function CarrotPlant({
         fill="#1E120A"
         opacity={0.28}
       />
-      {cfg.top > 0 && (
-        <g>
-          <path
-            d={`M${-cfg.top * 0.8} 2 Q ${-cfg.top} ${-cfg.top * 0.7} 0 ${-cfg.top * 0.85} Q ${cfg.top} ${-cfg.top * 0.7} ${cfg.top * 0.8} 2 Z`}
-            fill={CARROT.body}
-          />
-          <path
-            d={`M${-cfg.top * 0.5} ${-cfg.top * 0.3} h ${cfg.top * 0.5} M${cfg.top * 0.1} ${-cfg.top * 0.05} h ${cfg.top * 0.45}`}
-            stroke={CARROT.shade}
-            strokeWidth={0.8}
-            opacity={0.7}
-          />
-          <ellipse
-            cx={-cfg.top * 0.35}
-            cy={-cfg.top * 0.55}
-            rx={cfg.top * 0.25}
-            ry={cfg.top * 0.12}
-            fill={CARROT.light}
-          />
-          <path
-            d={`M${-cfg.top} 2 Q 0 ${cfg.top * 0.45} ${cfg.top} 2`}
-            fill="#5A3520"
-            opacity={0.6}
-          />
-        </g>
+      {(stage === "root" || stage === "mature") && (
+        <RootShoulder crop="carrot" mature={stage === "mature"} />
       )}
-      <g className={sway ? "plant-sway" : undefined} transform={`translate(0 ${-cfg.top * 0.7})`}>
-        {Array.from({ length: cfg.n }, (_, i) => {
-          const a = (i - (cfg.n - 1) / 2) * 13 * droop;
-          return (
-            <Frond
-              key={i}
-              len={cfg.len * (1 - Math.abs(a) / 160)}
-              angle={a}
-              color={i % 2 ? color : dry ? CARROT.frondDry : "#76AE48"}
-              droop={droop}
-            />
-          );
-        })}
+      <g transform={`translate(0 ${-cfg.top})`}>
+        <g className={sway ? "plant-sway" : undefined}>
+          {Array.from({ length: cfg.n }, (_, i) => {
+            const a = (i - (cfg.n - 1) / 2) * 13 * droop;
+            return (
+              <Frond
+                key={i}
+                len={cfg.len * (1 - Math.abs(a) / 160)}
+                angle={a}
+                color={i % 2 ? color : dry ? CARROT.frondDry : "#76AE48"}
+                droop={droop}
+              />
+            );
+          })}
+        </g>
       </g>
     </g>
   );
@@ -285,69 +310,42 @@ export function Plant({
         fill="#1E120A"
         opacity={0.28}
       />
-      {cfg.bulb > 0 && (
-        <g>
-          <ellipse
-            cx={0}
-            cy={-cfg.bulb * 0.15}
-            rx={cfg.bulb}
-            ry={cfg.bulb * 0.72}
-            fill={RADISH.body}
-          />
-          <ellipse
-            cx={cfg.bulb * 0.25}
-            cy={-cfg.bulb * 0.05}
-            rx={cfg.bulb * 0.55}
-            ry={cfg.bulb * 0.45}
-            fill={RADISH.shade}
-            opacity={0.35}
-          />
-          <ellipse
-            cx={-cfg.bulb * 0.35}
-            cy={-cfg.bulb * 0.35}
-            rx={cfg.bulb * 0.35}
-            ry={cfg.bulb * 0.22}
-            fill={RADISH.light}
-            opacity={0.9}
-          />
-          <path
-            d={`M${-cfg.bulb} ${cfg.bulb * 0.2} Q0 ${cfg.bulb * 0.6} ${cfg.bulb} ${cfg.bulb * 0.2}`}
-            fill="#5A3520"
-            opacity={0.55}
-          />
-        </g>
+      {(stage === "root" || stage === "mature") && (
+        <RootShoulder crop="radish" mature={stage === "mature"} />
       )}
-      <g className={sway ? "plant-sway" : undefined}>
-        {stage === "sprout" ? (
-          <g>
-            <path d="M0 0 Q1 -5 0 -9" stroke="#8DB35A" strokeWidth={1.6} fill="none" />
-            {[-1, 1].map((d) => (
-              <ellipse
-                key={d}
-                cx={d * 5}
-                cy={-11 + (dry ? 3 : 0)}
-                rx={5.2}
-                ry={3}
+      <g transform={`translate(0 ${stage === "root" ? -10 : stage === "mature" ? -16 : 0})`}>
+        <g className={sway ? "plant-sway" : undefined}>
+          {stage === "sprout" ? (
+            <g>
+              <path d="M0 0 Q1 -5 0 -9" stroke="#8DB35A" strokeWidth={1.6} fill="none" />
+              {[-1, 1].map((d) => (
+                <ellipse
+                  key={d}
+                  cx={d * 5}
+                  cy={-11 + (dry ? 3 : 0)}
+                  rx={5.2}
+                  ry={3}
+                  fill={fill}
+                  stroke={dark}
+                  strokeWidth={0.6}
+                  transform={`rotate(${d * (dry ? 35 : 18)} ${d * 5} -11)`}
+                />
+              ))}
+            </g>
+          ) : (
+            order.map(({ a, i }) => (
+              <Leaf
+                key={i}
+                len={cfg.len * (1 - Math.abs(a) / 220)}
+                w={cfg.w}
+                angle={a}
                 fill={fill}
-                stroke={dark}
-                strokeWidth={0.6}
-                transform={`rotate(${d * (dry ? 35 : 18)} ${d * 5} -11)`}
+                dark={dark}
+                spots={spots && i % 2 === 0}
               />
-            ))}
-          </g>
-        ) : (
-          order.map(({ a, i }) => (
-            <Leaf
-              key={i}
-              len={cfg.len * (1 - Math.abs(a) / 220)}
-              w={cfg.w}
-              angle={a}
-              fill={fill}
-              dark={dark}
-              spots={spots && i % 2 === 0}
-            />
-          ))
-        )}
+            ))
+          )}
+        </g>
       </g>
     </g>
   );

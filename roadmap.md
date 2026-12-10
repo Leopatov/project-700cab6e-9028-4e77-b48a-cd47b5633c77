@@ -1,3 +1,11 @@
+# Root visibility on the active bed — 2026-12-10
+
+- [x] Refine rounded tapered radish shoulders and elongated carrot shoulders; draw only the exposed portion, larger at maturity.
+- [x] Preserve GardenScene stage keys, entry animation, perspective scaling, timber occlusion, game rules and watering.
+- [x] Verify all five stages for both crops: 151/151 Vitest tests pass; changed-file ESLint exits 0 without warnings/errors; automatic preview TypeScript/build reports build OK. No manual typecheck or production build was run because this environment delegates those checks to the harness.
+- [x] Inspect root/mature plants at 1280px and 360px, advance each crop from root to mature through “Следующее утро”, confirm all 18 roots increase in size, timber occlusion and no horizontal overflow.
+- [x] Verify existing rise-in/sway animations run normally and both resolve to none with reduced motion; foliage remains attached to the shoulder. No runtime errors; no publication.
+
 # JSON progress backup
 
 - [x] Add validated JSON export/import with restore confirmation in the journal.

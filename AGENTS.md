@@ -13,3 +13,4 @@
 - Watering is a two-step UI flow (choose volume/method, then a ≥MIN_WATER_STROKE drag on GardenScene's soil zone); rules live in logic.applyWater so applyAction('water') stays the 4 l default for compatibility.
 - Keep stage-based watering guidance in a browser-safe presentation module consumed by the method picker, never by game rules; recommendations must not affect stats or saved state.
 - Main bed box geometry, four posts, mitred caps, inner lining and soil insets live in pure bed-geometry.ts; BedFrame renders rear/front layers around GardenScene's soil and plants so the nearer wood correctly occludes the contents without changing game state.
+- Plant owns exposed root shoulders and soil contact; keep foliage translation outside its existing sway group so reduced motion preserves attachment, and leave stage-entry animation in GardenScene.
