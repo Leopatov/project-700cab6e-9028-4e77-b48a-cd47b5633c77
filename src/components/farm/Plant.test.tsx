@@ -23,6 +23,24 @@ describe.each(crops)("%s roots on the soil", (crop) => {
     expect(container.querySelector("[data-root-shoulder] .plant-sway")).toBeNull();
   });
 
+  it.each(stages)("renders a soft contact shadow according to the %s stage", (stage) => {
+    const { container } = draw(crop, stage);
+    const shadows = container.querySelectorAll("[data-root-contact-shadow]");
+    expect(shadows).toHaveLength(stage === "root" || stage === "mature" ? 1 : 0);
+    if (stage !== "root" && stage !== "mature") return;
+    const shadow = shadows[0];
+    expect(shadow).toBeDefined();
+    const opacity = Number(shadow?.getAttribute("opacity"));
+    expect(opacity).toBeGreaterThan(0);
+    expect(opacity).toBeLessThanOrEqual(0.2);
+    expect(shadow?.parentElement?.getAttribute("data-root-shoulder")).toBe(crop);
+    expect(shadow?.nextElementSibling?.hasAttribute("data-root-body")).toBe(true);
+    const gradient = container.querySelector("radialGradient");
+    expect(shadow?.getAttribute("fill")).toBe(`url(#${gradient?.id})`);
+    expect(gradient?.lastElementChild?.getAttribute("stop-opacity")).toBe("0");
+    expect(shadow?.getAttribute("pointer-events")).toBe("none");
+  });
+
   it("increases the actual shoulder path width and exposed height at maturity, keeping the tip buried", () => {
     const bounds = (stage: Stage) => {
       const { container } = draw(crop, stage);

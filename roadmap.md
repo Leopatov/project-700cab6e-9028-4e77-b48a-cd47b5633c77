@@ -1,3 +1,9 @@
+# Root shoulder contact shadow — 2026-12-11
+
+- [x] Add a separate softly fading contact shadow inside RootShoulder before the body, using the existing soil palette without changing crop geometry or animation.
+- [x] Verify 32/32 targeted and 161/161 total tests; changed-file ESLint exits 0 without warnings/errors; automatic TypeScript/build diagnostics report build OK. Manual typecheck/build are not run because the environment delegates them to the harness.
+- [x] Compare both crops at root/mature with and without the shadow in the localhost preview at 1280px and 360px using prepared saved states: the contact is subtly darker with a fading edge, without a hard outline. All 18 shadows render, no horizontal overflow or runtime errors; no publication.
+
 # Root visibility on the active bed — 2026-12-10
 
 - [x] Refine rounded tapered radish shoulders and elongated carrot shoulders; draw only the exposed portion, larger at maturity.

@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { CropId, MoistureBand, Stage } from "@/game/logic";
 
 // Illustration palette (art colors, not UI tokens).
@@ -20,6 +21,7 @@ const RADISH = { body: "#D9474A", light: "#F07C72", shade: "#A92E36" };
 
 // Only the exposed shoulder is drawn: the tapered base disappears into the soil.
 function RootShoulder({ crop, mature }: { crop: CropId; mature: boolean }) {
+  const contactId = useId();
   const carrot = crop === "carrot";
   const w = carrot ? (mature ? 9 : 6) : mature ? 13 : 9;
   const h = carrot ? (mature ? 19 : 12) : mature ? 16 : 10;
@@ -30,6 +32,22 @@ function RootShoulder({ crop, mature }: { crop: CropId; mature: boolean }) {
     : `M0 ${-h} C${-w * 0.7} ${-h} ${-w} ${-h * 0.65} ${-w} ${-h * 0.35} C${-w} ${-h * 0.05} ${-w * 0.35} 1 0 ${buriedTip} C${w * 0.35} 1 ${w} ${-h * 0.05} ${w} ${-h * 0.35} C${w} ${-h * 0.65} ${w * 0.7} ${-h} 0 ${-h} Z`;
   return (
     <g data-root-shoulder={crop}>
+      <defs>
+        <radialGradient id={contactId}>
+          <stop offset="0%" stopColor="var(--farm-ink)" />
+          <stop offset="100%" stopColor="var(--farm-ink)" stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <ellipse
+        data-root-contact-shadow
+        cx={0}
+        cy={1.5}
+        rx={w * 1.15}
+        ry={w * 0.3}
+        fill={`url(#${contactId})`}
+        opacity={0.2}
+        pointerEvents="none"
+      />
       <path data-root-body d={body} fill={palette.body} />
       <path
         d={`M${w * 0.2} ${-h * 0.85} Q${w * 0.85} ${-h * 0.6} ${w * 0.55} ${-h * 0.25} L0 ${buriedTip} Q${w * 0.4} ${-h * 0.45} ${w * 0.2} ${-h * 0.85} Z`}
