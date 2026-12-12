@@ -1,3 +1,12 @@
+# Soil furrow relief — 2026-12-12
+
+- [x] Replace flat lines with three shallow continuous channels, soft depression gradients, narrow lower contact occlusion, warm upper ridges and sparse edge clods in the existing soil inset.
+- [x] Preserve bed geometry, planting coordinates, all 18 cells, paint order, moisture effects, game rules and animations.
+- [x] Full Vitest: 165/165 tests across 14 files pass (exit 0). Full-source ESLint with only the generated `.oj-cache/**` excluded: exit 0, no errors, 7 existing Fast Refresh warnings. The initial unfiltered `eslint .` was cancelled after it did not finish; no success is claimed for that invocation.
+- [x] Automatic preview TypeScript/build diagnostics report build OK after the final edit. Standalone typecheck and production build were not run: this environment delegates those checks to its harness.
+- [x] Inspect desktop 1280px and mobile 360px screenshots for both crops, composted/root stages and moisture 10/65/95: three readable shallow channels, 18 cells, no horizontal overflow or runtime errors. Preparation through the actual weed/loosen/compost buttons reaches composted on both viewports. No publication.
+- Reference limitation: no active desktop-local Figma MCP is exposed in this session. Only the previously recorded frame overview (2:2 and Willowbrook 27:1444) is available; no fresh screenshot or layer comparison is claimed.
+
 # Root shoulder contact shadow — 2026-12-11
 
 - [x] Add a separate softly fading contact shadow inside RootShoulder before the body, using the existing soil palette without changing crop geometry or animation.

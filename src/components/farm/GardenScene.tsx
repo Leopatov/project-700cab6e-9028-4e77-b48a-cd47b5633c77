@@ -48,6 +48,23 @@ const SOIL = {
   wet: { base: "#4B2D1C", light: "#5E3B26", dark: "#331E12" },
 };
 
+// Low-frequency irregularity keeps each shallow channel continuous at phone scale.
+// Offset from the planting row leaves the seed pockets and root contacts untouched.
+function furrowEdge(row: number, offset: number, reverse = false) {
+  const x0 = T + SOIL_GAP + INSET + 0.15;
+  const x1 = L - x0;
+  const samples = [0, 0.24, 0.53, 0.78, 1].map((t, i) => {
+    const wobble = [0, 0.018, -0.012, 0.014, 0][i] ?? 0;
+    return iso(x0 + (x1 - x0) * t, row + 0.24 + offset + wobble, HS);
+  });
+  if (reverse) samples.reverse();
+  return samples.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x} ${y}`).join(" ");
+}
+
+function furrowRibbon(row: number, upper: number, lower: number) {
+  return `${furrowEdge(row, upper)} ${furrowEdge(row, lower, true).replace(/^M/, "L")} Z`;
+}
+
 /** Minimum continuous stroke length (SVG units) that counts as watering. */
 export const MIN_WATER_STROKE = 120;
 const VB = { x: -85, y: -155, w: 970, h: 825 };
@@ -263,6 +280,43 @@ export function GardenScene({
             <stop offset="18%" stopColor="#000" stopOpacity="0" />
             <stop offset="100%" stopColor="#fff" stopOpacity="0.06" />
           </linearGradient>
+          {ROWS.map((row, i) => {
+            const [cx, cy] = iso(L / 2, row + 0.24, HS);
+            return (
+              <linearGradient
+                key={row}
+                id={`furrow-depth-${i}`}
+                gradientUnits="userSpaceOnUse"
+                x1={cx + 2.7}
+                y1={cy - 5.2}
+                x2={cx - 2.7}
+                y2={cy + 5.2}
+              >
+                <stop offset="0%" stopColor={soil.dark} stopOpacity={0} />
+                <stop offset="38%" stopColor={soil.dark} stopOpacity={0.52} />
+                <stop offset="65%" stopColor={soil.dark} stopOpacity={0.68} />
+                <stop offset="100%" stopColor={soil.dark} stopOpacity={0} />
+              </linearGradient>
+            );
+          })}
+          {ROWS.map((row, i) => {
+            const [cx, cy] = iso(L / 2, row + 0.0975, HS);
+            return (
+              <linearGradient
+                key={row}
+                id={`furrow-ridge-${i}`}
+                gradientUnits="userSpaceOnUse"
+                x1={cx + 0.85}
+                y1={cy - 1.65}
+                x2={cx - 0.85}
+                y2={cy + 1.65}
+              >
+                <stop offset="0%" stopColor={soil.light} stopOpacity={0} />
+                <stop offset="50%" stopColor={soil.light} stopOpacity={0.65} />
+                <stop offset="100%" stopColor={soil.light} stopOpacity={0} />
+              </linearGradient>
+            );
+          })}
           <filter id="blur6">
             <feGaussianBlur stdDeviation="6" />
           </filter>
@@ -475,47 +529,64 @@ export function GardenScene({
             })}
           {/* furrows */}
           {prepared &&
-            ROWS.map((y) => (
-              <g key={y}>
-                <line
-                  x1={iso(T, y - 0.3, HS)[0]}
-                  y1={iso(T, y - 0.3, HS)[1]}
-                  x2={iso(L - T, y - 0.3, HS)[0]}
-                  y2={iso(L - T, y - 0.3, HS)[1]}
+            ROWS.map((row, i) => (
+              <g
+                key={row}
+                data-testid="soil-furrow"
+                data-world-row={row}
+                data-moisture-band={band}
+                clipPath="url(#soilInset)"
+                pointerEvents="none"
+                opacity={
+                  band === "dry" || band === "low"
+                    ? 0.85
+                    : band === "wet" || band === "over"
+                      ? 0.92
+                      : 1
+                }
+              >
+                <path
+                  data-furrow-layer="depression"
+                  d={furrowRibbon(row, -0.12, 0.12)}
+                  fill={`url(#furrow-depth-${i})`}
+                />
+                <path
+                  data-furrow-layer="contact"
+                  d={furrowEdge(row, 0.035)}
+                  fill="none"
                   stroke={soil.dark}
-                  strokeWidth={5}
+                  strokeWidth={1.8}
                   strokeLinecap="round"
-                  opacity={0.35}
+                  strokeLinejoin="round"
+                  opacity={0.32}
                 />
-                <line
-                  x1={iso(T, y + 0.32, HS)[0]}
-                  y1={iso(T, y + 0.32, HS)[1]}
-                  x2={iso(L - T, y + 0.32, HS)[0]}
-                  y2={iso(L - T, y + 0.32, HS)[1]}
-                  stroke={soil.dark}
-                  strokeWidth={9}
-                  strokeLinecap="round"
-                  opacity={0.9}
+                <path
+                  data-furrow-layer="ridge"
+                  d={furrowRibbon(row, -0.18, -0.105)}
+                  fill={`url(#furrow-ridge-${i})`}
                 />
-                <line
-                  x1={iso(T, y, HS + 2)[0]}
-                  y1={iso(T, y, HS + 2)[1]}
-                  x2={iso(L - T, y, HS + 2)[0]}
-                  y2={iso(L - T, y, HS + 2)[1]}
-                  stroke={soil.light}
-                  strokeWidth={13}
-                  strokeLinecap="round"
-                />
-                <line
-                  x1={iso(T, y - 0.06, HS + 4)[0]}
-                  y1={iso(T, y - 0.06, HS + 4)[1]}
-                  x2={iso(L - T, y - 0.06, HS + 4)[0]}
-                  y2={iso(L - T, y - 0.06, HS + 4)[1]}
-                  stroke="#fff"
-                  strokeWidth={2}
-                  opacity={0.12}
-                  strokeLinecap="round"
-                />
+                <g data-furrow-layer="clods">
+                  {[1.52, 3.18, 4.92].map((x, j) => {
+                    const [cx, cy] = iso(x + i * 0.07, row + (j === 1 ? 0.39 : 0.065), HS);
+                    return (
+                      <g key={x}>
+                        <ellipse
+                          cx={cx + 0.7}
+                          cy={cy + 0.8}
+                          rx={2.7 + j * 0.35}
+                          ry={1.6}
+                          fill={soil.dark}
+                          opacity={0.28}
+                        />
+                        <path
+                          d={`M${cx - 3} ${cy} q0.6 -2.5 3 -2 q2.5 0.4 3.1 2 q-3 1.7 -6.1 0 Z`}
+                          fill={soil.light}
+                          opacity={0.6}
+                        />
+                      </g>
+                    );
+                  })}
+                </g>
               </g>
             ))}
           {/* a few pebbles */}

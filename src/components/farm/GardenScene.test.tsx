@@ -120,11 +120,11 @@ describe("GardenScene soil clipping", () => {
     const { container } = render(<GardenScene state={baseState} fx={null} />);
 
     const decor = groupsClippedTo(container, "soilInset").find(
-      (g) => g.querySelector("line") !== null,
+      (g) => g.querySelector('[data-testid="soil-furrow"]') !== null,
     );
     expect(decor).toBeDefined();
     // Furrows are drawn inside the inset group.
-    expect(decor!.querySelectorAll("line").length).toBeGreaterThan(0);
+    expect(decor?.querySelectorAll('[data-testid="soil-furrow"]')).toHaveLength(3);
     // Crumbs are drawn inside the inset group too.
     expect(decor!.querySelectorAll("ellipse").length).toBeGreaterThan(0);
     // The shade gradient must not be clipped by the inset.
@@ -216,6 +216,90 @@ describe("GardenScene soil clipping", () => {
       expect(g.querySelector(SHADE_SELECTOR)).toBeNull();
     }
   });
+});
+
+describe("shallow soil furrows", () => {
+  const precedes = (a: Element | null, b: Element | null) =>
+    Boolean(a && b && a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it("keeps three continuous inset channels behind seed pockets and timber, with ordered relief layers", () => {
+    const { container } = render(
+      <GardenScene state={{ ...baseState, stage: "composted", weeds: false }} fx={null} />,
+    );
+    const rows = Array.from(container.querySelectorAll('[data-testid="soil-furrow"]'));
+    expect(rows.map((row) => Number(row.getAttribute("data-world-row")))).toEqual([
+      0.95, 1.5, 2.05,
+    ]);
+    for (const row of rows) {
+      expect(row).toHaveAttribute("clip-path", "url(#soilInset)");
+      expect(row).toHaveAttribute("pointer-events", "none");
+      expect(
+        Array.from(row.children).map((layer) => layer.getAttribute("data-furrow-layer")),
+      ).toEqual(["depression", "contact", "ridge", "clods"]);
+      expect(row.querySelector('[data-furrow-layer="depression"]')?.getAttribute("d")).toMatch(
+        /^M.+ Z$/,
+      );
+      expect(row.querySelectorAll("line")).toHaveLength(0);
+      expect(precedes(row, container.querySelector('[data-testid="planting-cell-markers"]'))).toBe(
+        true,
+      );
+      expect(
+        precedes(row, container.querySelector('[data-testid="bed-frame"][data-layer="front"]')),
+      ).toBe(true);
+    }
+    const markers = Array.from(container.querySelectorAll('[data-testid="planting-cell-marker"]'));
+    expect(markers).toHaveLength(18);
+    expect(markers.map((marker) => Number(marker.getAttribute("data-world-y"))).sort()).toEqual([
+      0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 2.05, 2.05, 2.05, 2.05,
+      2.05, 2.05,
+    ]);
+  });
+
+  it("does not show cultivation channels on unprepared soil", () => {
+    const { container } = render(
+      <GardenScene state={{ ...baseState, stage: "cleared" }} fx={null} />,
+    );
+    expect(container.querySelectorAll('[data-testid="soil-furrow"]')).toHaveLength(0);
+  });
+
+  it.each(["radish", "carrot"] as const)(
+    "preserves channel geometry and all 18 %s root cells across dry, normal and wet soil",
+    (crop) => {
+      const captures = [10, 65, 95].map((moisture) => {
+        const state = { ...baseState, crop, stage: "root" as const, moisture, weeds: false };
+        const original = JSON.stringify(state);
+        const { container } = render(<GardenScene state={state} fx={null} />);
+        const rows = Array.from(container.querySelectorAll('[data-testid="soil-furrow"]'));
+        expect(rows).toHaveLength(3);
+        expect(container.querySelectorAll("[data-plant-cell]")).toHaveLength(18);
+        expect(container.querySelectorAll("[data-root-body]")).toHaveLength(18);
+        expect(
+          precedes(rows[0] ?? null, container.querySelector('[data-testid="plant-canopies"]')),
+        ).toBe(true);
+        expect(JSON.stringify(state)).toBe(original);
+        expect(container.querySelector('ellipse[fill="#9FC3D6"]') !== null).toBe(moisture === 95);
+        expect(container.querySelector('g[stroke="var(--farm-soil-light)"]') !== null).toBe(
+          moisture === 10,
+        );
+        return {
+          paths: rows.map((row) =>
+            row.querySelector('[data-furrow-layer="depression"]')?.getAttribute("d"),
+          ),
+          cells: Array.from(container.querySelectorAll("[data-plant-cell]")).map((cell) => [
+            cell.getAttribute("transform"),
+            cell.getAttribute("data-world-x"),
+            cell.getAttribute("data-world-y"),
+          ]),
+          band: rows[0]?.getAttribute("data-moisture-band"),
+        };
+      });
+      expect(captures.map((capture) => capture.band)).toEqual(["dry", "good", "over"]);
+      expect(captures[0]?.paths).toEqual(captures[1]?.paths);
+      expect(captures[1]?.paths).toEqual(captures[2]?.paths);
+      expect(captures[0]?.cells).toEqual(captures[1]?.cells);
+      expect(captures[1]?.cells).toEqual(captures[2]?.cells);
+    },
+  );
 });
 
 describe("watering FX timing", () => {
