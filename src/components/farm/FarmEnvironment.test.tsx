@@ -42,6 +42,71 @@ describe("FarmEnvironment", () => {
     expect(container.querySelector('g[aria-hidden="true"][pointer-events="none"]')).not.toBeNull();
   });
 
+  it("keeps auxiliary bed geometry and softly grounds soil and all 24 plants", () => {
+    const { container } = render(
+      <svg>
+        <FarmEnvironment layer="foreground" />
+      </svg>,
+    );
+    const beds = Array.from(container.querySelectorAll('[data-scenery="additional-bed"]'));
+    expect(beds.map((bed) => bed.getAttribute("transform"))).toEqual([
+      "translate(283 538)",
+      "translate(524 587)",
+    ]);
+    beds.forEach((bed) => {
+      const purpose = bed.getAttribute("data-purpose");
+      const soil = bed.querySelector("[data-extra-bed-soil]");
+      expect(soil?.getAttribute("clip-path")).toBe(`url(#extra-bed-inset-${purpose})`);
+      expect(bed.querySelector("clipPath polygon")?.getAttribute("points")).toBe(
+        "-87,-15 18,-66 102,-27 -4,24",
+      );
+      expect(
+        bed.querySelector('[data-scenery-surface="additional-bed-top"]')?.getAttribute("points"),
+      ).toBe("-101,-15 18,-74 116,-27 -4,33");
+      expect(Array.from(soil?.children ?? []).map((child) => child.tagName)).toEqual([
+        "polygon",
+        "polygon",
+        "g",
+        "g",
+        "g",
+        "g",
+      ]);
+      expect(soil?.querySelectorAll("[data-bed-furrow]")).toHaveLength(3);
+      const wallContact = soil?.querySelector("[data-bed-wall-contact]");
+      expect(wallContact?.querySelectorAll("path")).toHaveLength(2);
+      wallContact?.querySelectorAll("path").forEach((path) => {
+        expect(Number(path.getAttribute("opacity"))).toBeGreaterThan(0);
+        expect(Number(path.getAttribute("opacity"))).toBeLessThanOrEqual(0.2);
+      });
+      const plants = Array.from(bed.querySelectorAll("[data-bed-plant]"));
+      expect(plants).toHaveLength(12);
+      expect(new Set(plants.map((plant) => plant.getAttribute("transform"))).size).toBe(12);
+      plants.forEach((plant, index) => {
+        const row = Math.floor(index / 4);
+        const col = index % 4;
+        const x = (purpose === "seedlings" ? -61 : -59) + row * 27 + col * 23;
+        expect(plant.getAttribute("transform")).toBe(
+          `translate(${x} ${-24 + row * 13 - col * 11})`,
+        );
+        expect(plant.firstElementChild?.hasAttribute("data-bed-plant-contact")).toBe(true);
+        expect(plant.firstElementChild?.getAttribute("fill")).toBe(
+          `url(#extra-bed-contact-${purpose})`,
+        );
+        expect(
+          (soil?.compareDocumentPosition(plant) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+      });
+      const stops = bed.querySelectorAll(`#extra-bed-contact-${purpose} stop`);
+      expect(Array.from(stops).map((stop) => stop.getAttribute("stop-opacity"))).toEqual([
+        "0.3",
+        "0.12",
+        "0",
+      ]);
+      expect(bed.lastElementChild?.hasAttribute("data-bed-sign")).toBe(true);
+      expect(bed.querySelectorAll("[role], [tabindex], [onclick]")).toHaveLength(0);
+    });
+  });
+
   it("renders three staggered water ripples", () => {
     const { container } = render(
       <svg>

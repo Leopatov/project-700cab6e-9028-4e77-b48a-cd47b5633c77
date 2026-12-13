@@ -528,6 +528,9 @@ function ExtraBed({
   purpose: "seedlings" | "pollinator-garden";
 }) {
   const isFlowerGarden = purpose === "pollinator-garden";
+  const soilId = `extra-bed-soil-${purpose}`;
+  const contactId = `extra-bed-contact-${purpose}`;
+  const insetId = `extra-bed-inset-${purpose}`;
 
   return (
     <g data-scenery="additional-bed" data-purpose={purpose} transform={`translate(${x} ${y})`}>
@@ -546,24 +549,72 @@ function ExtraBed({
       />
       <polygon points="-101,-15 -4,33 -4,45 -101,-3" fill={c.wood} />
       <polygon points="-4,33 116,-27 116,-15 -4,45" fill={c.woodDark} />
-      <polygon points="-87,-15 18,-66 102,-27 -4,24" fill={c.soil} />
+      <defs>
+        <clipPath id={insetId}>
+          <polygon points="-87,-15 18,-66 102,-27 -4,24" />
+        </clipPath>
+        <radialGradient id={soilId} cx="42%" cy="38%" r="72%">
+          <stop offset="0%" stopColor="var(--farm-soil-light)" stopOpacity={0.35} />
+          <stop offset="65%" stopColor={c.soil} stopOpacity={0} />
+          <stop offset="100%" stopColor={c.ink} stopOpacity={0.22} />
+        </radialGradient>
+        <radialGradient id={contactId}>
+          <stop offset="0%" stopColor={c.ink} stopOpacity={0.3} />
+          <stop offset="55%" stopColor={c.ink} stopOpacity={0.12} />
+          <stop offset="100%" stopColor={c.ink} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <g data-extra-bed-soil clipPath={`url(#${insetId})`}>
+        <polygon data-bed-soil-base points="-87,-15 18,-66 102,-27 -4,24" fill={c.soil} />
+        <polygon
+          data-bed-soil-volume
+          points="-87,-15 18,-66 102,-27 -4,24"
+          fill={`url(#${soilId})`}
+        />
+        <g data-bed-wall-contact fill="none" stroke={c.ink} strokeLinejoin="round">
+          <path d="M-87 -15 L18 -66 L102 -27 L-4 24Z" strokeWidth={8} opacity={0.08} />
+          <path d="M-87 -15 L18 -66 L102 -27 L-4 24Z" strokeWidth={3} opacity={0.2} />
+        </g>
+        {[0, 1, 2].map((row) => (
+          <g key={row} data-bed-furrow fill="none" strokeLinecap="round">
+            <path
+              d={`M${-68 + row * 27} ${-23 + row * 13} q43 -19 88 -43`}
+              stroke={c.ink}
+              strokeWidth={7}
+              opacity={0.08}
+            />
+            <path
+              d={`M${-68 + row * 27} ${-23 + row * 13} q43 -19 88 -43`}
+              stroke={c.ink}
+              strokeWidth={2.5}
+              opacity={0.22}
+            />
+            <path
+              d={`M${-68 + row * 27} ${-25 + row * 13} q43 -19 88 -43`}
+              stroke="var(--farm-soil-light)"
+              strokeWidth={1.5}
+              opacity={0.3}
+            />
+          </g>
+        ))}
+      </g>
 
       {[0, 1, 2].map((row) => (
         <g key={row}>
-          <path
-            d={`M${-68 + row * 27} ${-23 + row * 13} l88 -43`}
-            stroke={c.woodDark}
-            strokeWidth={4}
-            opacity={isFlowerGarden ? 0.75 : 0.55}
-          />
           {[0, 1, 2, 3].map((col) => {
             const px = (isFlowerGarden ? -59 : -61) + row * 27 + col * 23;
             const py = -24 + row * 13 - col * 11;
             if (isFlowerGarden) {
               const height = 10 + ((row + col) % 2) * 4;
               return (
-                <g key={col} transform={`translate(${px} ${py})`}>
-                  <ellipse cy={3} rx={7} ry={3} fill={c.shadow} opacity={0.28} />
+                <g key={col} data-bed-plant transform={`translate(${px} ${py})`}>
+                  <ellipse
+                    data-bed-plant-contact
+                    cy={3}
+                    rx={7}
+                    ry={3}
+                    fill={`url(#${contactId})`}
+                  />
                   <path
                     d={`M0 1 Q-2 -${height / 2} 0 -${height}`}
                     stroke={c.leafDark}
@@ -584,8 +635,8 @@ function ExtraBed({
               );
             }
             return (
-              <g key={col} transform={`translate(${px} ${py})`}>
-                <ellipse cy={2} rx={7} ry={3} fill={c.shadow} opacity={0.28} />
+              <g key={col} data-bed-plant transform={`translate(${px} ${py})`}>
+                <ellipse data-bed-plant-contact cy={2} rx={7} ry={3} fill={`url(#${contactId})`} />
                 <path d="M0 1 C-2 -8 -9 -12 -7 -18 C0 -17 3 -11 1 -5Z" fill={c.leaf} />
                 <path d="M1 1 C3 -8 10 -11 9 -17 C3 -17 -1 -10 0 -5Z" fill={c.leafLight} />
                 <path d="M0 0 L1 -15" stroke={c.leafDark} strokeWidth={1.5} />

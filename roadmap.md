@@ -1,3 +1,15 @@
+# Auxiliary bed soil depth — 2026-12-13
+
+- [x] Add inset-clipped soil volume, soft wall contact, shallow continuous furrows and fading plant contact shadows to РАССАДА and ЦВЕТНИК only.
+- [x] Preserve both bed positions, outer dimensions, all 24 plant positions, signs, palette, foreground ordering and decorative semantics; GardenScene and game rules unchanged.
+- [x] Full Vitest: 166/166 tests across 14 files, exit 0. Production `bun run build`: exit 0; two build-tool warnings (native tsconfig paths and inlineDynamicImports/codeSplitting).
+- [x] Inspect before/after localhost screenshots at desktop 1280px and mobile 360px: subtle soil volume and softer contacts, both signs visible, 24 plant contacts, no horizontal overflow.
+- Preview limitation: React reports a hydration attribute mismatch on the existing test-mode checkbox (`caret-color: transparent`, outside this change). No page exceptions occurred; an error-free console is not claimed.
+- [x] Final full ESLint: exit 0, no errors, 7 existing Fast Refresh warnings; only generated `.oj-cache/**` added to existing exclusions. The first lint found one new optional-chain assertion error, fixed before the successful rerun. Final full Vitest rerun: 166/166, exit 0. `git diff --check`: exit 0.
+- [x] Automatic TypeScript/build diagnostics after the final test edit report build OK. No standalone typecheck was run; production build was run successfully above.
+- Checkpoint: 35fa665cc25fe15b4652eeba409f5e9bd3e2bd1f (clean working tree).
+- Next separate task: review grounding and overlap of the existing building and tree contact shadows.
+
 # Soil furrow relief — 2026-12-12
 
 - [x] Replace flat lines with three shallow continuous channels, soft depression gradients, narrow lower contact occlusion, warm upper ridges and sparse edge clods in the existing soil inset.
