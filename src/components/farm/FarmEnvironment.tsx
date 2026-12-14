@@ -132,6 +132,17 @@ function Tree({
         filter="url(#farm-environment-contact-shadow)"
         transform="translate(3 6)"
       />
+      {/* Local occlusion hugs the trunk foot; the broad cast shadow stays unchanged. */}
+      <ellipse
+        data-scenery-ao="tree"
+        cy={6}
+        rx={12}
+        ry={4}
+        fill={c.shadow}
+        opacity={0.14}
+        filter="url(#farm-environment-contact-shadow)"
+        pointerEvents="none"
+      />
       <path d="M-7 5 L-5 -58 L8 -60 L7 5 Z" fill={c.woodDark} />
       <path d="M0 -28 L-20 -48 M2 -38 L22 -64" stroke={c.wood} strokeWidth={7} fill="none" />
       {/* Deep underside keeps the canopy connected while the smaller masses add volume. */}
@@ -219,6 +230,19 @@ function Building({ barn = false }: { barn?: boolean }) {
         opacity={0.18}
         filter="url(#farm-environment-contact-shadow)"
         transform="translate(4 7)"
+      />
+      {/* Follow the two visible wall feet, behind the unchanged wall silhouettes. */}
+      <path
+        data-scenery-ao={barn ? "barn" : "cottage"}
+        d="M-87 45 L5 87 L83 48"
+        fill="none"
+        stroke={c.shadow}
+        strokeWidth={6}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        opacity={0.12}
+        filter="url(#farm-environment-contact-shadow)"
+        pointerEvents="none"
       />
       <polygon points="-87,-13 5,29 5,87 -87,45" fill={barn ? c.roofShade : c.wall} />
       <polygon points="5,29 44,-59.5 83,-8 83,48 5,87" fill={barn ? c.roof : c.wallShade} />

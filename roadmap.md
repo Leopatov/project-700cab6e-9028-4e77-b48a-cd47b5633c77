@@ -1,3 +1,14 @@
+# Tree and building ground contact — 2026-12-14
+
+- [x] Add faint local trunk-foot and wall-base AO using the existing shadow token and shared blur, behind the unchanged silhouettes and above the unchanged broad shadows.
+- [x] Preserve all five tree positions/scales, both building footprints, background/foreground ordering, decorative semantics, palette and game rules.
+- [x] Full Vitest: 167/167 tests across 14 files, exit 0. Full ESLint: exit 0, 0 errors and 7 existing Fast Refresh warnings; existing generated `.oj-cache/**` exclusion unchanged. Production `bun run build`: exit 0, two existing tool warnings (native tsconfig paths and inlineDynamicImports/codeSplitting). Automatic TypeScript/build diagnostics report build OK; no standalone typecheck was run.
+- [x] Inspect localhost before/after screenshots at 1280px and 360px: subtly tighter trunk/wall contact, no dirty patches or new overlaps, 7 local AO elements and no horizontal overflow. Preview script exits 0; no page exceptions.
+- Preview limitation: the existing test-mode checkbox reports React hydration attribute mismatch (`caret-color: transparent`), also observed before the edits. This unrelated control was not changed; an error-free console is not claimed.
+- Reference limitation: no fresh Figma context, screenshots or layers are available this cycle; file Y0ObzhL9AFxB5Rs99zHgYc, frame 2:2 and Willowbrook 27:1444 are only previously known orientation references. No Figma tool was called.
+- Checkpoint: 1e18c9b2c7a6ca582e507525c1a55b315d5bda9e (clean working tree).
+- Next separate task: review the existing animal-pen, pond-bank and bridge shadows for contact and overlap at desktop/mobile widths.
+
 # Auxiliary bed soil depth — 2026-12-13
 
 - [x] Add inset-clipped soil volume, soft wall contact, shallow continuous furrows and fading plant contact shadows to РАССАДА and ЦВЕТНИК only.

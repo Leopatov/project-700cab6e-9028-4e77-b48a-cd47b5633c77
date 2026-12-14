@@ -247,6 +247,75 @@ describe("FarmEnvironment", () => {
     });
   });
 
+  it("keeps local trunk and wall AO behind unchanged silhouettes in both layers", () => {
+    const { container } = render(
+      <svg>
+        <FarmEnvironment layer="background" />
+        <FarmEnvironment layer="foreground" />
+      </svg>,
+    );
+    const layers = Array.from(container.querySelectorAll("svg > g"));
+    expect(layers).toHaveLength(2);
+    expect(layers.map((layer) => layer.querySelectorAll("[data-scenery-ao]").length)).toEqual([
+      5, 2,
+    ]);
+    const trees = Array.from(container.querySelectorAll('[data-scenery="tree"]'));
+    expect(trees.map((tree) => tree.getAttribute("transform"))).toEqual([
+      "translate(23 206) scale(0.85)",
+      "translate(808 111) scale(0.92)",
+      "translate(363 29) scale(0.6)",
+      "translate(755 529) scale(1)",
+      "translate(119 584) scale(0.72)",
+    ]);
+    const owners = [
+      ...trees,
+      ...Array.from(container.querySelectorAll('[data-scenery="cottage"], [data-scenery="barn"]')),
+    ];
+    expect(owners).toHaveLength(7);
+    owners.forEach((owner) => {
+      const type = owner.getAttribute("data-scenery");
+      const wide = owner.querySelector(`[data-scenery-shadow="${type}"]`);
+      const ao = owner.querySelector(`[data-scenery-ao="${type}"]`);
+      expect(ao).not.toBeNull();
+      expect(owner.firstElementChild).toBe(wide);
+      expect(wide?.nextElementSibling).toBe(ao);
+      expect(ao?.getAttribute("filter")).toBe("url(#farm-environment-contact-shadow)");
+      expect(ao?.getAttribute("pointer-events")).toBe("none");
+      expect(Number(ao?.getAttribute("opacity"))).toBeGreaterThan(0);
+      expect(Number(ao?.getAttribute("opacity"))).toBeLessThanOrEqual(0.14);
+      expect(owner.querySelectorAll("[role], [tabindex], [onclick]")).toHaveLength(0);
+      expect(owner.closest('g[aria-hidden="true"][pointer-events="none"]')).not.toBeNull();
+      if (type === "tree") {
+        expect(ao?.getAttribute("fill")).toBe("var(--farm-shadow)");
+        expect(["cy", "rx", "ry"].map((attr) => ao?.getAttribute(attr))).toEqual(["6", "12", "4"]);
+        expect(ao?.nextElementSibling?.getAttribute("d")).toBe("M-7 5 L-5 -58 L8 -60 L7 5 Z");
+        expect(["cy", "rx", "ry"].map((attr) => wide?.getAttribute(attr))).toEqual([
+          "10",
+          "48",
+          "15",
+        ]);
+      } else {
+        expect(owner.getAttribute("transform")).toBe(
+          type === "barn" ? "translate(570 10) scale(.9)" : "translate(175 12)",
+        );
+        expect(ao?.getAttribute("d")).toBe("M-87 45 L5 87 L83 48");
+        expect(ao?.getAttribute("stroke")).toBe("var(--farm-shadow)");
+        expect(ao?.getAttribute("fill")).toBe("none");
+        expect(ao?.getAttribute("stroke-width")).toBe("6");
+        expect(ao?.nextElementSibling?.getAttribute("points")).toBe("-87,-13 5,29 5,87 -87,45");
+        expect(ao?.nextElementSibling?.nextElementSibling?.getAttribute("points")).toBe(
+          "5,29 44,-59.5 83,-8 83,48 5,87",
+        );
+        expect(["cx", "cy", "rx", "ry"].map((attr) => wide?.getAttribute(attr))).toEqual([
+          "12",
+          "58",
+          "111",
+          "28",
+        ]);
+      }
+    });
+  });
+
   it("grounds the animal pen, pond bank, and bridge with soft contact shadows", () => {
     const { container } = render(
       <svg>
