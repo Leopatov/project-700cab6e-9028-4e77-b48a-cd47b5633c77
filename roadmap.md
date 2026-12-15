@@ -1,3 +1,14 @@
+# Pen, pond bank and bridge visual acceptance — 2026-12-15
+
+- [x] Inspect actual localhost scene screenshots at 1280×1800 and 360×1800: pen-ground, pond-bank and bridge shadows stay soft, anchored beneath their surfaces and free of objectionable intersections. No horizontal overflow or page exceptions; no visible defect warrants a geometry or effect change.
+- [x] Review existing regression coverage for shared blur, low opacity, offsets and shadow-before-surface order. Graphics and tests remain unchanged; no redundant decorative effect or test added.
+- [x] Full Vitest: 167/167 tests across 14 files, exit 0. Full ESLint: exit 0, 0 errors and 7 existing Fast Refresh warnings, with the existing generated-cache exclusion. Production build: exit 0, existing tsconfig-paths and inlineDynamicImports/codeSplitting tool warnings.
+- Console limitation: both widths report the existing test-mode checkbox hydration attribute mismatch (`caret-color: transparent`). An error-free console is not claimed; the unrelated control remains unchanged.
+- Reference limitation: no new Figma layers or screenshots were obtained and no Figma tool was called. Y0ObzhL9AFxB5Rs99zHgYc / 2:2 and Willowbrook / 27:1444 remain orientation references only.
+- No standalone typecheck script exists in package.json; none was run. Screenshot evidence: `/tmp/browser/pen-pond-review/scene-1280.png` and `scene-360.png` (session-local).
+- Checkpoint: 311a7f483a07d68d45375627b8595772f468b1ca; working tree was clean. No publication.
+- Next separate task: review the central bed's planting-cell interaction affordances at desktop/mobile widths before choosing any correction.
+
 # Tree and building ground contact — 2026-12-14
 
 - [x] Add faint local trunk-foot and wall-base AO using the existing shadow token and shared blur, behind the unchanged silhouettes and above the unchanged broad shadows.
@@ -56,7 +67,7 @@
 # Scene improvement
 
 - [x] Add soft lower-right contact shadows beneath the animal pen, pond bank and bridge; preserve scene layering and static motion behavior. Cover filter, opacity, offsets and paint order with regression tests.
-- [ ] Visually review contact shadows in the Lovable preview on desktop and mobile; confirm softness, placement and overlap.
+- [x] Visually review pen, pond-bank and bridge contact shadows in the localhost preview on desktop and mobile; confirm softness, placement and overlap (2026-12-15).
 - [x] Complete four-corner frame, mitred caps, continuous inner lining and inset soil; verify tests and desktop/mobile corners.
 - [x] Expand the SVG environment without modifying game mechanics.
 - [x] Check tests, lint, automatic build output, and desktop/mobile preview with cultivation actions.
