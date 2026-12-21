@@ -2,7 +2,6 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -86,8 +85,14 @@ export function GardenScene({
   watering?: WateringMode | null;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const stroke = useRef<{ id: number; len: number; last: [number, number] } | null>(null);
-  const [trail, setTrail] = useState<[number, number][]>([]);
+  const trailShadowRef = useRef<SVGPolylineElement>(null);
+  const trailHighlightRef = useRef<SVGPolylineElement>(null);
+  const stroke = useRef<{
+    id: number;
+    len: number;
+    last: [number, number];
+    points: [number, number][];
+  } | null>(null);
 
   // Leaving watering mode mid-gesture must release capture and reset the stroke,
   // otherwise the next watering session can remain locked behind a stale pointer.
@@ -96,7 +101,8 @@ export function GardenScene({
 
     const activeStroke = stroke.current;
     stroke.current = null;
-    setTrail([]);
+    trailShadowRef.current?.setAttribute("points", "");
+    trailHighlightRef.current?.setAttribute("points", "");
 
     const surface = svgRef.current?.parentElement as HTMLDivElement | null;
     if (surface?.hasPointerCapture?.(activeStroke.id)) {
@@ -122,8 +128,9 @@ export function GardenScene({
     e.preventDefault();
     e.currentTarget.setPointerCapture?.(e.pointerId);
     const p = toSvg(e);
-    stroke.current = { id: e.pointerId, len: 0, last: p };
-    setTrail([p]);
+    stroke.current = { id: e.pointerId, len: 0, last: p, points: [p] };
+    trailShadowRef.current?.setAttribute("points", "");
+    trailHighlightRef.current?.setAttribute("points", "");
   };
   const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const st = stroke.current;
@@ -131,13 +138,21 @@ export function GardenScene({
     const p = toSvg(e);
     st.len += Math.hypot(p[0] - st.last[0], p[1] - st.last[1]);
     st.last = p;
-    setTrail((t) => [...t, p].slice(-80));
+    st.points.push(p);
+    if (st.points.length > 80) st.points.shift();
+
+    // The trail is a high-frequency visual detail. Update only its SVG nodes instead
+    // of putting pointer coordinates in React state and re-rendering the whole farm.
+    const points = st.points.map(([x, y]) => `${x},${y}`).join(" ");
+    trailShadowRef.current?.setAttribute("points", points);
+    trailHighlightRef.current?.setAttribute("points", points);
   };
   const finish = (e: ReactPointerEvent<HTMLDivElement>, cancelled: boolean) => {
     const st = stroke.current;
     if (!st || st.id !== e.pointerId) return;
     stroke.current = null;
-    setTrail([]);
+    trailShadowRef.current?.setAttribute("points", "");
+    trailHighlightRef.current?.setAttribute("points", "");
     if (e.currentTarget.hasPointerCapture?.(e.pointerId))
       e.currentTarget.releasePointerCapture?.(e.pointerId);
     if (cancelled || !watering) return;
@@ -892,28 +907,28 @@ export function GardenScene({
               style={{ cursor: "crosshair" }}
               data-testid="water-zone"
             />
-            {trail.length > 1 && (
-              <g clipPath="url(#soilClip)" pointerEvents="none" data-testid="water-trail">
-                <polyline
-                  points={trail.map((p) => p.join(",")).join(" ")}
-                  fill="none"
-                  stroke="#3E2416"
-                  strokeOpacity={0.45}
-                  strokeWidth={26}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <polyline
-                  points={trail.map((p) => p.join(",")).join(" ")}
-                  fill="none"
-                  stroke="#8EC5E8"
-                  strokeOpacity={0.75}
-                  strokeWidth={8}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </g>
-            )}
+            <g clipPath="url(#soilClip)" pointerEvents="none" data-testid="water-trail">
+              <polyline
+                ref={trailShadowRef}
+                points=""
+                fill="none"
+                stroke="#3E2416"
+                strokeOpacity={0.45}
+                strokeWidth={26}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <polyline
+                ref={trailHighlightRef}
+                points=""
+                fill="none"
+                stroke="#8EC5E8"
+                strokeOpacity={0.75}
+                strokeWidth={8}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
           </g>
         )}
         {/* Sunlight wash */}
