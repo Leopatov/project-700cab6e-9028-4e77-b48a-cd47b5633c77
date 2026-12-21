@@ -103,6 +103,23 @@ describe("applyWater", () => {
     expect(r.tone).toBe("info");
   });
 
+  it("refuses another watering once the crop-specific wet band is reached", () => {
+    const radish = { ...sown(), moisture: 80 };
+    const carrot = { ...sown(), crop: "carrot" as const, moisture: 70 };
+
+    expect(canDo(radish, "water").ok).toBe(false);
+    expect(canDo(carrot, "water").ok).toBe(false);
+
+    const refused = applyWater(radish, 2, "can");
+    expect(refused.state).toBe(radish);
+    expect(refused.tone).toBe("info");
+  });
+
+  it("still allows watering at the upper edge of the crop's good band", () => {
+    expect(canDo({ ...sown(), moisture: 75 }, "water").ok).toBe(true);
+    expect(canDo({ ...sown(), crop: "carrot" as const, moisture: 68 }, "water").ok).toBe(true);
+  });
+
   it("warns on overflow and caps at 100", () => {
     const r = applyWater({ ...sown(), moisture: 70 }, 6, "shower");
     expect(r.state.moisture).toBe(100);

@@ -240,11 +240,16 @@ export function canDo(s: GameState, a: ActionId): Availability {
       }
       if (s.weeds) return { ok: false, reason: "Сначала уберите сорняки." };
       return ok;
-    case "water":
+    case "water": {
       if (!growing) return { ok: false, reason: "Поливать нечего: сначала посейте семена." };
-      if (s.moisture >= 95)
-        return { ok: false, reason: "Почва и так залита — дайте ей подсохнуть до завтра." };
+      const band = moistureBand(s.moisture, s.crop);
+      if (band === "wet" || band === "over")
+        return {
+          ok: false,
+          reason: "Почва уже достаточно влажная — дайте ей подсохнуть до следующего дня.",
+        };
       return ok;
+    }
     case "harvest":
       if (s.stage === "mature") return ok;
       if (growing) return { ok: false, reason: "Урожай ещё не созрел — дождитесь зрелой стадии." };
