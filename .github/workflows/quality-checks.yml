@@ -21,6 +21,8 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Run tests
         run: bun run test
+      - name: Check TypeScript
+        run: bun run typecheck
       # Run the full-project test, lint, and production-build gate on pushes and pull requests.
       - name: Run ESLint
         run: bun run lint
