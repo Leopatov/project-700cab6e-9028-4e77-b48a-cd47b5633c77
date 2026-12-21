@@ -244,7 +244,10 @@ export function canDo(s: GameState, a: ActionId): Availability {
       if (!growing) return { ok: false, reason: "Поливать нечего: сначала посейте семена." };
       const band = moistureBand(s.moisture, s.crop);
       if (band === "wet" || band === "over")
-        return { ok: false, reason: "Почва уже достаточно влажная — дайте ей подсохнуть до следующего дня." };
+        return {
+          ok: false,
+          reason: "Почва уже достаточно влажная — дайте ей подсохнуть до следующего дня.",
+        };
       return ok;
     }
     case "harvest":
