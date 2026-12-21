@@ -47,11 +47,7 @@ describe("GardenScene watering performance", () => {
     vi.mocked(FarmEnvironment).mockClear();
 
     const { container } = render(
-      <GardenScene
-        state={state}
-        fx={null}
-        watering={{ onStroke, onShort }}
-      />,
+      <GardenScene state={state} fx={null} watering={{ onStroke, onShort }} />,
     );
 
     const callsAfterMount = vi.mocked(FarmEnvironment).mock.calls.length;
@@ -66,9 +62,7 @@ describe("GardenScene watering performance", () => {
     dispatchPointer(zone!, "pointerdown", { pointerId: 7, clientX: 10, clientY: 10 });
     dispatchPointer(surface!, "pointermove", { pointerId: 7, clientX: 60, clientY: 50 });
 
-    const trails = Array.from(
-      container.querySelectorAll('[data-testid="water-trail"] polyline'),
-    );
+    const trails = Array.from(container.querySelectorAll('[data-testid="water-trail"] polyline'));
     expect(trails).toHaveLength(2);
     expect(trails[0]?.getAttribute("points")).toBe("10,10 60,50");
     expect(trails[1]?.getAttribute("points")).toBe("10,10 60,50");
@@ -91,11 +85,7 @@ describe("GardenScene watering performance", () => {
 
   it("keeps only the latest 80 points in the displayed trail", () => {
     const { container } = render(
-      <GardenScene
-        state={state}
-        fx={null}
-        watering={{ onStroke: vi.fn(), onShort: vi.fn() }}
-      />,
+      <GardenScene state={state} fx={null} watering={{ onStroke: vi.fn(), onShort: vi.fn() }} />,
     );
     const zone = container.querySelector('[data-testid="water-zone"]');
     const surface = container.querySelector("svg")?.parentElement;
